@@ -791,6 +791,56 @@ def citation_check() -> list[str]:
     return bad
 
 
+# ------------------------------------------------------- who is actually speaking
+# Every source in this corpus was written by Bartholdi. The proposal is ours,
+# addressed to Beta. The scope email is Rafael to Travis. The transcript is
+# Travis with Rafael. The thread is four of us. Even the specification is
+# "Prepared by Bartholdi Labs for Beta France". The client writes nothing here.
+#
+# What that means operationally: the specification is the ONLY source that
+# records what the client said, because it is the one written after working
+# sessions with the sponsor and it reports his instructions and the IT
+# director's conditions. So a sentence that says the client asked, required,
+# approved or accepted something, and cites only P, E, T or W, is reporting our
+# own side's words as the client's. That is not a citation error, which is why
+# nothing else here catches it: the citation resolves, the speaker is wrong.
+# It cost two passes to find by reading. It costs one check to keep out.
+CLIENT_ACTOR = re.compile(
+    r"\b(the sponsor|Mathias|Haudebert|the client|the customer|Beta France|"
+    r"the IT director|group IT|Roberto|Ciceri|Beta requires|Beta wants)\b", re.I)
+ATTRIBUTED_ACT = re.compile(
+    r"\b(asked|asks|requested|requires?|required|validated|approved|agreed|"
+    r"accepted|confirmed|wants?|insists?|conceded|signed off|instructed|"
+    r"stated|said|says|set (?:two|the) gates?)\b", re.I)
+# Reporting that the client has NOT done something is the honest direction and
+# must not be flagged, or the check would punish exactly the fix it exists for.
+NEGATED = re.compile(
+    r"\b(not|never|no |has yet|not yet|awaiting|unasked|still have to|"
+    r"nothing|none|cannot|before any|rather than|between Bartholdi|"
+    r"our own side|are ours|is ours)\b", re.I)
+
+
+def attribution_check() -> list[str]:
+    out, seen = [], set()
+    for unit in prose_units():
+        for sent in re.split(r"(?<=[.:])\s+", unit):
+            if len(sent) < 45 or not CLIENT_ACTOR.search(sent):
+                continue
+            if not ATTRIBUTED_ACT.search(sent) or NEGATED.search(sent):
+                continue
+            refs = {k for k, _ in cites(sent)}
+            if not refs or "S" in refs:
+                continue
+            key = sent[:70]
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(f"a client act is attributed on {sorted(refs)} alone, and none of those "
+                       f"sources is the client speaking: ...{re.sub(r'\s+', ' ', sent)[:130]}...")
+    attribution_check.n = len(seen)
+    return out
+
+
 def email_check() -> list[str]:
     e1, e2 = EMAIL.get("1", ""), EMAIL.get("2", "")
     out = []
@@ -858,6 +908,11 @@ def main() -> None:
     print(f"  6  inline citations in the prose resolved to a real slice:"
           f" {citation_check.n - len(dangling)} of {citation_check.n}")
     defects += [f"[CITATION] {d}" for d in dangling]
+
+    misattributed = attribution_check()
+    print(f"  7  client acts attributed to a source that is the client speaking:"
+          f" {'all' if not misattributed else f'{len(misattributed)} are not'}")
+    defects += [f"[SPEAKER] {d}" for d in misattributed]
 
     if defects:
         print("\n  DEFECTS")

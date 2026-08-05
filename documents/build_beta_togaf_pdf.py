@@ -2263,6 +2263,20 @@ architecture from quietly inventing scope, and it is the reason the dispensation
 has exactly """ + f"{len([n for n in INV if n['derivationOnly']])}" + """ entries rather than an unknown
 number. <b>That count is generated from the gate run rather than typed</b>, because it was typed once
 and drifted.</p>
+<div class="gate"><div class="t">Whose voice each source actually is</div>
+  Worth stating plainly, because it changes how the whole hierarchy reads. <b>Every source in this
+  corpus was written by Bartholdi.</b> The proposal is ours, addressed to Beta. The scope email is
+  Rafael to Travis. The transcript is Travis with Rafael. The thread is four of us. Even the
+  specification carries "Prepared by Bartholdi Labs for Beta France" on its cover.<br>
+  <b>The client has validated none of it in writing.</b> The specification is the only source that
+  records what the client said, because it is the one written after the working sessions with the
+  sponsor and it reports his instructions and the IT director's conditions second hand. So a sentence
+  in this document claiming Beta asked for, required or accepted something, and resting on the
+  proposal, the email, the call or the thread, is our own side's words wearing the client's authority.
+  That is not a citation error and no citation check finds it: the reference resolves, the speaker is
+  wrong. It is now its own check, and the build fails on it.<br>
+  None of this weakens the architecture. It sharpens what the framing signature is for: it is the
+  first moment any of this becomes the client's rather than ours.</div>
 <p>The group thread of 5 August, cited as <span class="mono">W</span> by message, sits outside that
 ordering deliberately. It carries instructions about this document rather than requirements about the
 product, so it can ask for a section and it can never create scope. Every figure in the sections it
