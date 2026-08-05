@@ -15,6 +15,10 @@ Primary sources, in order of authority, matching the evidence keys the tree uses
     E1..E4  Rafael Zamora Riesco, email of 5 August 2026 16:13 CEST.
     S n.n   Complete project specification v2.0 of 3 August 2026, Yves Cabanac.
     T:line  Call transcript of 5 August 2026 13:16 to 13:29 CEST.
+    SP      Best practices for product development in startups, Gabriel Cruz,
+            28 July 2026, received by Taildrop on 5 August at 19:34. Used as a
+            standard for how the vision and the measurement are shaped, not as
+            a source of requirements.
     G       beta/requirements-graph, run of 5 August 2026. Every count, coverage
             figure and node list below is generated from coverage.json, which that
             run writes; this build refuses to proceed if the gate is red or if
@@ -230,6 +234,7 @@ li{margin-bottom:2px;line-height:1.4}
 .gt{font-size:8.6px;font-weight:700;color:var(--navy);font-family:var(--mono);margin-bottom:4px}
 .gt span{font-family:var(--sans);font-weight:400;color:var(--grey);font-size:8.2px}
 .gc{font-size:8.7px;line-height:1.44;margin:5px 0 0}
+.keep{break-inside:avoid}
 .io .r .k{font-size:6.8px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
   color:var(--bronze);padding-top:2px}
 """
@@ -741,6 +746,7 @@ owes is in section four.</p>
   naturally with an Entra estate, and needs its own inference and speech answer. Put both on the table
   at the meeting of 27 or 28 August with prices attached, and let the IT director choose which of the
   two conditions he is actually buying.</div>
+<div class="keep">
 <h3>A.2 Goals, drivers and measurable objectives</h3>
 <p>A goal that cannot be measured is a slogan. Each row below ends in an indicator that node R25
 computes and that refuses to report before a baseline exists.</p>
@@ -763,6 +769,7 @@ computes and that refuses to report before a baseline exists.</p>
       is a differentiator against a market leader owned in the United States</td>
       <td>Group model priced per subsidiary; extension without a rebuild</td><td>P14, P15</td></tr>
 </table>
+</div>
 <div class="seam"><div class="t">Constraint that outranks the goals</div>
   Group IT will not open data before the security framework is validated, P10. Every objective above is
   therefore gated on Phase D and the Preliminary gates, which is why the readiness assessment below
@@ -884,7 +891,17 @@ or a debate.</p>
       management layer that works even where the sales force is agents rather than employees.</td></tr>
 </table>
 
-<h3>A.8 The vision, clause by clause</h3>
+<h3>A.8 The problem, stated before the solution</h3>
+<p>SP is blunt about the order of work: failing to define the problem precisely is the fastest route to
+building something nobody uses, and a vision should describe the change in the user's life rather than a
+feature set. Stated that way, and specific about who and when:</p>
+<div class="gate"><div class="t">Problem statement</div>
+  <b>A Beta France field representative holding roughly fifteen departments spends the evening writing
+  up visits that were already finished at five o'clock, and the morning rebuilding a route from memory.</b>
+  The pain occurs twice a day, every working day, to six or seven people who are the only channel through
+  which the company reaches the end customers it differentiates on. It is worst on distant tours where
+  the travel is already paid for and the day still ends at four visits.</div>
+<h3>A.8b The vision, clause by clause</h3>
 <p>A vision that cannot be falsified is a slogan. Each clause of the statement at the head of this
 phase is bound below to the node that carries it, so at day ninety the question is which rows are green
 rather than whether anyone feels the pilot went well.</p>
@@ -913,6 +930,46 @@ rather than whether anyone feels the pilot went well.</p>
   <tr><td>Installs in the next subsidiary without a rebuild</td><td class="mono">R31.1, R26.1</td>
       <td>Per subsidiary sizing including the cockpit only case, and open format export.</td></tr>
 </table>
+
+<h3>A.8c Core assumptions, written as testable hypotheses</h3>
+<p>SP again: write the core assumptions as testable hypotheses, so the vision is treated as a set of
+claims requiring evidence rather than as a manifesto. Each row below names a user, an action and an
+expected outcome, what would falsify it, and the window in which the evidence arrives. <b>A risk is
+something that might go wrong; a hypothesis is something we currently believe and could be wrong
+about.</b> The document had the first and not the second.</p>
+<table>
+  <tr><th style="width:10mm">Id</th><th>Hypothesis</th><th style="width:52mm">Falsified by</th>
+      <th style="width:22mm">Window</th></tr>
+  <tr><td class="n">H1</td><td>The binding constraint is administrative load, not territory
+      coverage.</td><td>Administrative hours saved rises while qualified appointments per day does
+      not move.</td><td>Days 16 to 60</td></tr>
+  <tr><td class="n">H2</td><td>A representative on the road will dictate a debrief rather than defer it
+      to the evening.</td><td>Capture rate per completed visit stays low once the loop is
+      reliable.</td><td>Days 1 to 15, then 16 to 60</td></tr>
+  <tr><td class="n">H3</td><td>The generated note is good enough to send after a glance rather than a
+      rewrite.</td><td>Drafts are heavily edited before sending, or abandoned.</td><td>Days 16 to 60</td></tr>
+  <tr><td class="n">H4</td><td>Proposed prospect stops are accepted often enough to fill the free
+      cadence capacity.</td><td>A low acceptance rate on injections, which S3.6 already names as the
+      adoption signal.</td><td>Days 16 to 60</td></tr>
+  <tr><td class="n">H5</td><td>The cadence and route the planner proposes match how a representative
+      actually wants the day.</td><td>Routine overriding of the proposed order, visible in the patch
+      list.</td><td>Days 16 to 60</td></tr>
+  <tr><td class="n">H6</td><td>One minute of brief changes what happens in the visit.</td>
+      <td>The brief is skipped, or opened and not read.</td><td>Days 16 to 60</td></tr>
+  <tr><td class="n">H7</td><td>Ten users is a wider test rather than a rollout, and support scales with
+      it.</td><td>Support load per representative exceeds the fraction of a person the Run stream
+      prices.</td><td>End of August onward</td></tr>
+  <tr><td class="n">H8</td><td><b>Data access opens in the window, so the pilot clock can start.</b></td>
+      <td>The IT meeting does not close the six instruction items.</td><td>27 or 28 August</td></tr>
+</table>
+<div class="seam"><div class="t">Where this standard and the proposal pull against each other</div>
+  SP says ship small, validate the most important assumption first, and keep initial investment low. P5
+  sells the opposite: a <b>hardened, secured production version</b>, fully integrated with the Beta
+  information system. Both are right for their context and the tension is resolvable rather than
+  fatal, because <b>the preversion already played the MVP role</b>: it is in the field and has been since
+  July. So the learning loop does not wait for V1. H2, H3 and H6 can be tested on the preversion during
+  the field preparation window of days 1 to 15, before the hardened build is finished, which is the one
+  place where this engagement can still buy evidence cheaply.</div>
 
 <h3>A.9 Transformation risks</h3>
 <p>Rated before mitigation and after, so the mitigation has to earn its place.</p>
@@ -946,6 +1003,30 @@ rather than whether anyone feels the pilot went well.</p>
       what is exploitable; contact reconciliation as a named workstream</td><td>Negligible,
       occasional</td></tr>
 </table>
+
+<h3>A.9b A gap in the measurement basket, by this standard</h3>
+<p>SP names four things to instrument before launch: activation, retention, engagement and lifetime
+value. <b>The five indicators the proposal commits to at P12 are all productivity outcomes. Not one of
+them measures whether the representatives are using the thing.</b> The closest is the injection
+acceptance rate, which the specification calls the adoption signal, and it only fires once a
+representative is already in the plan.</p>
+<table>
+  <tr><th style="width:34mm">Missing signal</th><th>What it would be here, and why it matters</th></tr>
+  <tr><td><b>Activation</b></td><td>The share of representatives who complete a first voice debrief
+      end to end within their first week. It is the earliest possible warning that the loop is not
+      usable on the road, and it arrives weeks before any productivity indicator moves.</td></tr>
+  <tr><td><b>Retention</b></td><td>Weekly active representatives, and debriefs per completed visit over
+      time. A bottom up adoption model that spreads by word of mouth fails quietly rather than loudly,
+      and this is the number that shows it.</td></tr>
+  <tr><td><b>Qualitative signal</b></td><td>SP insists on qualitative alongside quantitative. S17.2
+      already provides the instrument: day in the life observation across two representatives and two
+      different day types, which also counters the known milk run bias in accompanied tours. It is in
+      the specification and not in the basket.</td></tr>
+</table>
+<p><b>These are a recommendation, not a commitment.</b> P12 is what was sold, and this document does
+not quietly extend it. Raise activation and retention with the sponsor at framing: they cost almost
+nothing to instrument, they are the two numbers that predict the pilot failing early enough to fix, and
+day ninety is a poor time to discover nobody opened the application in week three.</p>
 
 <h3>A.10 Communications</h3>
 <table>

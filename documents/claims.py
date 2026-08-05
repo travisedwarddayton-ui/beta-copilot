@@ -170,6 +170,11 @@ REGISTER: dict[str, str] = {
     "Italy": "S16.5, rollout sequence",
     "France": "the pilot country",
     "Maghreb": "S2.1, Beta France covers France, the Maghreb and the overseas territories",
+    "Gabriel Cruz": "SP, author of the product development standard",
+    "19:34": "the time the product development standard arrived by Taildrop",
+    "34": "19:34, the Taildrop arrival time of the standard",
+    "19": "19:34, the Taildrop arrival time of the standard",
+    "28 July": "SP, the publication date of the standard",
 
     # --- the resource profile, derived from the effort model in Phase E
     "45": "computed, front end and back end lower bound in person days",
@@ -237,6 +242,8 @@ COMMON_CAPS = {
     "Risk", "Scalability", "Security", "September", "Solutions", "Sponsor",
     "System", "Technology", "United", "Architecture", "Modularity", "Reasoning",
     "Asked", "Answered", "Key", "Scope", "Features", "Target", "Simple",
+    "Hypothesis", "Falsified", "Window", "Missing", "Activation", "Retention",
+    "Qualitative", "Problem", "Core",
     "Encryption", "Identity", "Geography", "Secrets", "Compute", "Hosting",
     "Observability", "Transition", "Change", "Option", "Manager", "Product",
     "Visit", "Territory", "Prospection", "Selling", "Follow", "Assurance",
