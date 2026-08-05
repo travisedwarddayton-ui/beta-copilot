@@ -456,7 +456,7 @@
       "dependsOn": [],
       "evidence": [],
       "derivationOnly": true,
-      "derivation": "Injection needs slack and slack needs a working day budget. No source states the window; it is configuration and an open question for Rafael.",
+      "derivation": "Injection needs slack and slack needs a working day budget. One source does state a day: the weekly call of 31 July at WK:70 describes representatives visiting customers from seven in the morning to eight at night, observed first hand on a ride along. That is thirteen hours, and it is the condition the engagement exists to relieve rather than a target to plan against, so adopting it as the budget would encode the overwork as the plan. The number stays configuration and an open question for Rafael, now with a datum beside it instead of nothing.",
       "module": "planner/assemble",
       "fn": "computeSlack",
       "test": "T4-planning",

@@ -155,7 +155,7 @@ same drift the document itself carried until it started generating them:
 | --- | --- | --- |
 | `X1.b` | `bff/auth.onBehalfOf` | Delegated Graph calls need a downstream token |
 | `R2.2` | `adapters/osrm.durationMatrix` | An optimised order is not computable without a matrix |
-| `R2.3` | `planner/assemble.computeSlack` | Injection needs slack; slack needs a day budget nobody stated |
+| `R2.3` | `planner/assemble.computeSlack` | Injection needs slack; the only stated day is the seven to eight observed at `WK:70`, which is the problem rather than the plan |
 | `R2.4` | `bff/plan.generatePlan` | Something has to own generating and storing the plan |
 | `R3.6` | `pwa/plan.renderDay` | A reason computed and never rendered does not satisfy S6.1.4 |
 | `X4.b` | `pwa/offline.enqueue` | The drain has nothing to drain unless captures are queued |

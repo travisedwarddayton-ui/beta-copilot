@@ -140,7 +140,7 @@ export const NODES: TreeNode[] = [
     "planner/sequence", "heldKarpOrder", "T4-planning", ["E1"]),
   F("R2.3", "Slack remaining in the day after travel and dwell", "morning", "R2",
     "planner/assemble", "computeSlack", "T4-planning", [],
-    "Injection needs slack and slack needs a working day budget. No source states the window; it is configuration and an open question for Rafael."),
+    "Injection needs slack and slack needs a working day budget. One source does state a day: the weekly call of 31 July at WK:70 describes representatives visiting customers from seven in the morning to eight at night, observed first hand on a ride along. That is thirteen hours, and it is the condition the engagement exists to relieve rather than a target to plan against, so adopting it as the budget would encode the overwork as the plan. The number stays configuration and an open question for Rafael, now with a datum beside it instead of nothing."),
   F("R2.4", "Assemble and persist the week's plan under an idempotency key", "morning", "R2",
     "bff/plan", "generatePlan", "T4-planning", [],
     "R1 through R3 produce a plan; something has to own generating and storing it. The key makes a repeat run return the same plan rather than a second one."),

@@ -59,6 +59,8 @@ refuses one that carries neither a source key nor a written derivation.
 | `S n.n` | Complete project specification v2.0 of 3 Aug 2026 | Behaviour, data, constraints |
 | `T:line` | Call transcript of 5 Aug 2026 13:16 to 13:29 CEST | Intent only |
 | `W n` | Beta Proposal group thread, 5 Aug 2026, by message | Instruction about the document, never scope |
+| `WK:line` | Weekly call of 31 Jul 2026, by line | Internal direction: subcontracting, IP, platformisation |
+| `BD:line` | Business development call of 5 Aug 2026 12:16, by line | Internal, the Friday pricing deadline |
 
 ## Four thresholds, all gated at one hundred percent
 
@@ -166,8 +168,12 @@ Checked mechanically, and clean:
 
 Nine nodes rest on a written derivation with no source key and are reported as
 warnings on every run rather than passing silently. The load bearing ones are the
-travel duration matrix and the working day in minutes: no source states either,
-and neither route optimisation nor prospect injection is computable without them.
+travel duration matrix and the working day in minutes, and neither route
+optimisation nor prospect injection is computable without them. No source states
+the matrix. The working day now has one datum: `WK:70` describes representatives
+out from seven in the morning to eight at night, observed on a ride along.
+**Thirteen hours is the condition the engagement exists to relieve, not a target
+to plan against**, so it informs the question rather than answering it.
 They are questions for framing, and they are visible every time the gate runs so
 they cannot be forgotten.
 
