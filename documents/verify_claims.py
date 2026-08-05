@@ -296,6 +296,13 @@ _TITLE_DAYS = re.compile(r'\(\s*"([^"]+)"\s*,\s*\[[^\]]*\]\s*,\s*"(\d+) to (\d+)
 _ROLES = re.compile(r"^ROLES\s*=\s*\[(.*?)^\]", re.S | re.M)
 _ROLE_ENTRY = re.compile(r'\(\s*"([^"]+)"\s*,\s*\[([^\]]*)\]', re.S)
 WINDOW_DAYS = 60
+# Inputs the plan states, so the four figures below are arithmetic on the plan
+# rather than four more literals. Each was a derivation that compared its token
+# to a copy of itself, which is the same defect the effort ranges carried.
+WEEK_DAYS = 5                       # a working week
+SPIKE_WEEKS = (2, 3)                # S16.4, the connector spike estimate
+BASELINE_END, PRODUCTION_END = 15, 60   # P11, days 1 to 15 and 16 to 60
+HARNESS_MULTIPLE = 10               # our decision, the harness runs ten times the bar
 
 
 def _blocks() -> dict[str, dict[str, tuple[int, int]]]:
@@ -342,12 +349,13 @@ _SHARE_TOTAL = (round(sum(_share(r)[0] for r in ROLE_DAYS), 1),
                 round(sum(_share(r)[1] for r in ROLE_DAYS), 1))
 
 DERIVATIONS: dict[str, tuple[str, object]] = {
-    "ten to fifteen": ("S16.4 two to three weeks x five working days", (10, 15)),
-    "forty five": ("P11 day sixty minus day fifteen", 45),
-    "twelve": ("P11 days 1 to 90 is roughly twelve working weeks", 12),
+    "ten to fifteen": ("S16.4 two to three weeks x five working days",
+                       (SPIKE_WEEKS[0] * WEEK_DAYS, SPIKE_WEEKS[1] * WEEK_DAYS)),
+    "forty five": ("P11 day sixty minus day fifteen", PRODUCTION_END - BASELINE_END),
+    "twelve": ("the sixty working day window over a five day week", WINDOW_DAYS // WEEK_DAYS),
     "180 to 240": ("three to four people x twelve weeks x five days, "
                    "team size is our assumption, not a source figure", (3*12*5, 4*12*5)),
-    "one hundred": ("ten times the ten user acceptance bar of E1", 100),
+    "one hundred": ("ten times the ten user acceptance bar of E1", USERS * HARNESS_MULTIPLE),
 
     # the run cost lines, each recomputed rather than remembered
     "0.043": ("6,000 cached, 2,000 fresh, 1,200 out at the Opus rate",

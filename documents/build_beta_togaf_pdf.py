@@ -1532,6 +1532,23 @@ PHASE_C = """
   requirement: order status with delivery state. Whether delivery state lives in ProClient
   or only in SAP decides whether that is one adapter or two, and it is cheap to ask now and expensive
   to discover in Sprint 1.</div>
+<div class="seam"><div class="t">A phase one workstream that is in the specification and in no price</div>
+  S12.3 states it plainly: contact data is fragmented, new contacts entered in ProClient do not flow
+  back to SAP, representative contacts live partly in Outlook and on personal phones, and <b>a contact
+  reconciliation workstream is therefore part of phase one</b>, with S13.2 naming the canonical Contact
+  object that carries its source systems and merge status.<br>
+  <b>It is in no requirement node, in no work package and in no figure in this document.</b> That is
+  defensible on authority and it should still be said out loud. E1 enumerates the scope of the first
+  version and does not contain it; the proposal never mentions reconciliation on any slide; and E
+  outranks S, so a workstream absent from the scope email is absent from version one. But E2 lists
+  what was considered and excluded, and this is not on that list either, so it was never decided,
+  merely never carried.<br>
+  The consequence is concrete rather than theoretical. The canonical object list above has no Contact
+  in it, the effort model prices no merge interface, and a reader holding the specification beside this
+  document will expect one in the pilot. <b>Put it on the framing agenda with the other open items:
+  either it enters version one with its own package and its own days, or it is written into the
+  exclusion list where the catalogue and the cockpit already sit.</b> What it must not do is stay
+  where it is, which is scheduled by one source and priced by none.</div>
 <h3>Canonical objects</h3>
 <p>Account, Prospect, Stop, DayPlan, VisitNote, Task, Equivalence, Promo, CatalogueRef, Brief,
 ApprovalId and AuditRow. The visit note is the one with a hard contract: it is emitted in the locked
