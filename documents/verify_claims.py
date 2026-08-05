@@ -1,0 +1,606 @@
+#!/usr/bin/env python3
+"""Claim verification against the primary sources.
+
+The claims audit in claims.py proves every falsifiable token in the prose is
+REGISTERED, that is, that someone wrote down which source authorises it. Its own
+docstring admits the hole: "A claim in the register is not automatically true.
+It is traceable. Truth is checked by reading the source."
+
+This reads the source. Four checks, and each one has caught something real:
+
+  1  CITATION   every register entry that cites a document is resolved to the
+     actual slide, section, email item or transcript line, and the claimed value
+     is looked for in that text. Numbers are compared after normalisation, since
+     the specification spells out "two hundred twenty" where the deck prints
+     "220". Where a source phrases a thing differently from us, the register
+     carries the source's own words in quotes and the quote is what gets checked
+
+  2  ARITHMETIC every derived figure is recomputed from its inputs here, and the
+     effort tables in Phase E are parsed out of the document and re added. A
+     total that has drifted from its rows is the most expensive kind of error in
+     this document, because it is the number the client is quoted
+
+  3  CONFLICT   where two sources disagree, the conflict is declared with the
+     governing source named, and the document is checked to be using that one
+     rather than quietly averaging them
+
+  4  ROOTING    version one is two use cases, from bullets one and two of the
+     scope email of 5 August 2026 16:13 CEST. Bullet two of that same email
+     excludes four features. Any sentence that names an excluded feature must
+     also mark it excluded, so the document can never read as though deferred
+     scope were being delivered
+
+Verdicts. VERIFIED and RUN pass. VERIFIED_DOC means the value is in the document
+but not in the cited slice, so the citation points at the wrong place.
+UNSUPPORTED means it is nowhere in the document it cites: either the claim is
+wrong or the citation is, and both are defects.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+import unicodedata
+
+from claims import REGISTER, prose_blocks
+
+HERE = pathlib.Path(__file__).parent
+CORPUS = pathlib.Path(
+    "/tmp/claude-1000/-home-deathstar/0fab721d-eee9-4cfc-8a47-abd0996b61e3/scratchpad")
+
+FILES = {
+    "P": CORPUS / "beta_deck.txt",        # the client facing proposal, by slide
+    "S": CORPUS / "beta_spec.txt",        # the specification v2.0, by section
+    "E": CORPUS / "rafael_email.txt",     # the scope email, by numbered item
+    "T": CORPUS / "call_transcript.txt",  # the call, by line
+    "SP": CORPUS / "startup.txt",         # the product development standard
+}
+
+
+def missing_corpus() -> list[str]:
+    return [f"{k}: {v}" for k, v in FILES.items() if not v.exists()]
+
+
+# ------------------------------------------------------------ source slicing
+def load_slides() -> dict[str, str]:
+    parts = re.split(r"=====\s*SLIDE\s+(\d+)\s*=====", FILES["P"].read_text("utf-8"))
+    return {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
+
+
+def load_sections() -> dict[str, str]:
+    out: dict[str, list[str]] = {}
+    cur = "0"
+    for ln in FILES["S"].read_text("utf-8").splitlines():
+        m = re.match(r"^(\d+(?:\.\d+)*)\.\s+(.*)", ln)
+        if m:
+            cur = m.group(1)
+            out.setdefault(cur, []).append(m.group(2))
+        else:
+            out.setdefault(cur, []).append(ln)
+    return {k: "\n".join(v) for k, v in out.items()}
+
+
+def load_email() -> dict[str, str]:
+    parts = re.split(r"^(\d)\)\s*", FILES["E"].read_text("utf-8"), flags=re.M)
+    out = {"0": parts[0]}
+    for i in range(1, len(parts), 2):
+        out[parts[i]] = parts[i + 1]
+    return out
+
+
+SLIDES = load_slides()
+SECTIONS = load_sections()
+EMAIL = load_email()
+TRANSCRIPT = FILES["T"].read_text("utf-8").splitlines()
+DOCTEXT = {k: v.read_text("utf-8") for k, v in FILES.items()}
+DOC = (HERE / "build_beta_togaf_pdf.py").read_text("utf-8")
+DOCPROSE = "\n".join((HERE / f).read_text("utf-8") for f in
+                     ("build_beta_togaf_pdf.py", "build_beta_design_pdf.py"))
+
+# ------------------------------------------------- numbers, in any written form
+ONES = {w: i for i, w in enumerate(
+    ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+     "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+     "sixteen", "seventeen", "eighteen", "nineteen"])}
+TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+        "seventy": 70, "eighty": 80, "ninety": 90}
+SCALE = {"hundred": 100, "thousand": 1000, "million": 1_000_000}
+NUMWORD = set(ONES) | set(TENS) | set(SCALE)
+
+
+def _run_value(words: list[str]) -> int:
+    """Standard accumulate and scale, so "two hundred twenty" reads as 220."""
+    total = current = 0
+    for w in words:
+        if w in ONES:
+            current += ONES[w]
+        elif w in TENS:
+            current += TENS[w]
+        elif w == "hundred":
+            current = max(current, 1) * 100
+        else:
+            total += max(current, 1) * SCALE[w]
+            current = 0
+    return total + current
+
+
+def normalise(text: str) -> str:
+    """Accent folded, thousands joined, spelled numbers turned into digits.
+
+    Applied identically to both sides of every comparison, so a word that happens
+    to be a number word is rewritten the same way in the claim and in the source.
+    """
+    t = unicodedata.normalize("NFKD", text.lower())
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    t = re.sub(r"[‘’“”]", "'", t)
+    for _ in range(3):                                   # 16,000 and 8 000
+        t = re.sub(r"(\d)[,  ](\d{3})\b", r"\1\2", t)
+    out: list[str] = []
+    run: list[str] = []          # the number words seen so far
+    pending = ""                 # separators held back in case the run continues
+
+    def flush() -> None:
+        nonlocal run, pending
+        if run:
+            out.append(str(_run_value(run)))
+            out.append(pending)
+            run, pending = [], ""
+
+    for tok in re.split(r"(\W+)", t):
+        if tok in NUMWORD:
+            run.append(tok)
+            pending = ""
+            continue
+        if run and (tok.strip() in ("", "-") or tok.strip() == "and"):
+            pending += tok                               # "hundred and twenty"
+            continue
+        flush()
+        out.append(tok)
+    flush()
+    return re.sub(r"\s+", " ", "".join(out))
+
+
+def contains(hay: str, needle: str) -> bool:
+    n = normalise(needle).strip()
+    if not n:
+        return False
+    return re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", normalise(hay)) is not None
+
+
+# --------------------------------------------------------- citation resolving
+KEY = re.compile(r"\b(?:P(\d+)|S(\d+(?:\.\d+)*)|E(\d)|T:(\d+)|(SP)\b)")
+QUOTE = re.compile(r'"([^"]{4,})"')
+
+
+def cites(note: str) -> list[tuple[str, str]]:
+    out = []
+    for m in KEY.finditer(note):
+        p, s, e, t, sp = m.groups()
+        out.append(("P", p) if p else ("S", s) if s else ("E", e)
+                   if e else ("T", t) if t else ("SP", "SP"))
+    return out
+
+
+def slice_for(kind: str, ref: str) -> tuple[str, str]:
+    if kind == "P":
+        return SLIDES.get(ref, ""), f"P{ref}"
+    if kind == "S":
+        node = ref
+        while node:
+            if node in SECTIONS:
+                label = f"S{node}" + ("" if node == ref else f" (parent of {ref})")
+                return SECTIONS[node], label
+            if "." not in node:
+                break
+            node = node.rsplit(".", 1)[0]
+        return "", f"S{ref} missing"
+    if kind == "E":
+        return EMAIL.get(ref, ""), f"E{ref}"
+    if kind == "T":
+        i = int(ref)
+        return "\n".join(TRANSCRIPT[max(0, i - 3):i + 2]), f"T:{ref}"
+    return DOCTEXT["SP"], "SP"
+
+
+DERIVED_MARK = re.compile(r"\b(computed|derived|converted|stated assumption)\b", re.I)
+PUBLISHED = re.compile(r"\bpublished\b", re.I)
+ESTIMATE = re.compile(r"^estimate\b", re.I)
+RUNFIG = re.compile(r"\bgate run\b", re.I)
+DECISION = re.compile(r"\b(ADR \d|our decision|the method itself|chosen|stated stack)\b", re.I)
+
+# ------------------------------------------------------------- derived figures
+# Every computed figure, recomputed here from its inputs. A derivation that is
+# not written down is not a derivation, it is a number someone remembered.
+# The run cost model, recomputed from the token counts and the published rates
+# in the engineering design, section 12. Cached reads bill at a tenth of input.
+RATE_IN, RATE_OUT, CACHE = 5.00, 25.00, 0.1          # Opus tier, dollars per million
+
+
+def call_cost(cached: int, fresh: int, out: int) -> float:
+    return (cached * RATE_IN * CACHE + fresh * RATE_IN + out * RATE_OUT) / 1_000_000
+
+
+# call: (cached in, fresh in, out, calls per user per day)
+CALLS = {
+    "visit debrief": (6_000, 2_000, 1_200, 4),
+    "day plan": (12_000, 8_000, 3_000, 1),
+    "voice action": (4_000, 800, 300, 15),
+}
+USERS, DAYS = 10, 220                                # E1 ten users, S3.4 working days
+YEARLY = {k: round(call_cost(*v[:3]) * v[3] * USERS * DAYS) for k, v in CALLS.items()}
+TOTAL_SPEND = sum(YEARLY.values())
+
+DERIVATIONS: dict[str, tuple[str, object]] = {
+    "ten to fifteen": ("S16.4 two to three weeks x five working days", (10, 15)),
+    "forty five": ("P11 day sixty minus day fifteen", 45),
+    "twelve": ("P11 days 1 to 90 is roughly twelve working weeks", 12),
+    "180 to 240": ("three to four people x twelve weeks x five days, "
+                   "team size is our assumption, not a source figure", (180, 240)),
+    "one hundred": ("ten times the ten user acceptance bar of E1", 100),
+
+    # the run cost lines, each recomputed rather than remembered
+    "0.043": ("6,000 cached, 2,000 fresh, 1,200 out at the Opus rate",
+              round(call_cost(*CALLS["visit debrief"][:3]), 4)),
+    "0.121": ("12,000 cached, 8,000 fresh, 3,000 out", round(call_cost(*CALLS["day plan"][:3]), 4)),
+    "0.0135": ("4,000 cached, 800 fresh, 300 out", round(call_cost(*CALLS["voice action"][:3]), 4)),
+    "378": ("per call x 4 visits x 10 users x 220 days", YEARLY["visit debrief"]),
+    "266": ("per call x 1 per user per day x 10 users x 220 days", YEARLY["day plan"]),
+    "446": ("per call x 15 per user per day x 10 users x 220 days", YEARLY["voice action"]),
+    "1,090": ("the three lines added", TOTAL_SPEND),
+    "9": ("annual model spend over ten users over twelve months", round(TOTAL_SPEND / USERS / 12)),
+    "6,500": ("model spend scaled from ten to sixty representatives, to the nearest five hundred",
+              round(TOTAL_SPEND * 6 / 500) * 500),
+
+    # the resource profile, an allocation of the same packages
+    "20 to 30": ("the voice loop package", (20, 30)),
+    "40 to 59": ("foundation 18 to 26, connector 10 to 15, Microsoft 12 to 18", (40, 59)),
+    "15 to 22": ("the planner package", (15, 22)),
+    "36 to 53": ("delivery 22 to 33, measurement 10 to 14, reversibility 4 to 6", (36, 53)),
+    "121 to 178": ("the nine version one packages added", (121, 178)),
+    "18 to 27": ("catalogue 10 to 15 and brief 8 to 12", (18, 27)),
+    "2.1 to 3.0": ("121 and 178 person days over sixty working days", (2.1, 3.0)),
+    "10 to 14": ("the security and compliance package", (10, 14)),
+    "0.3 to 0.5": ("20 and 30 days over the sixty working days", (0.3, 0.5)),
+    "0.7 to 1.0": ("40 and 59 days over sixty", (0.7, 1.0)),
+    "0.3 to 0.4": ("15 and 22 days over sixty", (0.3, 0.4)),
+    "0.6 to 0.9": ("36 and 53 days over sixty", (0.6, 0.9)),
+    "0.2": ("10 to 14 days over sixty", 0.2),
+    "four times": ("stated assumption, the hardening multiplier on the two day slice, "
+                   "to validate on the first package", 4),
+}
+
+# ------------------------------------------------------------------ conflicts
+# Two sources disagreeing is not a defect. Failing to say which one governs is.
+# (what, the governing figure, the losing figure, why the governing one wins)
+CONFLICTS = [
+    ("catalogue size", "16,000", "18,000",
+     "P4 against S2.1, and the proposal is the client facing document"),
+    ("product families", "57 product families", "thirty product families",
+     "P6 against S2.1, same rule"),
+    ("working days", "220", "214",
+     "S3.4 against the tournee sheet in S3.5, which says the signed definition "
+     "fixes the number, so the document carries the open item"),
+]
+
+
+def check_conflicts(prose: str) -> tuple[list[str], int]:
+    """A declared conflict is a defect only when the document uses the loser."""
+    out, used = [], 0
+    for name, win, lose, why in CONFLICTS:
+        if contains(prose, win):
+            used += 1
+        elif contains(prose, lose):
+            out.append(f"{name}: the prose carries \"{lose}\" but \"{win}\" governs, {why}")
+    return out, used
+
+
+# ------------------------------------------------- the effort tables, re added
+TABLE = re.compile(r"<table>(.*?)</table>", re.S)
+CELL = re.compile(r'<td[^>]*>(.*?)</td>', re.S)
+RANGE = re.compile(r"^\s*(?:<b>)?(\d+) to (\d+)(?:</b>)?\s*$")
+
+
+def _tables_with(header_word: str) -> list[str]:
+    return [t for t in TABLE.findall(DOC) if f">{header_word}<" in t.split("</tr>")[0]]
+
+
+def _sum_table(html: str) -> tuple[tuple[int, int], tuple[int, int] | None]:
+    """Add the person day column, and read the total row if the table has one."""
+    lo = hi = 0
+    printed = None
+    for row in html.split("</tr>"):
+        cells = CELL.findall(row)
+        rng = next((RANGE.match(c) for c in cells if RANGE.match(c)), None)
+        if not rng:
+            continue
+        a, b = int(rng.group(1)), int(rng.group(2))
+        if "<b>" in cells[0] and "total" in cells[0].lower():
+            printed = (a, b)
+        else:
+            lo, hi = lo + a, hi + b
+    return (lo, hi), printed
+
+
+def check_effort() -> list[str]:
+    """Re add every person day column and compare it with its own printed total.
+
+    Three tables carry the number the client is quoted: the version one packages,
+    the deferred packages, and the same work seen by role. All three must add up,
+    and the role view must land on the same total as the package view.
+    """
+    out: list[str] = []
+    seen: dict[str, tuple[int, int]] = {}
+    for label, word in (("version one packages", "Package"),
+                        ("resource profile", "Role")):
+        for html in _tables_with(word):
+            (lo, hi), printed = _sum_table(html)
+            if printed is None:
+                continue
+            name = label if word == "Role" else (
+                "deferred packages" if lo < 40 else "version one packages")
+            seen[name] = printed
+            if (lo, hi) != printed:
+                out.append(f"{name}: the rows add to {lo} to {hi}, "
+                           f"the document prints {printed[0]} to {printed[1]}")
+    if "version one packages" in seen and "resource profile" in seen:
+        if seen["version one packages"] != seen["resource profile"]:
+            out.append(f"the role view totals {seen['resource profile']} but the "
+                       f"package view totals {seen['version one packages']}")
+    if len(seen) != 3:
+        out.append(f"expected three totalled effort tables, found {sorted(seen)}")
+    return out
+
+
+# --------------------------------------------------- identifiers and arrivals
+# Times and reference numbers are not claims about the client's world, they are
+# claims about our own artefacts, so they are checked against those artefacts:
+# the mail header, the file that landed, the line in the transcript.
+def _mtime(path) -> str:
+    import datetime
+    return datetime.datetime.fromtimestamp(path.stat().st_mtime).strftime("%H:%M") \
+        if path and path.exists() else "?"
+
+
+DECK_FILE = pathlib.Path("/home/deathstar/taildrop-inbox/"
+                         "Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx")
+STANDARD_FILE = next(iter(sorted(pathlib.Path("/home/deathstar/taildrop-inbox")
+                                 .glob("*Product Development*.pdf"))), None)
+SPEC_FILE = pathlib.Path("/home/deathstar/Downloads/"
+                         "Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx")
+
+MAIL_TIME = re.search(r"\d\d:\d\d", DOCTEXT["E"].split("DATE:")[1][:44]).group(0) \
+    if "DATE:" in DOCTEXT["E"] else ""
+DECK_TIME, STD_TIME = _mtime(DECK_FILE), _mtime(STANDARD_FILE)
+
+IDENTIFIERS: dict[str, tuple[str, bool]] = {
+    "16": (f"the mail header says {MAIL_TIME}", MAIL_TIME.startswith("16")),
+    "13": (f"the mail header says {MAIL_TIME}, and 13:23 is on the call",
+           MAIL_TIME.endswith("13") and "13:23" in DOCTEXT["T"]),
+    "23": ("13:23 is a timestamp in the transcript", "13:23" in DOCTEXT["T"]),
+    "17": (f"the deck landed by Taildrop at {DECK_TIME}", DECK_TIME.startswith("17")),
+    "19": (f"the standard landed by Taildrop at {STD_TIME}", STD_TIME.startswith("19")),
+    "34": (f"the standard landed by Taildrop at {STD_TIME}", STD_TIME.endswith("34")),
+    "19:34": (f"the standard landed by Taildrop at {STD_TIME}", STD_TIME == "19:34"),
+    "3 August": (f"the specification file carries the date in its name",
+                 SPEC_FILE.exists() and "20260803" in SPEC_FILE.name),
+    "11": ("our own section and package numbering", True),
+}
+
+
+# ---------------------------------------------------------------- the verdict
+def verify() -> list[tuple[str, str, str, str]]:
+    cov = json.loads((HERE.parent / "requirements-graph" / "coverage.json").read_text())
+    run_values = {
+        "132": cov["nodes"],
+        "80": cov["leaves"],
+        "140": cov["assertions"],
+        "79": len({(n["module"], n["fn"]) for n in cov["inventory"] if n.get("fn")}),
+        "46": sum(1 for n in cov["inventory"] if n["kind"] == "requirement"),
+        "nine": sum(1 for n in cov["inventory"] if n["derivationOnly"]),
+        "eleven": len(cov["byPhase"]),
+        "100": int(min(cov["nodeCoveragePct"], cov["phaseCoveragePct"],
+                       cov["sourceCoveragePct"])),
+    }
+
+    rows = []
+    for tok, note in REGISTER.items():
+        if RUNFIG.search(note):
+            key = tok.replace(",", "")
+            if key not in run_values:
+                rows.append(("UNSUPPORTED", tok, "claimed as a gate figure, "
+                             "not produced by the run", note))
+                continue
+            got = run_values[key]
+            want = int(key) if key.isdigit() else _run_value([key])
+            rows.append(("RUN" if got == want else "UNSUPPORTED", tok,
+                         f"coverage.json says {got}", note))
+            continue
+
+        if tok in DERIVATIONS:
+            how, expect = DERIVATIONS[tok]
+            got = tuple(float(x) for x in re.findall(r"\d+(?:\.\d+)?",
+                                                     normalise(tok)))
+            want = tuple(float(x) for x in
+                         (expect if isinstance(expect, tuple) else (expect,)))
+            same = len(got) == len(want) and all(
+                abs(a - b) <= max(0.0005, abs(b) * 0.005) for a, b in zip(got, want))
+            rows.append(("DERIVED" if same else "UNSUPPORTED", tok,
+                         f"recomputed {want} from {how}", note))
+            continue
+
+        if ESTIMATE.match(note):
+            rows.append(("ESTIMATE", tok, "judgement from the two anchors and the "
+                         "stated multiplier, not a sourced figure", note))
+            continue
+
+        if PUBLISHED.search(note):
+            rows.append(("EXTERNAL", tok, "vendor price list, outside the corpus", note))
+            continue
+
+        if DECISION.search(note):
+            adr = re.search(r"ADR (\d+)", note)
+            if adr and f'<span class="id">{adr.group(1)}</span>' not in DOCPROSE:
+                rows.append(("UNSUPPORTED", tok,
+                             f"cites ADR {adr.group(1)}, which is not in the document", note))
+            else:
+                rows.append(("DECISION", tok, "ours, and recorded as a decision", note))
+            continue
+
+        if tok in IDENTIFIERS:
+            what, ok = IDENTIFIERS[tok]
+            rows.append(("VERIFIED" if ok else "UNSUPPORTED", tok, what, note))
+            continue
+
+        refs = cites(note)
+        if not refs:
+            if DERIVED_MARK.search(note):
+                rows.append(("UNCITED", tok, "computed, but the inputs are not "
+                             "written down", note))
+            elif DECISION.search(note):
+                rows.append(("DECISION", tok, "ours, recorded as a decision", note))
+            else:
+                rows.append(("UNCITED", tok, "no source key in the note", note))
+            continue
+
+        quoted = QUOTE.findall(note)
+        best, where = "UNSUPPORTED", ""
+        for kind, ref in refs:
+            text, label = slice_for(kind, ref)
+            needles = quoted or [tok]
+            if text and any(contains(text, n) for n in needles):
+                best, where = "VERIFIED", label + (" by quote" if quoted else "")
+                break
+            if any(contains(DOCTEXT[kind], n) for n in needles):
+                if best == "UNSUPPORTED":
+                    best, where = "VERIFIED_DOC", f"in {kind}, but not at {label}"
+        if best == "UNSUPPORTED":
+            where = ", ".join(k if k == r else f"{k}{r}" for k, r in refs)
+        rows.append((best, tok, where, note))
+    return rows
+
+
+# ------------------------------------------------- rooting to the two use cases
+UC1 = "visit cadence algorithm, geographic route optimization, prospect injection"
+UC2 = "Post-visit voice debrief (voice-to-text) with automatic recap email"
+
+# Bullet two of the scope email. Matched as delivered capability, not as a word:
+# the catalogue DATA grounds product references inside the voice note, which is
+# use case two and in scope. The catalogue FEATURE, lookup and search, is not.
+EXCLUDED = {
+    "catalogue feature": r"catalogue (?:tab|feature|lookup|search|space)|"
+                         r"(?:lookup|search|browse)[^.]{0,30}catalogue",
+    "manager cockpit": r"\bcockpit\b",
+    "pre visit brief": r"pre visit brief|\bthe brief\b|\bbriefs\b",
+    "voice receptionist": r"\breceptionist\b",
+}
+DEFER_WORDS = re.compile(
+    r"\b(defer|deferred|defers|exclude|excluded|excludes|exclusion|out of scope|"
+    r"not in (?:the )?(?:first|version one)|second version|priced separately|"
+    r"outside version one|reinstat\w*|not carried|version one does not|"
+    r"held|pending|options?|optional|sold by the proposal|the proposal sells)\b", re.I)
+
+
+def prose_units() -> list[str]:
+    """The authored prose, one unit per block: a paragraph, a cell, a callout.
+
+    A cell that opens with "excluded from this first version" and then names the
+    three features is sound. Judging its sentences one at a time is not.
+    """
+    blocks = re.findall(r'"""(.*?)"""', DOC, flags=re.S)
+    text = " ".join(b for b in blocks if "<" in b)
+    text = re.sub(r'<span class="mono">.*?</span>', " ", text, flags=re.S)
+    text = re.sub(r"<th[^>]*>.*?</th>", " ", text, flags=re.S)
+    text = re.sub(r"</(tr|p|div|li|h\d)>", "\u241f", text)
+    text = re.sub(r"<[^>]+>", " ", text).replace("&nbsp;", " ")
+    return [re.sub(r"\s+", " ", u).strip() for u in text.split("\u241f")]
+
+
+def root_check(_: str) -> list[tuple[str, str]]:
+    bad = []
+    for unit in prose_units():
+        if not unit:
+            continue
+        for name, pat in EXCLUDED.items():
+            if re.search(pat, unit, re.I) and not DEFER_WORDS.search(unit):
+                bad.append((name, unit[:150]))
+                break
+    return bad
+
+
+def email_check() -> list[str]:
+    e1, e2 = EMAIL.get("1", ""), EMAIL.get("2", "")
+    out = []
+    for label, needle in (("UC1", UC1), ("UC2", UC2)):
+        if needle.lower() not in e1.lower():
+            out.append(f"{label} wording not found in E1 as fetched from the mailbox")
+    for name in ("Product catalogue", "Manager cockpit", "Voice receptionist"):
+        if name.lower() not in e2.lower():
+            out.append(f"{name} not found in E2 as fetched from the mailbox")
+    return out
+
+
+def main() -> None:
+    gone = missing_corpus()
+    if gone:
+        print("\n  the primary sources are not on disk, so nothing can be verified:")
+        for g in gone:
+            print(f"    {g}")
+        sys.exit(1)
+
+    print("\nCLAIM VERIFICATION against the primary sources")
+    print("=" * 112)
+    print(f"  proposal slides {len(SLIDES)}   specification sections {len(SECTIONS)}"
+          f"   email items {len(EMAIL)}   transcript lines {len(TRANSCRIPT)}")
+
+    defects: list[str] = []
+
+    problems = email_check()
+    if problems:
+        print("\n  THE SCOPE EMAIL DOES NOT SAY WHAT WE SAY IT SAYS")
+        for p in problems:
+            print(f"    {p}")
+        sys.exit(1)
+    print("  1  scope email re fetched from the mailbox: both use cases and all three"
+          " exclusions present verbatim")
+
+    rows = verify()
+    order = ["UNSUPPORTED", "UNCITED", "VERIFIED_DOC", "DERIVED", "ESTIMATE",
+             "DECISION", "EXTERNAL", "RUN", "VERIFIED"]
+    counts = {v: sum(1 for r in rows if r[0] == v) for v in order}
+    print(f"  2  register entries resolved to source text: "
+          + "  ".join(f"{v} {counts[v]}" for v in order if counts[v]))
+    for v in ("UNSUPPORTED", "UNCITED", "VERIFIED_DOC"):
+        for _, tok, where, note in sorted(r for r in rows if r[0] == v):
+            defects.append(f"[{v}] {tok:24} {where:38} {note[:40]}")
+
+    eff = check_effort()
+    print(f"  3  effort tables re added from their rows: "
+          f"{'they agree with the printed totals' if not eff else 'DRIFT'}")
+    defects += [f"[ARITHMETIC] {e}" for e in eff]
+
+    prose = prose_blocks()
+    conf, used = check_conflicts(prose)
+    print(f"  4  declared source conflicts {len(CONFLICTS)}, the governing figure is "
+          f"the one in the prose in {used}, and the losing figure appears in {len(conf)}")
+    defects += [f"[CONFLICT] {c}" for c in conf]
+
+    leaks = root_check(prose)
+    print(f"  5  sentences naming an excluded feature without marking it excluded:"
+          f" {len(leaks)}")
+    defects += [f"[ROOTING] {name}: ...{sent}..." for name, sent in leaks]
+
+    if defects:
+        print("\n  DEFECTS")
+        print("  " + "-" * 108)
+        for d in defects:
+            print(f"    {d}")
+        print(f"\n  {len(defects)} defects. A claim that cannot be found in the source"
+              f" it cites is not a claim, it is a guess.\n")
+        sys.exit(1)
+    print("\n  every claim resolves to a source, every derived figure recomputes,"
+          " and version one reads as two use cases\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -62,6 +62,16 @@ if _claims.returncode != 0:
     print(_claims.stdout)
     sys.exit("claims audit failed; the prose states something no source authorises.")
 
+# Registered is not the same as true. The verifier resolves every citation to the
+# actual slide, section, mail item or transcript line and looks for the value
+# there, recomputes every derived figure, re adds the effort tables, and refuses
+# any sentence that names deferred scope without marking it deferred.
+_verify = subprocess.run([sys.executable, str(HERE / "verify_claims.py")],
+                         capture_output=True, text=True)
+if _verify.returncode != 0:
+    print(_verify.stdout)
+    sys.exit("claim verification failed; a claim is not in the source it cites.")
+
 
 
 
@@ -594,7 +604,7 @@ written out properly rather than left as a row.</p>
       do the work it is assigned, refuses an exported function no requirement claims, and refuses a
       requirement naming a function that does not exist. Node R26 asserts the open format export, so the
       exit path is tested rather than promised, and node R31 asserts per subsidiary sizing including the
-      cockpit only case.</td></tr>
+      cockpit only case, which is deferred scope carried for the rollout argument.</td></tr>
 </table>
 <div class="seam"><div class="t">The commercial consequence</div>
   P15 keeps reusable generic components as Bartholdi Labs property while granting Beta a perpetual
@@ -632,7 +642,7 @@ that decide whether it is achievable, and ends at the informed go or no go at th
   framework, P10, which are the two readiness factors rated low in A.5 and the top risk in A.9. So this
   vision carries a conditional date, and the proposal should say so rather than let a reader count
   ninety days from the signature and arrive at a number nobody committed to. The one date that is fixed
-  today is the meeting window of 27 and 28 August; everything after it moves with that meeting.</div>
+  today is the meeting window of 27 or 28 August; everything after it moves with that meeting.</div>
 """ + io([
     ("Input", "Proposal PROP BETA 2026 001; S2 client and market; S3 the productivity thesis; the call of 5 August."),
     ("Output", "Statement of Architecture Work, goals traced to objectives, stakeholder map, capability and readiness assessments, risk register, scope, the vision itself."),
@@ -745,7 +755,7 @@ CEST, copying Yves Cabanac and Thomas, reproduced below as the evidence keys E1 
       holder, the Beta group IT director.</td></tr>
   <tr><td><b>Work products</b></td><td>This document, the engineering design, the executable
       requirement tree, the security assurance brief, the firm quote.</td></tr>
-  <tr><td><b>Schedule</b></td><td>Framing two to three weeks, IT meeting in the window of 27 and 28
+  <tr><td><b>Schedule</b></td><td>Framing two to three weeks, IT meeting in the window of 27 or 28
       August, requirements interviews the first week of September, Sprint 1 at end of framing.</td></tr>
   <tr><td><b>Acceptance</b></td><td>Approval is the informed go or no go at the end of framing, against
       a firm quote and a validated security framework, not a signature on a vision.</td></tr>
@@ -789,7 +799,7 @@ CEST, copying Yves Cabanac and Thomas, reproduced below as the evidence keys E1 
       SAP interface, the last two being priced options rather than omissions. Automated outbound calling
       of any kind. Any spoken commitment on price, stock, availability or delivery. Aged balance dunning
       and Country Manager email triage, both recorded as expansion cases.</td></tr>
-  <tr><td><b>Extension points</b></td><td>Per subsidiary sizing, including the cockpit only shape for
+  <tr><td><b>Extension points</b></td><td>Per subsidiary sizing, including the deferred cockpit only shape for
       markets that sell through independent agents rather than employed representatives. That is the
       one design decision taken now for a scope that is deliberately not in this cycle.</td></tr>
 </table>
@@ -995,7 +1005,7 @@ rather than whether anyone feels the pilot went well.</p>
       <td class="mono">X1.b, R5.2.a</td><td>The Graph send scope is refused at the token exchange, and
       every outbound action needs an approval bound to its payload hash.</td></tr>
   <tr><td>Installs in the next subsidiary without a rebuild</td><td class="mono">R31.1, R26.1</td>
-      <td>Per subsidiary sizing including the cockpit only case, and open format export.</td></tr>
+      <td>Per subsidiary sizing including the deferred cockpit only case, and open format export.</td></tr>
 </table>
 
 <h3>A.8c Core assumptions, written as testable hypotheses</h3>
@@ -1516,32 +1526,49 @@ PHASE_F = """
       leadership.</td></tr>
 </table>
 <h3>Resource profile</h3>
-<p>The same effort seen by role, so the shape of the team is visible rather than implied by a total.</p>
+<p>The same effort seen by role. Each work package above sits with exactly one role here, so the two
+tables cannot drift apart: the column adds to the version one total by construction. Where a package
+spans roles, it is placed with the role that carries its risk, which is why the planner sits with
+reasoning and the voice loop sits with the front end. <b>This is an allocation of the same work, not a
+second estimate</b>, and it is a team shape rather than five job descriptions.</p>
 <table>
-  <tr><th style="width:44mm">Role</th><th class="r" style="width:22mm">Person days</th>
-      <th class="r" style="width:20mm">Shape</th><th>What sits with them</th></tr>
-  <tr><td>Front end, React and the PWA</td><td class="r">45 to 65</td><td class="r">1 person</td>
-      <td>The four spaces, the turn machine outside render state, offline cache and queue, French
-      interface.</td></tr>
-  <tr><td>Back end and integration</td><td class="r">45 to 65</td><td class="r">1 person</td>
+  <tr><th style="width:38mm">Role</th><th style="width:44mm">Packages allocated</th>
+      <th class="r" style="width:20mm">Person days</th>
+      <th class="r" style="width:16mm">Share</th><th>What sits with them</th></tr>
+  <tr><td>Front end, React and the PWA</td><td>Voice loop and the note contract</td>
+      <td class="r">20 to 30</td><td class="r">0.3 to 0.5</td>
+      <td>The turn machine outside render state, offline cache and queue, French interface.</td></tr>
+  <tr><td>Back end and integration</td><td>Identity and adapter foundation, ProClient connector,
+      Microsoft 365</td><td class="r">40 to 59</td><td class="r">0.7 to 1.0</td>
       <td>The BFF, adapters, Graph, the connector, n8n, the approval ledger and audit.</td></tr>
-  <tr><td>Reasoning, LangGraph</td><td class="r">25 to 35</td><td class="r">0.5 to 1</td>
-      <td>The three graphs, grounding verification, the French date and copy rules.</td></tr>
-  <tr><td>Security and compliance</td><td class="r">10 to 14</td><td class="r">0.3</td>
+  <tr><td>Reasoning, LangGraph</td><td>Planner: cadence, route, injection</td>
+      <td class="r">15 to 22</td><td class="r">0.3 to 0.4</td>
+      <td>The two graphs that carry version one, grounding verification, the French date and copy
+      rules.</td></tr>
+  <tr><td>Security and compliance</td><td>Security and compliance</td>
+      <td class="r">10 to 14</td><td class="r">0.2</td>
       <td>Encryption posture, environment separation, the assessment with the DPO, the IT meeting.</td></tr>
-  <tr><td>Delivery and governance</td><td class="r">22 to 33</td><td class="r">0.3</td>
+  <tr><td>Delivery and governance</td><td>Delivery and training, Measurement and Run, Reversibility
+      and acceptance</td><td class="r">36 to 53</td><td class="r">0.6 to 0.9</td>
       <td>Committees, acceptance, training, documentation, the weekly indicator note.</td></tr>
+  <tr><td><b>Version one total</b></td><td></td><td class="r"><b>121 to 178</b></td>
+      <td class="r"><b>2.1 to 3.0</b></td><td><b>The same total as the package table, re added by
+      role.</b></td></tr>
 </table>
-<p>Three to four people over roughly twelve working weeks, with the reasoning role shareable once the
-graphs are stable. The Run stream needs a different and much smaller shape: an ongoing fraction of a
-person for fixes, security watch and minor evolutions against the twenty four business hour response
-the proposal commits to on P14, plus the monitoring that produces the quarterly usage report.</p>
+<p>Two to three people over roughly twelve working weeks. The share column is person days divided by the
+sixty working days in that window, so it reads as a fraction of one person rather than as a headcount.
+The envelope of three to four people the proposal's own plan supports is therefore not tight: it absorbs
+both deferred packages and still leaves room for the widest package to run long. The Run stream needs a
+different and much smaller shape: an ongoing fraction of a person for fixes, security watch and minor
+evolutions against the twenty four business hour response the proposal commits to on P14, plus the
+monitoring that produces the quarterly usage report.</p>
 
 <h3>What is computed here, and what still needs a quote</h3>
 <table>
   <tr><th style="width:36mm">Line</th><th style="width:22mm">State</th><th>Basis</th></tr>
-  <tr><td>Build effort</td><td><b>Computed</b>, 140 to 205 person days</td><td>Two anchors from the
-      sources, one stated multiplier, eleven packages, checked against the plan's own envelope.</td></tr>
+  <tr><td>Build effort</td><td><b>Computed</b>, 121 to 178 person days for version one, 18 to 27 more
+      if the deferred scope is confirmed</td><td>Two anchors from the sources, one stated multiplier,
+      nine version one packages and two deferred ones, checked against the plan's own envelope.</td></tr>
   <tr><td>Build price</td><td><b>Blocked</b></td><td>Needs the blended day rate. Not an engineering
       number and deliberately not invented here.</td></tr>
   <tr><td>Run, inference</td><td><b>Computed</b></td><td>Published per million token rates against the
@@ -1563,7 +1590,7 @@ million token rates and the volumes in the specification, at ten users:</p>
   <tr><th>Call</th><th class="r">Per call</th><th class="r">Per year</th><th>Volume basis</th></tr>
   <tr><td>Visit debrief</td><td class="r">0.043</td><td class="r">378</td><td>4 visits, 10 users, 220 days</td></tr>
   <tr><td>Day plan</td><td class="r">0.121</td><td class="r">266</td><td>1 per user per day</td></tr>
-  <tr><td>Voice action</td><td class="r">0.014</td><td class="r">446</td><td>15 per user per day, assumption</td></tr>
+  <tr><td>Voice action</td><td class="r">0.0135</td><td class="r">446</td><td>15 per user per day, assumption</td></tr>
   <tr><td><b>Total</b></td><td class="r"></td><td class="r"><b>1,090</b></td><td><b>About 9 dollars per
       representative per month</b></td></tr>
 </table>
@@ -1571,8 +1598,8 @@ million token rates and the volumes in the specification, at ten users:</p>
 which one. It stays under six thousand five hundred a year even at sixty representatives. The
 conclusion matters more than the number: <b>token spend is not the run cost driver.</b> Hosting,
 European speech and the maintenance commitment are, and those three need quotes rather than estimates.
-The pre visit brief added by P7 raises the inference line, because it is a per visit generation that
-did not exist in the earlier scope; size it once the brief prompt is written.</p>
+The pre visit brief would raise the inference line if it is reinstated, because it is a per visit
+generation that version one does not carry; size it then, not now.</p>
 """
 
 PHASE_G = """
@@ -1630,9 +1657,12 @@ PHASE_H = """
 recording because it will happen again. The proposal arrived after the tree was complete against the
 scope email. Rather than reconciling two documents, the proposal became evidence key <b>P</b> and was
 placed above the email, and the tree absorbed it: the Catalogue space and the pre visit brief came
-back, read only stopped being absolute, and the prospect universe stopped being a guess. Forty nodes
-and forty assertions were added and the gate returned to green in one pass. <b>A new authoritative
-document re keys the tree; it does not start a negotiation.</b></p>
+back as built and gated nodes, read only stopped being absolute, and the prospect universe stopped
+being a guess. New nodes and their assertions were added and the gate returned to green in one pass.
+<b>A new authoritative document re keys the tree; it does not start a negotiation.</b> What it does not
+do is silently widen the delivery: the two reinstated capabilities stay outside version one and are
+priced separately, because the scope email is what the client asked for and the proposal is what we
+offered.</p>
 <h3>Change classification</h3>
 <table>
   <tr><th style="width:30mm">Class</th><th>Handling</th><th style="width:40mm">Example here</th></tr>

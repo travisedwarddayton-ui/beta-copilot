@@ -55,29 +55,50 @@ REGISTER: dict[str, str] = {
     "90": "P11",
     "fifteen": "P11, days 1 to 15 baseline window",
     "sixty": "P11, days 16 to 60 production use",
-    "27 and 28 August": "P10 and P16, the IT architecture meeting window",
+    "27 or 28 August": "P16 \"August 27 or 28, 2026\", the IT meeting window",
     "8,000": "P13 and P16, the framing fee in euros",
     "eight thousand": "P13, P16",
     "first week of September": "P16, requirements interviews",
     "two to three weeks": "P11 framing, and S16.4 for the connector spike",
-    "30 July": "S7.3 and P4, the sponsor exchange that requested the manager layer",
-    "5 August": "the date of the proposal, the scope email and the call",
+    "30 July": "S5.3 \"requested by the sponsor on 30 July\", and P4 \"July 30, 2026\"",
+    "5 August": "P1 \"August 5, 2026\", the date of the proposal, the email and the call",
     "3 August": "the specification version 2.0 date",
     "24 business hour": "P14, the support response commitment",
 
     # --- scope and sizing
     "ten users": "E1, target for the first version",
     "ten": "E1",
-    "two representatives": "S4.1, the pilot roster Guine and Carlini",
-    "one hundred": "the load harness target, ten times the acceptance bar",
+    "two representatives": "S4.1 \"Pilot representatives\", Guine and Carlini",
+    "one hundred": "computed, ten times the ten user acceptance bar of E1",
 
-    # --- effort, anchored
-    "two person days": "T:59 to T:61, the demonstrable slice stated on the call",
-    "ten to fifteen": "S16.4 two to three weeks, carried into P11",
-    "four times": "stated assumption, hardening multiplier, to validate on package one",
-    "139 to 205": "computed, eleven packages against the two anchors",
-    "140 to 205": "computed, rounded",
-    "180 to 240": "computed from P11, three to four people over twelve weeks",
+    # --- the work packages, each an estimate from the anchors and the multiplier
+    "18 to 26": "estimate, identity and adapter foundation",
+    "12 to 18": "estimate, Microsoft 365 integration",
+    "10 to 15": "S16.4 \"estimated two to three weeks\" at five days a week, the anchored package",
+    "4 to 6": "estimate, reversibility and acceptance",
+    "22 to 33": "estimate, delivery, governance and training",
+    "8 to 12": "estimate, the deferred pre visit brief",
+
+    # --- effort, anchored, and every range recomputed in verify_claims.py
+    "two person days": "T:59 \"a day or two just to stand up something proving functionality\", confirmed at T:61",
+    "ten to fifteen": "S16.4 two to three weeks, at five working days a week",
+    "four times": "stated assumption, the hardening multiplier, to validate on package one",
+    "121 to 178": "computed, the nine version one packages added",
+    "18 to 27": "computed, the two deferred packages added",
+    "180 to 240": "computed, three to four people over twelve weeks, team size assumed",
+
+    # --- the resource profile, an allocation of the same packages by role
+    "20 to 30": "computed, the voice loop package",
+    "40 to 59": "computed, foundation, connector and Microsoft added",
+    "15 to 22": "computed, the planner package",
+    "36 to 53": "computed, delivery, measurement and reversibility added",
+    "10 to 14": "computed, the security package",
+    "2.1 to 3.0": "computed, the total over the sixty working days of the window",
+    "0.3 to 0.5": "computed, front end days over sixty",
+    "0.7 to 1.0": "computed, back end days over sixty",
+    "0.3 to 0.4": "computed, reasoning days over sixty",
+    "0.6 to 0.9": "computed, delivery days over sixty",
+    "0.2": "computed, security days over sixty",
 
     # --- the model layer and cost
     "5.00": "published per million token input rate, Opus tier",
@@ -93,11 +114,11 @@ REGISTER: dict[str, str] = {
     "6,500": "computed, sensitivity at sixty representatives",
     "0.043": "computed, per debrief",
     "0.121": "computed, per day plan",
-    "0.014": "computed, per voice action",
+    "0.0135": "computed, per voice action",
 
     # --- the voice contract
-    "800": "S6.4.2, complete phrase silence window in milliseconds",
-    "1500": "S6.4.2, incomplete phrase window",
+    "800": "S6.4.2 \"eight tenths of a second\", converted to milliseconds",
+    "1500": "S6.4.2 \"one and a half seconds\", converted to milliseconds",
     "one minute": "P7, the pre visit brief budget",
     "three": "P7, discovery questions, exactly",
     "two rings": "S10.2, inbound answer time, option only",
@@ -110,10 +131,10 @@ REGISTER: dict[str, str] = {
     "132": "gate run, nodes",
     "80": "gate run, leaves",
     "140": "gate run, assertions",
-    "74": "gate run, exports claimed",
+    "79": "gate run, exports claimed by a leaf",
     "46": "gate run, requirement nodes",
     "nine": "gate run, derivation only nodes",
-    "eleven": "the ADM phase count, and class A visits per year",
+    "eleven": "gate run, the ADM phase count, and S3.4 class A visits per year",
     "100": "gate run, all four thresholds",
 
     # --- named people
@@ -127,7 +148,7 @@ REGISTER: dict[str, str] = {
     "David Delamer": "S4.2, commercial director",
     "Nadine": "S4.2, customer service",
     "Travis Dayton": "P3, group CTO",
-    "Thomas": "T, product owner named on the call",
+    "Thomas": "E0, in copy on the scope email as thomas@qytos.eu",
 
     # --- places and organisations
     "La Ciotat": "S2.1, Beta France base",
@@ -137,6 +158,10 @@ REGISTER: dict[str, str] = {
     "Letztec": "P2, the group holding",
     "Qytos": "P2, the cybersecurity house",
     "Bartholdi": "P1 and P2",
+    "Bartholdi Labs": "P1, the issuer of the proposal",
+    "Bartholdi Tech": "P2 \"the engineering and delivery backbone\"",
+    "Microsoft Graph": "P10 \"the scope of Microsoft Graph permissions\"",
+    "Microsoft Foundry": "our decision list, the Azure route for the model",
     "Beta Utensili": "S2.1, the Italian parent",
     "Gruppo Beta": "P11 and S4.2",
     "COFAQ": "S9.2 and P6, the reseller list",
@@ -154,44 +179,38 @@ REGISTER: dict[str, str] = {
     "Microsoft": "P8 and E3",
     "Entra": "P9 and S14.1",
     "Azure": "P8 and E3",
-    "France Central": "ADR 2, the region chosen against P8",
+    "France Central": "our decision, ADR 2, the region chosen to answer E4 sovereignty",
     "OSRM": "ADR 5, self hosted routing",
     "Outlook": "S6.1.2, the calendar of record",
-    "Anthropic": "the inference provider",
+    "Anthropic": "our decision, the inference provider",
+    "Application Insights": "our decision, the Azure telemetry service",
     "Held Karp": "ADR 5, the exact ordering method",
     "LangGraph": "ADR 3, the reasoning substrate",
-    "React": "the stated front end stack",
-    "Vite": "the stated build tool",
-    "Fastify": "the chosen Node framework",
-    "Node": "the stated back end runtime",
-    "TOGAF": "the method itself",
+    "React": "our decision, the stack specified for this build",
+    "Vite": "our decision, the build tool",
+    "Fastify": "our decision, the Node framework",
+    "Node": "our decision, the back end runtime",
+    "TOGAF": "the method itself, our decision to use it",
     "Iberia": "P14 and S16.5, rollout target",
-    "Italia": "P14, agent based market",
-    "Italy": "S16.5, rollout sequence",
-    "France": "the pilot country",
+    "Italy": "S7.5 \"notably Italy\", the agent based market, and S16.5 rollout",
+        "France": "S2.1, Beta France, the pilot country",
     "Maghreb": "S2.1, Beta France covers France, the Maghreb and the overseas territories",
     "Gabriel Cruz": "SP, author of the product development standard",
     "19:34": "the time the product development standard arrived by Taildrop",
     "34": "19:34, the Taildrop arrival time of the standard",
     "19": "19:34, the Taildrop arrival time of the standard",
-    "28 July": "SP, the publication date of the standard",
+    "28 July": "SP \"28 juillet 2026\", the publication date of the standard",
 
     # --- the resource profile, derived from the effort model in Phase E
-    "45": "computed, front end and back end lower bound in person days",
-    "65": "computed, front end and back end upper bound",
-    "35": "computed, reasoning role upper bound",
-    "33": "computed, delivery and governance upper bound",
-    "0.3": "computed, fraction of a person for security and for delivery",
-    "0.5": "computed, the reasoning role is shareable once the graphs are stable",
     "twelve": "computed, twelve working weeks across the pilot build window",
 
     # --- identifiers and units, not quantities
-    "001": "PROP BETA 2026 001, the proposal reference",
+    "001": "P1 \"PROP BETA 2026 001\", the proposal reference",
     "11": "the eleven Phase A steps, and the eleven work packages",
     "17": "17:27, the time the proposal arrived by Taildrop",
-    "365": "Microsoft 365, a product name",
+    "365": "E3 \"Microsoft 365\", a product name",
     "60": "P11, day sixty of the pilot",
-    "61": "T:61, a transcript line reference",
+    "61": "P11 \"Days 61 to 90\", and T:61 as a transcript line reference",
     "forty five": "P11, the days 16 to 60 window is forty five days",
     "twenty four": "P14, the support response commitment in business hours",
     "million": "the unit of the published token rate, not a quantity",
@@ -206,7 +225,7 @@ STRUCTURAL = {
     "one", "first", "second", "third", "fourth", "fifth", "sixth", "seventh",
     "eighth", "ninth", "tenth", "eleventh", "1", "2", "3", "4", "5", "6", "7",
     "8", "0", "zero", "half", "twice", "both", "five", "six", "seven", "eight",
-    "2026", "2.0", "V2", "V1", "A.1", "A.2", "A.3", "A.4", "A.5", "A.6", "A.7",
+    "2026", "2.0", "V2", "V1", "12", "A.1", "A.2", "A.3", "A.4", "A.5", "A.6", "A.7",
     "A.8", "A.9", "A.10", "A.11",
 }
 
@@ -273,6 +292,9 @@ def prose_blocks() -> str:
     # Header cells are labels, not prose. Adjacent headers were concatenating into
     # false person names: "Risk Initial", "Status Catalogue", "Statement Every".
     text = re.sub(r"<th[^>]*>.*?</th>", " . ", text, flags=re.S)
+    # A block boundary is a sentence boundary. Without this the last word of one
+    # cell and the first of the next read as a name: "Entra Complete".
+    text = re.sub(r"</(td|tr|p|div|li|h\d)>", " . ", text)
     text = re.sub(r"<[^>]+>", " ", text)
     text = text.replace("&nbsp;", " ").replace("&rarr;", " ")
     return re.sub(r"\s+", " ", text)
@@ -288,7 +310,10 @@ def audit(text: str) -> list[tuple[str, str]]:
         low = tok.lower().strip(".,;")
         if not low or low in STRUCTURAL or low in known or low in seen:
             return
-        if any(low in k or k in low for k in known):
+        # A token counts as registered when it IS a key, or is a whole word of a
+        # key such as the "121" of "121 to 178". Plain substring matching let a
+        # brand new figure ride in on an unrelated one: "121" inside "0.121".
+        if any(set(low.split()) <= set(k.split()) for k in known):
             return
         seen.add(low)
         out.append((tok, sent.strip()[:150]))

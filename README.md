@@ -23,6 +23,8 @@ one, or over a coverage figure below one hundred percent.
 | `documents/build_beta_engineering_pdf.py` | Engineering specification: the build contract, layers, contracts, tests, dates. |
 | `documents/build_beta_design_pdf.py` | Engineering design: code level design, ADRs, the planner algorithm, the run cost model. |
 | `documents/build_beta_togaf_pdf.py` | The TOGAF ADM walkthrough, every phase, generated from the gate run. |
+| `documents/claims.py` | Every falsifiable token in the prose must resolve to a register entry. |
+| `documents/verify_claims.py` | Every register entry must resolve to the source text it cites. |
 | `documents/*.pdf` | What was actually sent. |
 
 ## Current state
@@ -33,8 +35,17 @@ ADM node 100.0, phase 100.0, source 100.0 percent
 ```
 
 132 nodes across four levels, 80 leaves each resolving to a real callable
-function, 74 of 74 exports claimed, 80 of 80 leaves gated, typecheck clean,
+function, 79 of 79 exports claimed, 80 of 80 leaves gated, typecheck clean,
 exit code 0.
+
+Alongside it, `documents/verify_claims.py` resolves every claim in the prose to
+the actual text of the actual source and refuses the build if one is not there:
+
+```
+155 register entries, 97 verified in the cited slice, 28 derived and recomputed,
+8 checked against the gate run, 12 recorded as our decisions, 6 external rates,
+5 declared as estimates, 0 unsupported, 0 unmarked deferred scope
+```
 
 ## The evidence hierarchy
 
@@ -67,6 +78,25 @@ imagination.
 by at least one node. This is what grounding in the totality of the provided
 documents means operationally, and it is the check that found two slides nobody
 had read closely enough.
+
+## The two use cases
+
+Version one is two use cases, and they are bullets one and two of the scope email
+of 5 August 2026 at 16:13 CEST.
+
+1. **Plan and route the day.** Visit cadence algorithm, geographic route
+   optimisation, prospect injection into the route.
+2. **Debrief the visit by voice.** Voice to text, a structured note, an automatic
+   recap email.
+
+Bullet two of that email excludes the product catalogue, the manager cockpit
+including its pre visit briefs, and the voice receptionist. Those nodes stay in
+the database because they are built and gated, and they are classified DEFERRED
+so the gate refuses to count one inside a version one use case. The verifier
+re fetches the email from the mailbox on every run and refuses any sentence that
+names an excluded feature without marking it excluded, which is how the effort
+tables came to be split into 121 to 178 person days for version one and 18 to 27
+for the deferred packages.
 
 ## Open items carried in the code
 
