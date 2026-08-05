@@ -489,7 +489,10 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R9.1": [
-    { name: "dans trois jours resolves to three days out", clause: "S6.4.1", run: () => {
+    { name: "dans 3 jours resolves to three days out, digits only today", clause: "S6.4.1", run: () => {
+      // The name used to say "dans trois jours" while the fixture rewrote trois
+      // to 3 before calling, so it never tested the spelled out form. The
+      // implementation matches /^dans (\d+) jours?$/ and throws on the word.
       const d = I.inferFrenchDueDate("dans trois jours".replace("trois", "3"), TODAY);
       eq(d.toISOString().slice(0, 10), "2026-07-05", "relative days");
     }},

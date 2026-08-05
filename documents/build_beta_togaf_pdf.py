@@ -1669,6 +1669,19 @@ promises becomes a code path rather than a line in a prompt. <b>Every branch con
 approval node</b>, and n8n refuses a payload whose approval identifier does not bind to the payload
 hash, so a tampered action cannot ride a valid approval. The audit row closes the turn with actor,
 action, approval and payload hash.</p></div>
+<div class="seam"><div class="t">French date inference reads digits and not yet words</div>
+  The task handler resolves a spoken due date, and today it matches demain, apres demain, fin de
+  semaine, la semaine prochaine, and <span class="mono">dans N jours</span> or
+  <span class="mono">dans N semaines</span> where N is a digit. <b>A spelled out numeral is not matched
+  and throws.</b> S6.4.1 gives its own example as end of week or in three days, and in French voice that
+  is dans trois jours, which is the form the transcription will produce far more often than dans 3
+  jours.<br>
+  It fails in the right direction, which is why this is a gap rather than a defect: the throw is caught
+  by node R12.1, the utterance becomes a follow up task, and nothing is scheduled on a guessed date. But
+  the representative asked for a task in three days and got a task to sort out later, on the feature
+  the follow up bullet of E1 sells. <b>It is a lookup table of about twenty French numerals and an
+  assertion, and it belongs in the voice actions package before the pilot rather than in a defect list
+  after it.</b></div>
 
 <div class="gviz"><div class="gt">graph.brief &nbsp;<span>deferred: outside version one, built because the
 proposal sells it</span></div>
