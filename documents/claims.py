@@ -204,6 +204,61 @@ REGISTER: dict[str, str] = {
     # --- the resource profile, derived from the effort model in Phase E
     "twelve": "computed, twelve working weeks across the pilot build window",
 
+    # --- the productivity thesis, decomposed lever by lever in the specification
+    "30 to 45": "S3.3, lever one, visit capture",
+    "30 to 40": "S3.3, lever two, planning",
+    "20 to 30": "S3.3, lever three, correspondence",
+    "15 to 20": "S3.3, lever four, the pre visit brief",
+    "10 to 15": "S3.3, lever five, inbound capture",
+    "105 to 150": "computed, the five levers of S3.3 added at each end",
+    "80 to 115": "computed, the three levers of S3.3 that version one delivers",
+    "97.5": "computed, the central estimates of the three version one levers",
+    "120": "S3.6 \"target minus one hundred twenty\", the K1 target in minutes",
+    "22.5": "computed, the 120 minute K1 target less the 97.5 minute version one central",
+    "eighty one percent": "computed, 97.5 minutes over the 120 minute K1 target",
+    "twenty percent": "P12 \"roughly 20 percent uplift\" from routing alone",
+    "four to five": "P12, the qualified appointment ambition of the full system",
+
+    # --- selling time returned, from the levers, the population and the year
+    "587 to 843": "computed, the version one levers over two pilot representatives",
+    "1,760 to 2,952": "computed, the version one levers over six to seven representatives",
+    "2,310 to 3,850": "computed, the full system levers over six to seven representatives",
+
+    # --- the pricing grid, effort multiplied by a rate that is an input not a claim
+    "500": "our decision, the lower point of the rate band swept in Phase E. A sweep point chosen to "
+           "show sensitivity, not a rate proposed to the client",
+    "600": "our decision, a middle point of the rate band swept in Phase E",
+    "700": "our decision, a middle point of the rate band swept in Phase E",
+    "800": "our decision, the upper point of the rate band swept in Phase E",
+    "60,500": "computed, 121 person days at 500",
+    "89,000": "computed, 178 person days at 500",
+    "72,600": "computed, 121 person days at 600",
+    "106,800": "computed, 178 person days at 600",
+    "84,700": "computed, 121 person days at 700",
+    "124,600": "computed, 178 person days at 700",
+    "96,800": "computed, 121 person days at 800",
+    "142,400": "computed, 178 person days at 800",
+    "9,000 to 13,500": "computed, the 18 to 27 deferred days at 500",
+    "10,800 to 16,200": "computed, the 18 to 27 deferred days at 600",
+    "12,600 to 18,900": "computed, the 18 to 27 deferred days at 700",
+    "14,400 to 21,600": "computed, the 18 to 27 deferred days at 800",
+    "149.5": "computed, the midpoint of the 121 to 178 person day range",
+    "74,750": "computed, 149.5 person days at 500",
+    "89,700": "computed, 149.5 person days at 600",
+    "104,650": "computed, 149.5 person days at 700",
+    "119,600": "computed, 149.5 person days at 800",
+    "10 to 12": "computed, 74,750 over three years of version one hours returned",
+    "12 to 14": "computed, 89,700 over three years of version one hours returned",
+    "14 to 16": "computed, 104,650 over three years of version one hours returned",
+    "16 to 19": "computed, 119,600 over three years of version one hours returned",
+
+    # --- the run stream sizing
+    "22 to 44": "derived, a tenth to a fifth of a person over 220 days against the P14 response "
+                "commitment",
+
+    # --- the group thread, which asked for these sections and creates no scope
+    "New Now": "W7, and T:15 \"a quote for the development of such a tool from New Now\"",
+
     # --- identifiers and units, not quantities
     "001": "P1 \"PROP BETA 2026 001\", the proposal reference",
     "11": "the eleven Phase A steps, and the eleven work packages",
@@ -242,6 +297,7 @@ PERSON = re.compile(r"\b[A-Z][a-z]{2,}\s+[A-Z][a-z]{3,}\b")
 COMMON_CAPS = {
     "The", "This", "That", "These", "Those", "There", "Their", "They", "It",
     "Every", "Each", "Both", "Where", "When", "What", "Which", "Who", "Why",
+    "Whether", "Treating", "Taking", "Converting", "Quote", "Normalise",
     "Before", "After", "Because", "Beta", "Phase", "Node", "Coverage", "Input",
     "Output", "Read", "Write", "Commercial", "Personal", "Audio", "Internal",
     "Marginal", "Critical", "Catastrophic", "Negligible", "Likely", "Seldom",
@@ -294,7 +350,10 @@ def prose_blocks() -> str:
     text = re.sub(r"<th[^>]*>.*?</th>", " . ", text, flags=re.S)
     # A block boundary is a sentence boundary. Without this the last word of one
     # cell and the first of the next read as a name: "Entra Complete".
-    text = re.sub(r"</(td|tr|p|div|li|h\d)>", " . ", text)
+    # A label span sits hard against the heading that follows it, so "<span
+    # class="tag">Run</span><div class="t">Where ..." read as a person named
+    # "Run Where". A closing span ends a phrase for the same reason a cell does.
+    text = re.sub(r"</(td|tr|p|div|li|span|h\d)>", " . ", text)
     text = re.sub(r"<[^>]+>", " ", text)
     text = text.replace("&nbsp;", " ").replace("&rarr;", " ")
     return re.sub(r"\s+", " ", text)

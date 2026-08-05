@@ -15,6 +15,12 @@ Primary sources, in order of authority, matching the evidence keys the tree uses
     E1..E4  Rafael Zamora Riesco, email of 5 August 2026 16:13 CEST.
     S n.n   Complete project specification v2.0 of 3 August 2026, Yves Cabanac.
     T:line  Call transcript of 5 August 2026 13:16 to 13:29 CEST.
+    W n     Beta Proposal group thread, 5 August 2026, captured at 23:24 CEST.
+            Yves Cabanac, Francois Hoehlinger and Rafael Zamora. The requests
+            this revision answers: the conceptual target architecture, the
+            number and the pricing, the profit and loss position, and the value
+            created counter checked against the price. Intent and instruction,
+            not a source of requirements.
     SP      Best practices for product development in startups, Gabriel Cruz,
             28 July 2026, received by Taildrop on 5 August at 19:34. Used as a
             standard for how the vision and the measurement are shaped, not as
@@ -340,15 +346,16 @@ def io(rows: list[tuple[str, str]]) -> str:
 # Every box carries the requirement node and the function that implements it,
 # so the picture is traceable to the gate rather than decorative.
 
-def gnode(x, y, w, h, title, ref, kind="step"):
+def gnode(x, y, w, h, title, ref, kind="step", dash=False):
     fill = {"step": "#ffffff", "gate": "#f1f6f3", "io": "#f6f7f9",
             "fail": "#fdf8ef", "out": "#16233f"}[kind]
     stroke = {"step": "#16233f", "gate": "#2f6b4f", "io": "#6b7280",
               "fail": "#8a6a2f", "out": "#16233f"}[kind]
     tcol = "#ffffff" if kind == "out" else "#16233f"
     rcol = "#c9b79c" if kind == "out" else "#8a6234"
+    edge = ' stroke-dasharray="4 2.5"' if dash else ""
     out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{fill}" '
-           f'stroke="{stroke}" stroke-width="1.1"/>']
+           f'stroke="{stroke}" stroke-width="1.1"{edge}/>']
     lines = title.split("|")
     ty = y + h / 2 - (len(lines) - 1) * 4.6 - (3 if ref else 0)
     for i, ln in enumerate(lines):
@@ -482,6 +489,90 @@ def dataflow():
     return "".join(p)
 
 
+def target_conceptual():
+    """The conceptual target architecture, four layers, scope marked on the face.
+
+    Asked for by name in the group thread, W1. It is the one picture an executive
+    reads without a walkthrough, so it carries no protocols and no sequencing:
+    what the representative does, what the copilot does for each step, what data
+    it stands on, and what it all runs on. Scope is drawn rather than footnoted,
+    because the commercial question underneath it is which boxes are being bought.
+    """
+    X, W, G = 94, 96, 8
+    col = [X + i * (W + G) for i in range(6)]
+    p = [f'<svg viewBox="0 0 716 306" width="100%">{DEFS}']
+
+    def band(y, h, name, phase):
+        p.append(f'<rect x="2" y="{y}" width="86" height="{h}" rx="4" fill="#f6f7f9" '
+                 f'stroke="#dfe2e8"/>')
+        p.append(f'<text x="45" y="{y + h / 2 - 2}" text-anchor="middle" '
+                 f'font-family="Helvetica,Arial" font-size="7.2" fill="#16233f">{name}</text>')
+        p.append(f'<text x="45" y="{y + h / 2 + 8}" text-anchor="middle" '
+                 f'font-family="monospace" font-size="6" fill="#8a6234">{phase}</text>')
+
+    def row(y, h, cells):
+        for i, (t, r, k, d) in enumerate(cells):
+            p.append(gnode(col[i], y, W, h, t, r, k, d))
+
+    band(20, 42, "the day", "Phase B")
+    row(22, 38, [("morning|plan", "R2.4", "step", False),
+                 ("route|on the map", "R2.1", "step", False),
+                 ("the visit", "R4.1", "step", False),
+                 ("debrief|by voice", "R4.2", "step", False),
+                 ("follow up|actions", "R7", "step", False),
+                 ("evening|send", "R5.3", "step", False)])
+    for i in range(5):
+        p.append(arrow(col[i] + W, 41, col[i + 1] - 2, 41))
+
+    band(70, 84, "the copilot", "Phase C app")
+    row(74, 36, [("cadence|engine", "R1", "step", False),
+                 ("route|optimiser", "R2", "step", False),
+                 ("prospect|injection", "R3", "step", False),
+                 ("voice|capture", "C7", "step", False),
+                 ("note, locked|field order", "R4.3", "step", False),
+                 ("grounding|gate", "R4.4", "gate", False)])
+    row(116, 36, [("recap email|draft", "R5.1", "step", False),
+                  ("voice|actions", "R9 R10", "step", False),
+                  ("approval|and audit", "R5.2", "gate", False),
+                  ("catalogue and|equivalence", "R13", "fail", False),
+                  ("pre visit|brief", "R14", "fail", False),
+                  ("voice|receptionist", "option P14", "io", True)])
+
+    band(162, 42, "the data", "Phase C data")
+    row(164, 38, [("SAP", "R19.1", "io", False),
+                  ("ProClient", "R6.2 R15.1", "io", False),
+                  ("Power BI", "R17.1", "io", False),
+                  ("client book", "X2.a", "io", False),
+                  ("COFAQ and|the registry", "R3.5", "io", False),
+                  ("SharePoint|and Outlook", "R4.7.a R10.2.a", "io", False)])
+
+    band(212, 42, "the platform", "Phase D")
+    row(214, 38, [("Azure France|Central", "R20.1", "step", False),
+                  ("test and|production", "R21.1", "step", False),
+                  ("Entra ID|with MFA", "X1", "step", False),
+                  ("adapters,|read only", "X5.a", "step", False),
+                  ("OSRM|self hosted", "R2.2", "step", False),
+                  ("penetration|test gate", "R23.1", "gate", False)])
+
+    p.append('<rect x="2" y="204" width="710" height="0.6" fill="#dfe2e8"/>')
+    leg = [("#ffffff", "#16233f", False, "version one, the two use cases and what serves them"),
+           ("#fdf8ef", "#8a6a2f", False, "deferred by E2, sold on P6 and P7, built and gated"),
+           ("#f6f7f9", "#6b7280", True, "option on P14, not built")]
+    lx = 94
+    for fill, stroke, d, label in leg:
+        dd = ' stroke-dasharray="4 2.5"' if d else ""
+        p.append(f'<rect x="{lx}" y="272" width="14" height="9" rx="2" fill="{fill}" '
+                 f'stroke="{stroke}" stroke-width="1.1"{dd}/>')
+        p.append(f'<text x="{lx + 19}" y="279.5" font-family="Helvetica,Arial" '
+                 f'font-size="6.6" fill="#4b5563">{label}</text>')
+        lx += 218
+    p.append('<text x="94" y="295" font-family="Helvetica,Arial" font-size="6.6" '
+             'fill="#6b7280">Every box carries the requirement node that owns it, so the picture '
+             'and the gate cannot drift apart.</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
 # ---------------------------------------------------------------- document
 
 COVER = """
@@ -512,10 +603,15 @@ inside Europe.</b> Every phase draws on one requirement database, so the tables 
 than typed, and every figure, date and name resolves to the proposal, the specification, the scope
 email or the call. Where those four disagree, and on two points they do, the disagreement is printed
 rather than settled quietly.</p>
-<p><b>Settled here:</b> the two use cases above, the application and technology architecture, the
-security and sovereignty position, and the build effort in person days. <b>Still open:</b> a day rate,
-three vendor quotes, and whether Beta's condition on cloud is about where the data sits or about who
-can be compelled to produce it.</p>
+<p>This revision answers four further requests made in the group thread on the evening of 5 August: the
+conceptual target architecture, at A.6b; the number and the pricing model, at the end of Phase E; the
+profit and loss position by stream, in Phase F; and the value created counter checked against the
+price, also in Phase F, together with the frame for benchmarking a second quote against ours.</p>
+<p><b>Settled here:</b> the two use cases above, the conceptual target architecture, the application and
+technology architecture, the security and sovereignty position, the build effort in person days, and
+the pricing and value models with their sensitivity. <b>Still open:</b> Bartholdi Tech's cost per person
+day, which is the one input that turns the pricing grid into a quote, three vendor quotes, and whether
+Beta's condition on cloud is about where the data sits or about who can be compelled to produce it.</p>
 """
 
 WHEEL = f"""
@@ -952,6 +1048,25 @@ or a debate.</p>
     options. Automated outbound calling of any kind. Any spoken commitment on price, stock, availability
     or delivery. Aged balance dunning and Country Manager email triage, recorded as expansion cases.</p></div>
 </div>
+
+<h3>A.6b The target architecture, conceptual</h3>
+<p>Asked for by name, W1. One picture, four layers, and the scope drawn on the face of it rather than
+explained underneath, because the question being decided this week is which boxes are being bought.
+Read it downward: the representative's day across the top, the copilot capability that serves each step
+below it, the data that capability stands on, and the platform the whole thing runs on.</p>
+""" + f'<div class="gviz"><div class="gt">Target architecture, conceptual</div>{target_conceptual()}</div>' + """
+<div class="gate"><div class="t">The three things this picture is meant to settle</div>
+  <b>One.</b> The copilot is a layer over Beta's systems of record, not a replacement for any of them.
+  SAP stays the system of record and ProClient stays the field reporting surface, S12.3. Nothing in the
+  target architecture asks Beta to migrate anything.<br>
+  <b>Two.</b> Every arrow out of the copilot passes a gate. Grounding before a note is written,
+  approval before anything leaves. That is one design decision drawn twice, and it is what makes the
+  read only posture of phase one and the write back of phase two the same architecture at two settings
+  rather than two builds.<br>
+  <b>Three.</b> The amber and dashed boxes are the commercial conversation. They are drawn because the
+  proposal sells them, P6 and P7, and they are marked because the written scope excludes them from this
+  first version, E2. <b>The copilot layer is drawn in full, and the three boxes that are not version one
+  are marked on their face rather than left to a footnote.</b></div>
 
 <h3>A.7 Value proposition, by stakeholder</h3>
 <table>
@@ -1497,6 +1612,41 @@ the client's favour today and in ours later.</b></p>
   voice loop, because the sponsor's model is bottom up through two respected representatives and a
   truncated opening sentence in a demonstration costs more than a month of roadmap. <b>They are
   independent, so run them in parallel from day one</b> rather than choosing.</div>
+
+<h3>From effort to price, and the one input that is not ours to invent</h3>
+<p>The thread asked for the number and for pricing, W1 and W2. The effort above is an engineering
+output and it is settled. Turning it into a price needs one further input, a cost per person day, and
+that input belongs to Bartholdi Tech rather than to this architecture. So the price is presented here
+as the model and its sensitivity, evaluated across a band of rates, and <b>the grid becomes a quote the
+moment one cell is chosen.</b> Nothing below is a rate recommendation.</p>
+<div class="gate"><div class="t">Read P13 before reading the grid</div>
+  The proposal does not sell this Build at a market rate. It sells it <b>at cost, under NDA, as part of
+  the reference partnership</b>, in exchange for Beta France becoming the flagship sales reference
+  transferable to the other subsidiaries, P4 and P13. That single sentence decides which column of the
+  grid is the offer and which column is the comparison. <b>The rate that prices the Build is a cost
+  rate, and the market rate belongs beside it as the discount being granted.</b> A discount that is
+  never named is a discount that earns no goodwill and no reference.</div>
+<table>
+  <tr><th style="width:34mm">Blended rate per person day</th>
+      <th class="r">Version one, 121 days</th><th class="r">Version one, 178 days</th>
+      <th class="r">Deferred, 18 to 27 days</th><th>Read</th></tr>
+  <tr><td class="n">500</td><td class="r">60,500</td><td class="r">89,000</td>
+      <td class="r">9,000 to 13,500</td><td>Lower bound of the band.</td></tr>
+  <tr><td class="n">600</td><td class="r">72,600</td><td class="r">106,800</td>
+      <td class="r">10,800 to 16,200</td><td>Midpoint of the band.</td></tr>
+  <tr><td class="n">700</td><td class="r">84,700</td><td class="r">124,600</td>
+      <td class="r">12,600 to 18,900</td><td>Midpoint of the band.</td></tr>
+  <tr><td class="n">800</td><td class="r">96,800</td><td class="r">142,400</td>
+      <td class="r">14,400 to 21,600</td><td>Upper bound of the band.</td></tr>
+</table>
+<p>Amounts exclude value added tax, as P13 states, and exclude the penetration test, which is a third
+party invoice rather than person days. The framing fee of eight thousand euros is payable at signature
+and deducted from the Build package if the project is confirmed, P13 and P16, so the grid is the
+package before that deduction. <b>The sensitivity that matters is not the rate, it is the effort
+range:</b> the spread between 121 and 178 days is about a third of the package at any rate in the band,
+and it closes as the first completed work package validates or breaks the hardening multiplier. That is
+why the framing engagement exists, and it is the honest reason a firm quote is promised at the end of
+framing rather than today, P11 and P16.</p>
 """
 
 PHASE_F = """
@@ -1569,16 +1719,18 @@ monitoring that produces the quarterly usage report.</p>
   <tr><td>Build effort</td><td><b>Computed</b>, 121 to 178 person days for version one, 18 to 27 more
       if the deferred scope is confirmed</td><td>Two anchors from the sources, one stated multiplier,
       nine version one packages and two deferred ones, checked against the plan's own envelope.</td></tr>
-  <tr><td>Build price</td><td><b>Blocked</b></td><td>Needs the blended day rate. Not an engineering
-      number and deliberately not invented here.</td></tr>
+  <tr><td>Build price</td><td><b>Modelled</b></td><td>The grid at the end of Phase E, effort against a
+      swept rate band. One input outstanding, Bartholdi Tech's cost per person day, which is a
+      commercial number rather than an engineering one and is deliberately not invented here.</td></tr>
   <tr><td>Run, inference</td><td><b>Computed</b></td><td>Published per million token rates against the
       volumes below. Metered and capped by nodes R29 and R30.</td></tr>
   <tr><td>Run, hosting</td><td><b>Blocked</b></td><td>Azure footprint at ten users: Container Apps,
       PostgreSQL flexible server, Front Door, the OSRM host. Needs a quote.</td></tr>
   <tr><td>Run, European speech</td><td><b>Blocked</b></td><td>Per minute transcription and per character
       synthesis, European hosted. Ask for the latency figure in the same conversation.</td></tr>
-  <tr><td>Run, maintenance</td><td><b>Blocked</b></td><td>A fraction of a person against the response
-      commitment. A rate decision rather than a sizing one.</td></tr>
+  <tr><td>Run, maintenance</td><td><b>Sizing derived</b></td><td>22 to 44 person days a year against the
+      response commitment, in the profit and loss table below. A rate decision now rather than a sizing
+      one.</td></tr>
   <tr><td>Penetration test</td><td><b>Blocked</b></td><td>Third party, once before production data
       access, P9.</td></tr>
 </table>
@@ -1600,6 +1752,145 @@ conclusion matters more than the number: <b>token spend is not the run cost driv
 European speech and the maintenance commitment are, and those three need quotes rather than estimates.
 The pre visit brief would raise the inference line if it is reinstated, because it is a per visit
 generation that version one does not carry; size it then, not now.</p>
+
+<h3>The profit and loss, by stream</h3>
+<p>W6 asks for a profit and loss position from Bartholdi Tech. The architecture cannot supply the cost
+rates, but it can supply the shape, and the shape is the part that is usually got wrong. <b>These are
+two businesses with opposite economics, and the proposal already says so.</b></p>
+<div class="grid2">
+  <div class="box on"><span class="tag">Build</span><div class="t">At cost by design, P13</div>
+    <p>Revenue is the person day grid in Phase E at whatever cost rate Bartholdi Tech carries.
+    Contribution is near zero on purpose: the return on this stream is the reference, the testimony and
+    the regional introductions Beta accepts in exchange, P15. <b>Treating Build margin as the objective
+    would misprice the whole engagement.</b> The number to protect here is not margin, it is the effort
+    range, because at cost means an overrun is absorbed rather than billed.</p></div>
+  <div class="box off"><span class="tag">Run</span><div class="t">Where the economics actually live</div>
+    <p>Recurring, per subsidiary, and the stream that compounds when the reference converts, P14. It is
+    also the stream the sponsor has already accepted in principle: ownership of the product and an
+    ongoing recurring cost are not in conflict, which was settled on the call at T:33. Price the Run on
+    its three real drivers and pass the fourth through.</p></div>
+</div>
+<table>
+  <tr><th style="width:34mm">Run line, P14</th><th style="width:22mm">State</th>
+      <th style="width:26mm">Basis for the number</th><th>What it does to the margin</th></tr>
+  <tr><td>AI inference</td><td><b>Computed</b></td><td>About nine dollars per representative per
+      month</td><td>Pass through with a monthly cap, R29 and R30. Meter it and bill actuals; a margin
+      taken here is small and it costs the transparency that makes the cap credible.</td></tr>
+  <tr><td>Sovereign hosting</td><td><b>Quote needed</b></td><td>Azure footprint at ten users</td>
+      <td>Largely fixed per subsidiary, so it dilutes as seats grow. This is the line that makes the
+      group rollout attractive rather than merely repeatable.</td></tr>
+  <tr><td>European speech</td><td><b>Quote needed</b></td><td>Per minute and per character,
+      European hosted</td><td>The one line that scales with usage rather than seats. Ask for the
+      latency figure in the same conversation, because the sovereign provider has to hold the voice
+      contract as well as the price, S18.5.</td></tr>
+  <tr><td>Maintenance and support</td><td><b>Sizing derived</b></td><td>22 to 44 person days a year
+      against the twenty four business hour response</td><td>The margin bearing line, and the one to
+      quote deliberately. It is a rate decision on a sizing this document can defend.</td></tr>
+</table>
+<div class="gate"><div class="t">The three inputs that turn all of this into a quote</div>
+  <b>One,</b> Bartholdi Tech's cost per person day, which prices Build and maintenance from the tables
+  already here. <b>Two,</b> the Azure and European speech quotes. <b>Three,</b> the market rate the at
+  cost Build is being discounted from, so the reference partnership has a number attached to it.
+  Everything else in Phase E and Phase F is already computed.</div>
+
+<h3>The value created, and what version one actually delivers of it</h3>
+<p>W8 asks that the price be counter checked against value created, with two hours saved per
+representative per day as the driver. That figure is not a sales claim invented for the thread. It is
+the specification's own productivity objective, S1.2 and S3.1, and S3.3 decomposes it into five levers
+with a range on each, which is what makes it checkable rather than rhetorical.</p>
+<table>
+  <tr><th style="width:44mm">Lever, S3.3</th><th class="r" style="width:22mm">Minutes per day</th>
+      <th style="width:26mm">In version one</th><th>Why</th></tr>
+  <tr><td>Visit capture, voice debrief replacing evening writing</td><td class="r">30 to 45</td>
+      <td><b>Yes</b></td><td>UC2, the second use case.</td></tr>
+  <tr><td>Planning, optimised route and calendar synchronisation</td><td class="r">30 to 40</td>
+      <td><b>Yes</b></td><td>UC1, the first use case.</td></tr>
+  <tr><td>Correspondence, drafted emails, memos, order status</td><td class="r">20 to 30</td>
+      <td><b>Yes</b></td><td>The supporting voice actions of E1.</td></tr>
+  <tr><td>Preparation, the pre visit brief</td><td class="r">15 to 20</td>
+      <td><b>No</b></td><td>Excluded by E2, sold on P7, deferred package R14.</td></tr>
+  <tr><td>Inbound capture, the voice receptionist</td><td class="r">10 to 15</td>
+      <td><b>No</b></td><td>Excluded by E2, an option on P14, not built.</td></tr>
+  <tr><td><b>Full system</b></td><td class="r"><b>105 to 150</b></td><td></td>
+      <td>The two hour objective sits inside this range, S3.3.</td></tr>
+  <tr><td><b>Version one, as scoped</b></td><td class="r"><b>80 to 115</b></td><td></td>
+      <td><b>The number the counter check must use.</b></td></tr>
+</table>
+<div class="gate"><div class="t">The finding to settle before a value number goes beside a price</div>
+  <b>Version one does not deliver the two hours.</b> On the specification's own central estimates it
+  delivers 97.5 minutes against the 120 minute target of K1, which is about eighty one percent of it,
+  and the missing 22.5 minutes sit precisely in the two packages the written scope excludes. This is not
+  an argument against the price. It is an argument for saying it first, because K1 is a baselined
+  indicator with a signed definition, S3.6 and R25.6, and a target missed at day ninety against a
+  number we put in the proposal ourselves is the single most expensive way this engagement can end.
+  <b>Quote the two hours as the full system figure and the version one figure separately, exactly as the
+  effort tables already separate them.</b></div>
+<table>
+  <tr><th style="width:44mm">Selling time returned, at 220 working days</th>
+      <th class="r" style="width:26mm">Hours per year</th><th>Scope and population</th></tr>
+  <tr><td>The pilot, two representatives</td><td class="r">587 to 843</td>
+      <td>What day ninety can actually measure, S4.1.</td></tr>
+  <tr><td>Beta France, version one</td><td class="r">1,760 to 2,952</td>
+      <td>The six to seven field representatives of S2.1, on the version one levers.</td></tr>
+  <tr><td>Beta France, full system</td><td class="r">2,310 to 3,850</td>
+      <td>With the deferred brief and the receptionist option activated.</td></tr>
+</table>
+<p>Converting hours into euros needs Beta's loaded cost per representative hour and its conversion from
+freed time to orders, and neither is in any source we hold, so neither is invented here. <b>The
+comparison that needs no such input is cost per hour returned.</b> Taking the version one hours above,
+the central effort of 149.5 person days at each rate in the Phase E band, and the three year horizon the
+Run stream is sold on:</p>
+<table>
+  <tr><th style="width:30mm">Blended rate</th><th class="r" style="width:26mm">Build package</th>
+      <th class="r" style="width:34mm">Cost per hour of selling time returned</th><th>Read</th></tr>
+  <tr><td class="n">500</td><td class="r">74,750</td><td class="r">10 to 12</td>
+      <td rowspan="4">Build only, spread over three years, Run excluded because it is not yet quoted.
+      Against the loaded hourly cost of a French field sales representative, every cell in this column
+      is materially below it. <b>That is the counter check W8 asked for, and it survives without a
+      single assumption about conversion rates.</b></td></tr>
+  <tr><td class="n">600</td><td class="r">89,700</td><td class="r">12 to 14</td></tr>
+  <tr><td class="n">700</td><td class="r">104,650</td><td class="r">14 to 16</td></tr>
+  <tr><td class="n">800</td><td class="r">119,600</td><td class="r">16 to 19</td></tr>
+</table>
+<p>Two honesty notes travel with this table, and both are already the proposal's own position. P12
+frames the uplift plainly: routing alone yields roughly twenty percent, and reaching four to five
+qualified appointments needs the full system, which is why the trajectory of a basket is measured
+rather than one headline. And S3.2 calls the two hour return aggressive though consistent with a full
+deployment, with no single lever reaching it alone. <b>The value case is strong enough that overstating
+it is the only way to lose it.</b></p>
+
+<h3>Benchmarking the two price tags</h3>
+<p>W7 records a quote requested from New Now to benchmark against, and the call names the same
+comparison alongside an in house estimate, T:15 and T:19. A benchmark is useful only after the two
+quotes are normalised, and on this engagement they are almost certainly not comparable as issued.
+<b>Normalise on these six before comparing a single figure.</b></p>
+<table>
+  <tr><th style="width:38mm">Normalise on</th><th>The question to ask of both quotes</th></tr>
+  <tr><td>Scope</td><td>Version one as E1 defines it, or the four spaces the proposal sells. The
+      difference between them is the deferred packages, and this document prices that difference
+      separately so it can be added or removed from either side.</td></tr>
+  <tr><td>Hardening</td><td>Whether the figure is a working preversion or a production system with
+      tests, error paths, offline behaviour, the approval gate, audit and French localisation. That
+      distinction is the hardening multiplier, and it is the largest single reason two quotes for the
+      same feature list differ by a factor.</td></tr>
+  <tr><td>Sovereignty</td><td>Whether European hosting, European speech and European resident inference
+      are inside the number or outside it. The IT director gates data access on this, P10, so a quote
+      that omits it is quoting a system Beta cannot switch on.</td></tr>
+  <tr><td>The connector</td><td>Whether the ProClient write back is included, and whether a documented
+      fallback protects the pilot date. P8 and P11 make it the decisive first workstream, and a quote
+      that treats it as a phase two spike is quoting a different project.</td></tr>
+  <tr><td>Run</td><td>Whether hosting, inference, maintenance and the response commitment are priced at
+      all. A Build figure without a Run figure is not a lower price, it is an unpriced liability.</td></tr>
+  <tr><td>Ownership</td><td>What Beta actually holds at the end. P15 grants a perpetual usage licence on
+      full payment with reusable generic components retained, which is what allows the at cost Build in
+      the first place.</td></tr>
+</table>
+<div class="gate"><div class="t">What the comparison is really measuring</div>
+  The at cost position of P13 means our Build figure is not a market price and should not be defended
+  as one. If a benchmark comes in lower, the question is which of the six rows above it left out, not
+  whether to discount further. If it comes in higher on the same six rows, <b>the delta is the value of
+  the reference partnership and it should be stated to Beta in euros</b>, because that is the number
+  that makes the testimony and the introductions of P15 a fair exchange rather than a favour.</div>
 """
 
 PHASE_G = """
@@ -1747,6 +2038,11 @@ key. A requirement marked as derived must carry a written derivation, and the un
 requirement with neither impossible to construct. That is the mechanism which stopped this
 architecture from quietly inventing scope, and it is the reason the dispensation register in Phase G
 has exactly eight entries rather than an unknown number.</p>
+<p>The group thread of 5 August, cited as <span class="mono">W</span> by message, sits outside that
+ordering deliberately. It carries instructions about this document rather than requirements about the
+product, so it can ask for a section and it can never create scope. Every figure in the sections it
+asked for resolves to the proposal, the specification or a computation shown at the point of use, and
+the thread is cited only for what was asked and by whom.</p>
 """
 
 APPENDIX = """

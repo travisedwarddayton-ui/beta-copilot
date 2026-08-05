@@ -55,6 +55,7 @@ FILES = {
     "E": CORPUS / "rafael_email.txt",     # the scope email, by numbered item
     "T": CORPUS / "call_transcript.txt",  # the call, by line
     "SP": CORPUS / "startup.txt",         # the product development standard
+    "W": CORPUS / "whatsapp_beta_proposal.txt",  # the group thread, by message
 }
 
 
@@ -89,9 +90,19 @@ def load_email() -> dict[str, str]:
     return out
 
 
+def load_whatsapp() -> dict[str, str]:
+    """The group thread, sliced by numbered message so W3 resolves to one message."""
+    parts = re.split(r"^(\d)\)\s*", FILES["W"].read_text("utf-8"), flags=re.M)
+    out = {"0": parts[0]}
+    for i in range(1, len(parts), 2):
+        out[parts[i]] = parts[i + 1]
+    return out
+
+
 SLIDES = load_slides()
 SECTIONS = load_sections()
 EMAIL = load_email()
+WHATSAPP = load_whatsapp()
 TRANSCRIPT = FILES["T"].read_text("utf-8").splitlines()
 DOCTEXT = {k: v.read_text("utf-8") for k, v in FILES.items()}
 DOC = (HERE / "build_beta_togaf_pdf.py").read_text("utf-8")
@@ -169,16 +180,16 @@ def contains(hay: str, needle: str) -> bool:
 
 
 # --------------------------------------------------------- citation resolving
-KEY = re.compile(r"\b(?:P(\d+)|S(\d+(?:\.\d+)*)|E(\d)|T:(\d+)|(SP)\b)")
+KEY = re.compile(r"\b(?:P(\d+)|S(\d+(?:\.\d+)*)|E(\d)|T:(\d+)|W(\d)|(SP)\b)")
 QUOTE = re.compile(r'"([^"]{4,})"')
 
 
 def cites(note: str) -> list[tuple[str, str]]:
     out = []
     for m in KEY.finditer(note):
-        p, s, e, t, sp = m.groups()
+        p, s, e, t, w, sp = m.groups()
         out.append(("P", p) if p else ("S", s) if s else ("E", e)
-                   if e else ("T", t) if t else ("SP", "SP"))
+                   if e else ("T", t) if t else ("W", w) if w else ("SP", "SP"))
     return out
 
 
@@ -200,6 +211,8 @@ def slice_for(kind: str, ref: str) -> tuple[str, str]:
     if kind == "T":
         i = int(ref)
         return "\n".join(TRANSCRIPT[max(0, i - 3):i + 2]), f"T:{ref}"
+    if kind == "W":
+        return WHATSAPP.get(ref, ""), f"W{ref}"
     return DOCTEXT["SP"], "SP"
 
 
@@ -215,6 +228,47 @@ DECISION = re.compile(r"\b(ADR \d|our decision|the method itself|chosen|stated s
 # The run cost model, recomputed from the token counts and the published rates
 # in the engineering design, section 12. Cached reads bill at a tenth of input.
 RATE_IN, RATE_OUT, CACHE = 5.00, 25.00, 0.1          # Opus tier, dollars per million
+
+# The productivity thesis of S3, recomputed from its five levers rather than
+# quoted. Levers four and five are the pre visit brief and the voice receptionist,
+# both excluded from version one by E2, which is the whole point of splitting the
+# sum: the two hour figure and the version one figure are different numbers.
+LEVERS = {                                    # minutes per representative per day
+    "visit capture": (30, 45),
+    "planning": (30, 40),
+    "correspondence": (20, 30),
+    "pre visit brief": (15, 20),              # deferred, R14
+    "inbound capture": (10, 15),              # excluded, an option on P14
+}
+V1_LEVERS = ["visit capture", "planning", "correspondence"]
+WORKING_DAYS = 220                            # S3.4, pending the 214 alignment of S18.6
+EFFORT_LO, EFFORT_HI = 121, 178               # the version one packages of Phase E
+EFFORT_MID = (EFFORT_LO + EFFORT_HI) / 2
+HORIZON = 3                                   # years, the Run stream horizon
+FORCE_LO, FORCE_HI = 6, 7                     # S2.1, the Beta France field representatives
+
+LEVER_LO = sum(v[0] for v in LEVERS.values())
+LEVER_HI = sum(v[1] for v in LEVERS.values())
+V1_LO = sum(LEVERS[k][0] for k in V1_LEVERS)
+V1_HI = sum(LEVERS[k][1] for k in V1_LEVERS)
+V1_MID = (V1_LO + V1_HI) / 2
+
+
+def hours(minutes_per_day: float, reps: int) -> int:
+    """Minutes per representative per day, over the working year, over the force."""
+    return round(minutes_per_day / 60 * WORKING_DAYS * reps)
+
+
+def per_hour(build_price: float) -> tuple[int, int]:
+    """Build price over the hours version one returns across the Run horizon.
+
+    Deliberately the only euro per hour figure in the document, because it is the
+    one comparison that needs no assumption about Beta's conversion of freed time
+    into orders. Low rep count gives the high unit cost, so the tuple reverses.
+    """
+    lo = build_price / (hours(V1_MID, FORCE_HI) * HORIZON)
+    hi = build_price / (hours(V1_MID, FORCE_LO) * HORIZON)
+    return (round(lo), round(hi))
 
 
 def call_cost(cached: int, fresh: int, out: int) -> float:
@@ -268,6 +322,52 @@ DERIVATIONS: dict[str, tuple[str, object]] = {
     "0.2": ("10 to 14 days over sixty", 0.2),
     "four times": ("stated assumption, the hardening multiplier on the two day slice, "
                    "to validate on the first package", 4),
+
+    # the productivity thesis, added from the five levers of S3.3
+    "105 to 150": ("the five levers of S3.3 added at each end", (LEVER_LO, LEVER_HI)),
+    "80 to 115": ("levers one to three of S3.3, the version one scope",
+                  (V1_LO, V1_HI)),
+    "97.5": ("the central estimates of levers one to three", V1_MID),
+    "22.5": ("the 120 minute K1 target less the version one central", 120 - V1_MID),
+    "eighty one percent": ("the version one central over the K1 target of 120 minutes",
+                           round(V1_MID / 120 * 100)),
+
+    # selling time returned: minutes per day, over the working year, over the force
+    "587 to 843": ("version one levers over two pilot representatives and 220 days",
+                   (hours(V1_LO, 2), hours(V1_HI, 2))),
+    "1,760 to 2,952": ("version one levers over six and seven representatives",
+                       (hours(V1_LO, 6), hours(V1_HI, 7))),
+    "2,310 to 3,850": ("all five levers over six and seven representatives",
+                       (hours(LEVER_LO, 6), hours(LEVER_HI, 7))),
+
+    # the pricing grid, effort multiplied by each rate in the swept band
+    "149.5": ("the midpoint of 121 and 178 person days", EFFORT_MID),
+    "60,500": ("121 person days at 500", 121 * 500),
+    "89,000": ("178 person days at 500", 178 * 500),
+    "72,600": ("121 person days at 600", 121 * 600),
+    "106,800": ("178 person days at 600", 178 * 600),
+    "84,700": ("121 person days at 700", 121 * 700),
+    "124,600": ("178 person days at 700", 178 * 700),
+    "96,800": ("121 person days at 800", 121 * 800),
+    "142,400": ("178 person days at 800", 178 * 800),
+    "9,000 to 13,500": ("18 and 27 deferred days at 500", (18 * 500, 27 * 500)),
+    "10,800 to 16,200": ("18 and 27 deferred days at 600", (18 * 600, 27 * 600)),
+    "12,600 to 18,900": ("18 and 27 deferred days at 700", (18 * 700, 27 * 700)),
+    "14,400 to 21,600": ("18 and 27 deferred days at 800", (18 * 800, 27 * 800)),
+    "74,750": ("149.5 person days at 500", EFFORT_MID * 500),
+    "89,700": ("149.5 person days at 600", EFFORT_MID * 600),
+    "104,650": ("149.5 person days at 700", EFFORT_MID * 700),
+    "119,600": ("149.5 person days at 800", EFFORT_MID * 800),
+
+    # cost per hour of selling time returned, build only, over three years
+    "10 to 12": ("74,750 over three years of version one hours", per_hour(EFFORT_MID * 500)),
+    "12 to 14": ("89,700 over three years of version one hours", per_hour(EFFORT_MID * 600)),
+    "14 to 16": ("104,650 over three years of version one hours", per_hour(EFFORT_MID * 700)),
+    "16 to 19": ("119,600 over three years of version one hours", per_hour(EFFORT_MID * 800)),
+
+    # the run maintenance sizing
+    "22 to 44": ("a tenth and a fifth of a person over 220 working days",
+                 (round(0.1 * WORKING_DAYS), round(0.2 * WORKING_DAYS))),
 }
 
 # ------------------------------------------------------------------ conflicts
@@ -551,7 +651,8 @@ def main() -> None:
     print("\nCLAIM VERIFICATION against the primary sources")
     print("=" * 112)
     print(f"  proposal slides {len(SLIDES)}   specification sections {len(SECTIONS)}"
-          f"   email items {len(EMAIL)}   transcript lines {len(TRANSCRIPT)}")
+          f"   email items {len(EMAIL)}   transcript lines {len(TRANSCRIPT)}"
+          f"   thread messages {len(WHATSAPP) - 1}")
 
     defects: list[str] = []
 
