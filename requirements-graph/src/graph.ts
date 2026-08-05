@@ -34,6 +34,7 @@ import { LAYER_RULES, MODULE_BY_ID, MODULES } from "./modules.js";
 import { GATES } from "./gates.js";
 import { IMPL } from "./impl/index.js";
 import { ADM_TITLES, computeCoverage, type AdmPhase } from "./adm.js";
+import { useCaseReport } from "./usecases.js";
 
 export interface TraceRow {
   order: number;
@@ -301,6 +302,12 @@ export function buildGraph() {
       findings.push({
         severity: "fail", id: `ADM:${p}`,
         message: `${ADM_TITLES[p as AdmPhase]} carries no node, so that section is written from imagination`,
+      });
+    }
+    for (const leak of useCaseReport().leaks) {
+      findings.push({
+        severity: "fail", id: leak,
+        message: "is deferred by E2 yet sits inside a version one use case, which is a scope leak",
       });
     }
     for (const slide of c.uncitedSlides) {

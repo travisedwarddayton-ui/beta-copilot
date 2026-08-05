@@ -10,6 +10,7 @@ import { NODES, childrenOf, isLeaf } from "./tree.js";
 import { GATES, assertionCount } from "./gates.js";
 import { MODULES } from "./modules.js";
 import { ADM_TITLES, NON_REQUIREMENT_SLIDES, computeCoverage, phasesFor, type AdmPhase } from "./adm.js";
+import { USE_CASE_TITLES, useCaseOf, useCaseReport, type UseCase } from "./usecases.js";
 import { writeFileSync } from "node:fs";
 
 const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s.padEnd(n));
@@ -91,6 +92,17 @@ async function main() {
   console.log(`  assertions per leaf         min ${Math.min(...perNode)}, max ${Math.max(...perNode)}`);
 
   const cov = computeCoverage();
+  const uc = useCaseReport();
+  console.log("\nUSE CASES, VERSION ONE");
+  console.log("=".repeat(132));
+  for (const u of Object.keys(USE_CASE_TITLES) as UseCase[]) {
+    console.log(pad(u, 14) + pad(USE_CASE_TITLES[u], 62) + pad(String(uc.counts[u]), 8) + "nodes");
+  }
+  console.log(`\n  version one use cases       UC1 and UC2, from E1 bullets one and two`);
+  console.log(`  deferred by E2              ${uc.counts.DEFERRED} nodes, catalogue and pre visit brief`);
+  console.log(`  scope leaks                 ${uc.leaks.length}` +
+    (uc.leaks.length ? `  ${uc.leaks.join(", ")}` : "  none, no deferred node sits inside a version one use case"));
+
   console.log("\nADM COVERAGE");
   console.log("=".repeat(132));
   console.log(pad("PHASE", 8) + pad("TITLE", 44) + pad("NODES", 8) + "SHARE OF THE TREE");
@@ -127,6 +139,7 @@ async function main() {
       fn: n.fn ?? null,
       test: n.test ?? null,
       adm: phasesFor(n),
+      useCase: useCaseOf(n),
       assertions: (GATES[n.id] ?? []).length,
     })),
     nodes: NODES.length,
@@ -140,6 +153,14 @@ async function main() {
         nodes: cov.byPhase[p],
       }]),
     ),
+    useCases: Object.fromEntries(
+      (Object.keys(USE_CASE_TITLES) as UseCase[]).map((u) => [u, {
+        title: USE_CASE_TITLES[u],
+        count: useCaseReport().counts[u],
+        nodes: useCaseReport().nodes[u],
+      }]),
+    ),
+    useCaseLeaks: useCaseReport().leaks,
     citedSlides: cov.citedSlides,
     uncitedSlides: cov.uncitedSlides,
     nodeCoveragePct: cov.nodeCoveragePct,

@@ -141,6 +141,20 @@ def appendix():
     return "".join(out)
 
 
+UC = COV["useCases"]
+
+
+def uc_table(*keys: str) -> str:
+    out = ['<table><tr><th style="width:22mm">Use case</th><th>Covers</th>'
+           '<th class="r" style="width:16mm">Nodes</th></tr>']
+    for k in keys:
+        v = UC[k]
+        out.append(f'<tr><td class="n">{mono(k)}</td><td>{v["title"]}</td>'
+                   f'<td class="r">{v["count"]}</td></tr>')
+    out.append("</table>")
+    return "".join(out)
+
+
 def cov(phase: str, show_nodes: bool = False) -> str:
     """Coverage row for a phase, generated from the gate run rather than typed."""
     c = COV["byPhase"][phase]
@@ -468,19 +482,30 @@ COVER = """
 """
 
 INTRO = """
-<p class="lead">This is the architecture for the Beta France field sales copilot, taken once through
-the full Architecture Development Method. It exists to answer what the client asked for in writing on
-5 August: <b>what the first version costs to build and to run, who owns the intellectual property, how
-it is secured, and how Beta's data stays inside Europe.</b></p>
-<p>Every phase draws on the same requirement database, so the tables are generated rather than typed,
-and every figure, date and name in the prose resolves to the proposal, the specification, the scope
-email or the call. Where those four sources disagree, and on two points they do, the disagreement is
-printed rather than settled quietly.</p>
-<p><b>Settled here:</b> the scope, the application and technology architecture, the security and
-sovereignty position, and the build effort in person days. <b>Still open:</b> a day rate, three vendor
-quotes, and whether Beta's condition on cloud is about where the data sits or about who can be
-compelled to produce it. Each is named at the point it bites rather than collected into a caveat at
-the end.</p>
+<p class="lead">The first version has two use cases. They are the first two bullets of the scope Beta
+France set in writing for Friday's proposal, and this architecture is grounded on them and on nothing
+wider.</p>
+<div class="gate"><div class="t">The two</div>
+  <b>UC1, plan and route the day.</b> The week built from the client book against the class cadence,
+  ordered into a route that minimises travel, with prospect stops injected into whatever capacity the
+  cadence leaves free.<br>
+  <b>UC2, debrief the visit by voice.</b> The visit dictated once, returned as a structured note in the
+  locked ProClient field order, with a recap email drafted beside it for the representative to
+  send.</div>
+<p>The rest of the written scope hangs off UC2 rather than standing beside it: order status, a memo to
+customer service, a client email, a task and an appointment are voice actions taken in the same loop,
+and ten users is sizing rather than a use case. <b>Excluded from this first version:</b> the product
+catalogue, the manager cockpit including pre visit briefs, and the voice receptionist.</p>
+<p>The document exists to answer what the same message asked for: <b>what the first version costs to
+build and to run, who owns the intellectual property, how it is secured, and how Beta's data stays
+inside Europe.</b> Every phase draws on one requirement database, so the tables are generated rather
+than typed, and every figure, date and name resolves to the proposal, the specification, the scope
+email or the call. Where those four disagree, and on two points they do, the disagreement is printed
+rather than settled quietly.</p>
+<p><b>Settled here:</b> the two use cases above, the application and technology architecture, the
+security and sovereignty position, and the build effort in person days. <b>Still open:</b> a day rate,
+three vendor quotes, and whether Beta's condition on cloud is about where the data sits or about who
+can be compelled to produce it.</p>
 """
 
 WHEEL = f"""
@@ -734,9 +759,12 @@ CEST, copying Yves Cabanac and Thomas, reproduced below as the evidence keys E1 
       rather than a quota holder. The wider test then extends to the full French field force at ten
       users. <b>Beta France also covers the Maghreb and the French overseas territories; those
       territories are outside the pilot</b> and nothing in this architecture assumes them.</td></tr>
-  <tr><td><b>Breadth, process</b></td><td>The representative's working day end to end: plan, prepare,
-      visit, capture, follow up, and the weekly measurement that reports on it. Management reporting is
-      computed and stored but not surfaced, because the dashboard is outside the base package.</td></tr>
+  <tr><td><b>Breadth, process</b></td><td><b>Two use cases and the actions that hang off the second.</b>
+      UC1 plans and routes the day. UC2 captures the visit by voice and returns a note and a recap email
+      draft. Order status, the service memo, the client email, the task and the appointment are taken in
+      the same voice loop. Management reporting is computed and stored but never surfaced, because the
+      dashboard is outside version one, and the catalogue and the pre visit brief are outside it
+      too.</td></tr>
   <tr><td><b>Depth, by domain</b></td><td>Business to capability and value stream level, nine
       capabilities with baseline and target maturity. Data to canonical object and flow level, fifteen
       flows each with a direction, a posture and a classification. Application to module and function
@@ -1090,6 +1118,13 @@ PHASE_B = """
     ("Node", "R1, R2, R3, R13, R14, R25 and the phase parents."),
     ("Coverage", cov("B")),
 ]) + """
+<h3>The two use cases, and what sits beside them</h3>
+""" + uc_table("UC1", "UC2", "SUPPORTING", "FOUNDATION", "ASSURANCE", "DEFERRED") + """
+<p>UC1 and UC2 are the version one deliverable. Supporting nodes are the voice actions the same loop
+carries. Foundation and assurance are owned by neither use case and required by both. <b>Deferred is
+the row to watch:</b> those nodes are built and gated because the proposal sells them, and the written
+scope excludes them, so they must never be counted inside a version one estimate. The gate fails if one
+of them appears beneath UC1 or UC2.</p>
 <h3>Business capabilities</h3>
 <div class="grid3">
   <div class="box"><div class="t">Cadence management</div><p>Who is owed a visit and how badly.

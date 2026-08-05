@@ -19,6 +19,7 @@
       "adm": [
         "A"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -41,6 +42,7 @@
       "adm": [
         "A"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -62,6 +64,7 @@
       "adm": [
         "D"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 0
     },
     {
@@ -84,6 +87,7 @@
         "PRELIM",
         "G"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 2
     },
     {
@@ -102,6 +106,7 @@
       "adm": [
         "D"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 3
     },
     {
@@ -124,6 +129,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 0
     },
     {
@@ -144,6 +150,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 2
     },
     {
@@ -168,6 +175,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 0
     },
     {
@@ -190,6 +198,7 @@
         "C_DATA",
         "G"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 4
     },
     {
@@ -212,6 +221,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 0
     },
     {
@@ -232,6 +242,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 1
     },
     {
@@ -252,6 +263,7 @@
       "adm": [
         "A"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -277,6 +289,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 0
     },
     {
@@ -299,6 +312,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 3
     },
     {
@@ -320,6 +334,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 2
     },
     {
@@ -341,6 +356,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 1
     },
     {
@@ -365,6 +381,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 0
     },
     {
@@ -383,6 +400,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "UC1",
       "assertions": 1
     },
     {
@@ -404,6 +422,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 2
     },
     {
@@ -425,6 +444,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 3
     },
     {
@@ -444,6 +464,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 2
     },
     {
@@ -463,6 +484,7 @@
         "C_APP",
         "PRELIM"
       ],
+      "useCase": "UC1",
       "assertions": 2
     },
     {
@@ -488,6 +510,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 0
     },
     {
@@ -510,6 +533,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "UC1",
       "assertions": 1
     },
     {
@@ -532,6 +556,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 1
     },
     {
@@ -553,6 +578,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 2
     },
     {
@@ -573,6 +599,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 2
     },
     {
@@ -591,6 +618,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 1
     },
     {
@@ -612,6 +640,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 1
     },
     {
@@ -634,6 +663,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 0
     },
     {
@@ -654,6 +684,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 1
     },
     {
@@ -676,6 +707,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 0
     },
     {
@@ -696,6 +728,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC1",
       "assertions": 1
     },
     {
@@ -715,6 +748,7 @@
         "C_APP",
         "PRELIM"
       ],
+      "useCase": "UC1",
       "assertions": 2
     },
     {
@@ -736,6 +770,7 @@
       "adm": [
         "A"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -759,6 +794,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -779,6 +815,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -801,6 +838,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -821,6 +859,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 5
     },
     {
@@ -843,6 +882,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -863,6 +903,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -886,6 +927,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -907,6 +949,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 3
     },
     {
@@ -929,6 +972,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -949,6 +993,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -971,6 +1016,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -991,6 +1037,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -1015,6 +1062,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -1036,6 +1084,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -1058,6 +1107,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -1078,6 +1128,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -1102,6 +1153,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -1123,6 +1175,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -1147,6 +1200,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -1167,6 +1221,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -1190,6 +1245,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -1212,6 +1268,7 @@
         "PRELIM",
         "G"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -1233,6 +1290,7 @@
       "adm": [
         "A"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -1258,6 +1316,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 0
     },
     {
@@ -1279,6 +1338,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 2
     },
     {
@@ -1300,6 +1360,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 3
     },
     {
@@ -1320,6 +1381,7 @@
         "PRELIM",
         "G"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 3
     },
     {
@@ -1347,6 +1409,7 @@
         "C_DATA",
         "B"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 0
     },
     {
@@ -1368,6 +1431,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 1
     },
     {
@@ -1388,6 +1452,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 1
     },
     {
@@ -1409,6 +1474,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 2
     },
     {
@@ -1432,6 +1498,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 0
     },
     {
@@ -1452,6 +1519,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 1
     },
     {
@@ -1477,6 +1545,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 0
     },
     {
@@ -1498,6 +1567,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 3
     },
     {
@@ -1518,6 +1588,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 1
     },
     {
@@ -1541,6 +1612,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 0
     },
     {
@@ -1561,6 +1633,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 1
     },
     {
@@ -1584,6 +1657,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 0
     },
     {
@@ -1605,6 +1679,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "SUPPORTING",
       "assertions": 1
     },
     {
@@ -1628,6 +1703,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -1649,6 +1725,7 @@
         "C_APP",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 2
     },
     {
@@ -1671,6 +1748,7 @@
       "adm": [
         "A"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -1693,6 +1771,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 0
     },
     {
@@ -1713,6 +1792,7 @@
       "adm": [
         "C_APP"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 1
     },
     {
@@ -1736,6 +1816,7 @@
       "adm": [
         "F"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -1756,6 +1837,7 @@
       "adm": [
         "F"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -1780,6 +1862,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "DEFERRED",
       "assertions": 0
     },
     {
@@ -1800,6 +1883,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "DEFERRED",
       "assertions": 1
     },
     {
@@ -1820,6 +1904,7 @@
       "adm": [
         "C_DATA"
       ],
+      "useCase": "DEFERRED",
       "assertions": 3
     },
     {
@@ -1841,6 +1926,7 @@
         "C_DATA",
         "B"
       ],
+      "useCase": "DEFERRED",
       "assertions": 2
     },
     {
@@ -1863,6 +1949,7 @@
         "B",
         "H"
       ],
+      "useCase": "DEFERRED",
       "assertions": 1
     },
     {
@@ -1886,6 +1973,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "DEFERRED",
       "assertions": 0
     },
     {
@@ -1907,6 +1995,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "DEFERRED",
       "assertions": 1
     },
     {
@@ -1928,6 +2017,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "DEFERRED",
       "assertions": 1
     },
     {
@@ -1949,6 +2039,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "DEFERRED",
       "assertions": 1
     },
     {
@@ -1970,6 +2061,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "DEFERRED",
       "assertions": 1
     },
     {
@@ -1991,6 +2083,7 @@
         "B",
         "C_APP"
       ],
+      "useCase": "DEFERRED",
       "assertions": 3
     },
     {
@@ -2017,6 +2110,7 @@
         "C_DATA",
         "C_APP"
       ],
+      "useCase": "UC2",
       "assertions": 0
     },
     {
@@ -2039,6 +2133,7 @@
         "E",
         "F"
       ],
+      "useCase": "UC2",
       "assertions": 2
     },
     {
@@ -2062,6 +2157,7 @@
         "E",
         "F"
       ],
+      "useCase": "UC2",
       "assertions": 1
     },
     {
@@ -2085,6 +2181,7 @@
       "adm": [
         "D"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 0
     },
     {
@@ -2105,6 +2202,7 @@
       "adm": [
         "D"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 1
     },
     {
@@ -2129,6 +2227,7 @@
         "C_DATA",
         "D"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 0
     },
     {
@@ -2151,6 +2250,7 @@
         "C_DATA",
         "D"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 1
     },
     {
@@ -2174,6 +2274,7 @@
         "C_DATA",
         "D"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 0
     },
     {
@@ -2195,6 +2296,7 @@
         "C_DATA",
         "D"
       ],
+      "useCase": "FOUNDATION",
       "assertions": 1
     },
     {
@@ -2218,6 +2320,7 @@
         "D",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2239,6 +2342,7 @@
         "D",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 2
     },
     {
@@ -2262,6 +2366,7 @@
         "D",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2283,6 +2388,7 @@
         "D",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -2306,6 +2412,7 @@
         "D",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2327,6 +2434,7 @@
         "D",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -2352,6 +2460,7 @@
         "D",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2374,6 +2483,7 @@
         "D",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -2398,6 +2508,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2421,6 +2532,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 2
     },
     {
@@ -2443,6 +2555,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -2465,6 +2578,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -2487,6 +2601,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -2509,6 +2624,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -2531,6 +2647,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 2
     },
     {
@@ -2552,6 +2669,7 @@
         "G",
         "PRELIM"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 2
     },
     {
@@ -2574,6 +2692,7 @@
       "adm": [
         "F"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2595,6 +2714,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 3
     },
     {
@@ -2613,6 +2733,7 @@
       "adm": [
         "F"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -2634,6 +2755,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 2
     },
     {
@@ -2656,6 +2778,7 @@
       "adm": [
         "F"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2678,6 +2801,7 @@
         "G",
         "H"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 2
     },
     {
@@ -2702,6 +2826,7 @@
       "adm": [
         "F"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2723,6 +2848,7 @@
         "F",
         "H"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 3
     },
     {
@@ -2746,6 +2872,7 @@
       "adm": [
         "H"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2766,6 +2893,7 @@
       "adm": [
         "H"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 1
     },
     {
@@ -2791,6 +2919,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2812,6 +2941,7 @@
         "F",
         "G"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 2
     },
     {
@@ -2835,6 +2965,7 @@
       "adm": [
         "F"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 0
     },
     {
@@ -2855,6 +2986,7 @@
       "adm": [
         "F"
       ],
+      "useCase": "ASSURANCE",
       "assertions": 2
     }
   ],
@@ -3423,6 +3555,171 @@
       ]
     }
   },
+  "useCases": {
+    "UC1": {
+      "title": "Plan and route the day",
+      "count": 22,
+      "nodes": [
+        "R1",
+        "R1.1",
+        "R1.2",
+        "R1.4",
+        "R2",
+        "R2.2",
+        "R1.3",
+        "R2.1",
+        "R2.3",
+        "R2.4",
+        "R3",
+        "R3.5",
+        "R3.1",
+        "R3.2",
+        "R3.3",
+        "R3.6",
+        "R3.4",
+        "R10.2",
+        "R10.2.a",
+        "X4",
+        "X4.a",
+        "X4.b"
+      ]
+    },
+    "UC2": {
+      "title": "Debrief the visit by voice",
+      "count": 25,
+      "nodes": [
+        "R4.1",
+        "R4.1.a",
+        "C7",
+        "C7.a",
+        "R4.2",
+        "R4.2.a",
+        "R4.3",
+        "R4.3.a",
+        "R4.5",
+        "R4.5.a",
+        "R4.6",
+        "R4.6.a",
+        "R4.4",
+        "R4.4.a",
+        "R4.7",
+        "R4.7.a",
+        "R5.3",
+        "R5.3.a",
+        "R5.1",
+        "R5.1.a",
+        "R5.2",
+        "R5.2.a",
+        "R15",
+        "R15.1",
+        "R15.2"
+      ]
+    },
+    "SUPPORTING": {
+      "title": "Voice actions hanging off the visit",
+      "count": 17,
+      "nodes": [
+        "R7",
+        "R7.1",
+        "R7.2",
+        "R7.3",
+        "R6",
+        "R6.1",
+        "R6.2",
+        "R6.4",
+        "R8.1",
+        "R8.1.a",
+        "R9",
+        "R9.1",
+        "R9.2",
+        "R10.1",
+        "R10.1.a",
+        "R12.1",
+        "R12.1.a"
+      ]
+    },
+    "FOUNDATION": {
+      "title": "Identity, adapters and data, needed by both",
+      "count": 17,
+      "nodes": [
+        "X1",
+        "X1.a",
+        "X1.b",
+        "X5",
+        "X5.a",
+        "R6.3",
+        "R6.3.a",
+        "X2",
+        "X2.a",
+        "X3",
+        "X3.a",
+        "R16",
+        "R16.1",
+        "R17",
+        "R17.1",
+        "R19",
+        "R19.1"
+      ]
+    },
+    "ASSURANCE": {
+      "title": "Security, measurement, delivery and Run",
+      "count": 34,
+      "nodes": [
+        "X7",
+        "X7.a",
+        "X6",
+        "X6.a",
+        "R20",
+        "R20.1",
+        "R21",
+        "R21.1",
+        "R23",
+        "R23.1",
+        "R24",
+        "R24.1",
+        "R25",
+        "R25.1",
+        "R25.2",
+        "R25.3",
+        "R25.4",
+        "R25.5",
+        "R25.6",
+        "R25.7",
+        "R29",
+        "R29.1",
+        "R29.2",
+        "R29.3",
+        "R30",
+        "R30.1",
+        "R31",
+        "R31.1",
+        "R26",
+        "R26.1",
+        "R28",
+        "R28.1",
+        "R11.1",
+        "R11.1.a"
+      ]
+    },
+    "DEFERRED": {
+      "title": "Excluded from version one by E2, and sold by the proposal",
+      "count": 11,
+      "nodes": [
+        "R13",
+        "R13.1",
+        "R13.2",
+        "R13.3",
+        "R13.4",
+        "R14",
+        "R14.1",
+        "R14.2",
+        "R14.3",
+        "R14.4",
+        "R14.5"
+      ]
+    }
+  },
+  "useCaseLeaks": [],
   "citedSlides": [
     4,
     5,
