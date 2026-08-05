@@ -57,6 +57,11 @@ FILES = {
     "T": CORPUS / "call_transcript.txt",  # the call, by line
     "SP": CORPUS / "startup.txt",         # the product development standard
     "W": CORPUS / "whatsapp_beta_proposal.txt",  # the group thread, by message
+    # Two calls the engineering specification cites and the corpus did not hold.
+    # Their absence made a true claim look unsourced and it was wrongly removed,
+    # which is the argument for adding them rather than trimming the citation.
+    "WK": CORPUS / "weekly_31jul.txt",    # weekly call, 31 July, by line
+    "BD": CORPUS / "bizdev_05aug.txt",    # business development call, 5 Aug 12:16, by line
 }
 
 
@@ -105,6 +110,8 @@ SECTIONS = load_sections()
 EMAIL = load_email()
 WHATSAPP = load_whatsapp()
 TRANSCRIPT = FILES["T"].read_text("utf-8").splitlines()
+WEEKLY = FILES["WK"].read_text("utf-8").splitlines()
+BIZDEV = FILES["BD"].read_text("utf-8").splitlines()
 DOCTEXT = {k: v.read_text("utf-8") for k, v in FILES.items()}
 DOC = (HERE / "build_beta_togaf_pdf.py").read_text("utf-8")
 DOCPROSE = "\n".join((HERE / f).read_text("utf-8") for f in
@@ -181,16 +188,17 @@ def contains(hay: str, needle: str) -> bool:
 
 
 # --------------------------------------------------------- citation resolving
-KEY = re.compile(r"\b(?:P(\d+)|S(\d+(?:\.\d+)*)|E(\d)|T:(\d+)|W(\d)|(SP)\b)")
+KEY = re.compile(r"\b(?:P(\d+)|S(\d+(?:\.\d+)*)|E(\d)|WK:(\d+)|BD:(\d+)|T:(\d+)|W(\d)|(SP)\b)")
 QUOTE = re.compile(r'"([^"]{4,})"')
 
 
 def cites(note: str) -> list[tuple[str, str]]:
     out = []
     for m in KEY.finditer(note):
-        p, s, e, t, w, sp = m.groups()
-        out.append(("P", p) if p else ("S", s) if s else ("E", e)
-                   if e else ("T", t) if t else ("W", w) if w else ("SP", "SP"))
+        p, s, e, wk, bd, t, w, sp = m.groups()
+        out.append(("P", p) if p else ("S", s) if s else ("E", e) if e
+                   else ("WK", wk) if wk else ("BD", bd) if bd
+                   else ("T", t) if t else ("W", w) if w else ("SP", "SP"))
     return out
 
 
@@ -212,6 +220,12 @@ def slice_for(kind: str, ref: str) -> tuple[str, str]:
     if kind == "T":
         i = int(ref)
         return "\n".join(TRANSCRIPT[max(0, i - 3):i + 2]), f"T:{ref}"
+    if kind == "WK":
+        i = int(ref)
+        return "\n".join(WEEKLY[max(0, i - 3):i + 2]), f"WK:{ref}"
+    if kind == "BD":
+        i = int(ref)
+        return "\n".join(BIZDEV[max(0, i - 3):i + 2]), f"BD:{ref}"
     if kind == "W":
         return WHATSAPP.get(ref, ""), f"W{ref}"
     return DOCTEXT["SP"], "SP"
@@ -765,7 +779,7 @@ def root_check(_: str) -> list[tuple[str, str]]:
 # a slice that exists. It cannot judge whether the sentence is a fair reading of
 # the source, but it catches the citation that points nowhere, which is the
 # failure that survives a careful author and a late night.
-CITE_IN_PROSE = re.compile(r"\b(?:P(\d{1,2})|S(\d+(?:\.\d+)*)|E(\d)|T:(\d+)|W(\d))\b")
+CITE_IN_PROSE = re.compile(r"\b(?:P(\d{1,2})|S(\d+(?:\.\d+)*)|E(\d)|WK:(\d+)|BD:(\d+)|T:(\d+)|W(\d))\b")
 
 # Bare "P n" is also how we number nothing else, but S and E collide with prose
 # such as "E1 bullet two" (fine) and section numbers inside code (excluded with
@@ -795,19 +809,21 @@ def citation_check() -> list[str]:
     seen: dict[str, str] = {}
     for unit in prose_units() + sibling_prose():
         for m in CITE_IN_PROSE.finditer(unit):
-            p, s, e, t, w = m.groups()
-            kind, ref = (("P", p) if p else ("S", s) if s else ("E", e)
-                         if e else ("T", t) if t else ("W", w))
-            key = f"{kind}{ref}"
-            if key not in seen:
-                seen[key] = unit[:120]
+            p, s, e, wk, bd, t, w = m.groups()
+            kind, ref = (("P", p) if p else ("S", s) if s else ("E", e) if e
+                         else ("WK", wk) if wk else ("BD", bd) if bd
+                         else ("T", t) if t else ("W", w))
+            # Keep the pair. Rebuilding it from a concatenated key by taking the
+            # first character silently turned WK442 into kind W, ref K442, which
+            # resolved to nothing and reported a live citation as dangling.
+            if (kind, ref) not in seen:
+                seen[(kind, ref)] = unit[:120]
 
     bad = []
-    for key, where in sorted(seen.items()):
-        kind, ref = key[0], key[1:]
+    for (kind, ref), where in sorted(seen.items()):
         text, label = slice_for(kind, ref)
         if not text.strip():
-            bad.append(f"{key} cited in the prose resolves to nothing ({label}): ...{where}...")
+            bad.append(f"{label} cited in the prose resolves to nothing: ...{where}...")
     citation_check.n = len(seen)
     return bad
 

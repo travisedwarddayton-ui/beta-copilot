@@ -657,13 +657,13 @@ CRITICAL = """
   maintenance with options per subsidiary size. It is due to the sponsor inside the agreed window
   and it precedes the IT meeting. Rafael needs the in house engineering cost for Friday because Yves
   also holds a quote from New Now to benchmark against, and asked on the same call what the same work
-  costs if we deal with it in house. Both of those are on the record, at T:15 and T:19. <b>An earlier
-  draft of this paragraph also cited a direction of 31 July to stop subcontracting delivery and take
-  the margin internally. Nothing in the engagement corpus carries that date or that decision.</b> The
-  call does discuss leaving a subcontractor, at T:193 and T:213, but that passage is about Mailflare
-  on the Qytos side rather than Beta delivery, so it was the wrong evidence for the claim. The
-  benchmark and the in house comparison stand on their own and need no help from it. The engineering
-  estimate is therefore a commercial instrument this week, not a planning artifact.</div>
+  costs if we deal with it in house, T:15 and T:19. Behind both sits the direction stated on the weekly
+  call of 31 July at WK:442: <b>"do we want to subcontract the beta one or do we believe we can build it
+  in house, because today we subcontract the delivery and I do not want to do that anymore, I want the
+  margin"</b>, and at WK:443 the same speaker asks for the intellectual property on our side, calling it
+  a shift we have to do in the model. The pricing deadline itself is fixed at BD:7, I need to come with
+  the pricing for Friday. The engineering estimate is therefore a commercial
+  instrument this week, not a planning artifact.</div>
 <h2>Dates that are already fixed</h2>
 <table>
   <tr><th style="width:34mm">When</th><th>What</th></tr>
@@ -675,9 +675,9 @@ CRITICAL = """
   <tr><td class="n">End of August</td><td>Wider test with the remaining representatives at the
       sponsor's initiative, at the commercial meeting. Needs an onboarding one pager per
       representative and a flawless voice loop as the entry experience.</td></tr>
-  <tr><td class="n">27 and 28 August</td><td>IT architecture meeting window, the gate to data access.
+  <tr><td class="n">27 or 28 August</td><td>IT architecture meeting window, the gate to data access.
       Token rotated and security brief finalised before it.</td></tr>
-  <tr><td class="n">First week of September</td><td>Requirements interviews, Rafael with Mathias,
+  <tr><td class="n">First week of September</td><td>Requirements interviews with Mathias Haudebert and the pilot representatives, P16, run by Rafael per S4.2,
       covering the cockpit, the after sales scope and the KPI baseline.</td></tr>
   <tr><td class="n">Ninety days after access</td><td>Pilot conclusion and the evidence pack for the
       group, which is the instrument for the conversation with Roberto Ciceri.</td></tr>
