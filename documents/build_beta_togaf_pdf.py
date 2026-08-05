@@ -94,6 +94,129 @@ def nodes_in(phase, kind=None, exclude_universal=True):
     return rows
 
 
+# ---------------------------------------------- the work packages, reconciled
+KIDS: dict = {}
+for _n in INV:
+    KIDS.setdefault(_n.get("parent"), []).append(_n["id"])
+
+
+def _descend(ref: str) -> set:
+    """A package names a node, or a family that is not itself a node.
+
+    The distinction matters and cost an hour to find. R4 is not a node, so it
+    means the R4.n family. R6 IS a node, so it means R6 and its real children,
+    which does NOT include R6.3: that identifier shares the prefix but its
+    parent is P.boot, and it belongs to the connector package. Resolving by
+    prefix alone silently drags it into whichever package names R6.
+    """
+    seed = [ref] if ref in BY_ID else [i for i in BY_ID if i.startswith(ref + ".")]
+    out, stack = set(), list(seed)
+    while stack:
+        i = stack.pop()
+        if i in out:
+            continue
+        out.add(i)
+        stack += KIDS.get(i, [])
+    return out
+
+
+# Effort ranges and descriptions are the estimate. The node lists are the scope
+# that estimate is against, and until this was generated they were neither
+# exhaustive nor disjoint: R5.1 sat in two packages and twenty five nodes sat in
+# none, including the whole supporting voice action family that E1 scopes into
+# version one. No effort figure was changed when they were reconciled.
+PACKAGES = [
+    ("Identity and adapter foundation", ["X1", "X5", "X2", "X3", "R16", "R17", "R19"], "18 to 26",
+     "None, starts first. Entra with MFA, on behalf of exchange, and the adapters this package owns, "
+     "each with sample data and a real wiring stub: the client book, the business registry, Power BI "
+     "and the SAP extract study. ProClient, OSRM, the catalogue and the equivalence set are built "
+     "inside the packages that need them and are costed there. Carries the French locale."),
+    ("Planner: cadence, route, injection", ["R1", "R2", "R3"], "15 to 22",
+     "Adapters. Cadence debt and ranking, exact tour ordering, a self hosted OSRM instance, slack, "
+     "injection with both guards, the deterministic plan key and its store."),
+    ("Voice loop and the note contract", ["R4", "C7", "R5.2", "R5.3", "X4"], "20 to 30",
+     "None, runs in parallel from day one. <b>The widest range in the table</b>, because the turn "
+     "machine on the representatives' actual handset is the largest technical unknown. Carries the "
+     "approval gate, the French copy rule and the offline cache and queue."),
+    ("ProClient write back connector", ["R15", "R6.3"], "10 to 15",
+     "<b>The decisive one, and the anchored one.</b> Timeboxed against the SharePoint fallback so the "
+     "pilot date is never hostage to it. Owns the read only guard until the connector is accepted."),
+    ("Microsoft 365 and the voice actions", ["R5.1", "R8.1", "R9", "R10.1", "R10.2", "R6", "R7", "R12.1"],
+     "12 to 18",
+     "Identity. Graph drafts, tasks, appointments and the two way calendar reconciliation, which is the "
+     "part that always costs more than it looks. Also the supporting actions of E1 bullets three and "
+     "four: order status, the customer service memo, the client email draft and the fallback that "
+     "stops an unresolvable request dead ending."),
+    ("Security and compliance", ["R20", "R21", "R23", "R24", "X7"], "10 to 14",
+     "Before production data. Encryption posture, environment separation, the append only audit of "
+     "every external action, impact assessment support and penetration test coordination. <b>The test "
+     "itself is a third party cost, not person days.</b>"),
+    ("Measurement and Run obligations", ["R25", "R29", "R30", "R31", "R11.1"], "10 to 14",
+     "Before pilot day one. Baseline capture, five indicators, inference metering, the monthly cap, "
+     "the quarterly report, per subsidiary sizing and the concurrency harness."),
+    ("Reversibility and acceptance", ["R26", "R28"], "4 to 6",
+     "Contractual and continuous. Open format export and acceptance against named criteria."),
+    ("Delivery, governance, training", ["X6"], "22 to 33",
+     "Roughly a fifth of the build. Project management, committees, formal acceptance, representative "
+     "and management training, the one page onboarding sheet, guides and process documentation. "
+     "Commitments at P5 and P13."),
+]
+
+DEFERRED_PACKAGES = [
+    ("Catalogue and equivalence", ["R13"], "10 to 15",
+     "Promotions, family filtering, the equivalence dataset as one source of truth, and the coverage "
+     "report that names its gaps. Excluded by the scope email, sold at P6 and P7."),
+    ("Pre visit brief", ["R14"], "8 to 12",
+     "Four generators fanned out, assembled under the one minute budget. Excluded by the scope email "
+     "inside the cockpit bullet, sold at P7, and approved out loud on the call at 13:23."),
+]
+
+
+def _reconcile():
+    """Exhaustive and disjoint, or the document does not build.
+
+    A node in no package is work that is not priced. A node in two is work
+    priced twice. Both are quiet until someone reconciles the quote against the
+    tree, which is late.
+    """
+    owner: dict = {}
+    for title, refs, _, _ in PACKAGES + DEFERRED_PACKAGES:
+        for r in refs:
+            hit = _descend(r)
+            if not hit:
+                sys.exit(f"work package '{title}' names {r}, which is not in the tree")
+            for i in hit:
+                owner.setdefault(i, []).append(title)
+    dupes = {i: v for i, v in owner.items() if len(set(v)) > 1}
+    real = {n["id"] for n in INV if n["kind"] in ("requirement", "function")}
+    orphans = sorted(real - set(owner))
+    if dupes:
+        for i, v in sorted(dupes.items()):
+            print(f"  {i} is claimed by {sorted(set(v))}")
+        sys.exit("work packages overlap; effort would be counted twice")
+    if orphans:
+        print(f"  unpriced nodes: {orphans}")
+        sys.exit("work packages do not cover the tree; effort would be missing")
+    return owner
+
+
+PKG_OWNER = _reconcile()
+
+
+def pkg_table(packages, total_label=None, total_days=None, total_note=""):
+    out = ['<table><tr><th style="width:40mm">Package</th><th style="width:38mm">Nodes</th>'
+           '<th class="r" style="width:20mm">Person days</th>'
+           "<th>Dependency and the shape of the work</th></tr>"]
+    for title, refs, days, note in packages:
+        out.append(f'<tr><td>{title}</td><td>{mono(", ".join(refs))}</td>'
+                   f'<td class="r">{days}</td><td>{note}</td></tr>')
+    if total_label:
+        out.append(f'<tr><td><b>{total_label}</b></td><td></td>'
+                   f'<td class="r"><b>{total_days}</b></td><td><b>{total_note}</b></td></tr>')
+    out.append("</table>")
+    return "".join(out)
+
+
 def ev(n):
     return ", ".join(n["evidence"]) if n["evidence"] else "derivation only"
 
@@ -1560,61 +1683,15 @@ both come from the sources rather than from feel.</p>
   localisation are included. <b>This is the one assumption in the model</b> and it is the first thing to
   validate against the first completed package.</div></div>
 </div>
-<table>
-  <tr><th style="width:40mm">Package</th><th style="width:38mm">Nodes</th>
-      <th class="r" style="width:20mm">Person days</th><th>Dependency and the shape of the work</th></tr>
-  <tr><td>Identity and adapter foundation</td><td>X1, X5, X2, R16, R17, R19</td><td class="r">18 to 26</td>
-      <td>None, starts first. Entra with MFA, on behalf of exchange, and the adapters this package owns,
-      each with sample data and a real wiring stub: the client book, the business registry, Power BI and
-      the SAP extract study. ProClient, OSRM, the catalogue and the equivalence set are built inside the
-      packages that need them and are costed there, not here.</td></tr>
-  <tr><td>Planner: cadence, route, injection</td><td>R1, R2, R3</td><td class="r">15 to 22</td>
-      <td>Adapters. Cadence debt and ranking, exact tour ordering, a self hosted OSRM instance, slack,
-      injection with both guards, the deterministic plan key and its store.</td></tr>
-  <tr><td>Voice loop and the note contract</td><td>R4 family, C7, R5</td><td class="r">20 to 30</td>
-      <td>None, runs in parallel from day one. <b>The widest range in the table</b>, because the turn
-      machine on the representatives' actual handset is the largest technical unknown.</td></tr>
-
-  <tr><td>ProClient write back connector</td><td>R15</td><td class="r">10 to 15</td>
-      <td><b>The decisive one, and the anchored one.</b> Timeboxed against the SharePoint fallback so the
-      pilot date is never hostage to it.</td></tr>
-  <tr><td>Microsoft 365 integration</td><td>R5.1, R9, R10, R10.2</td><td class="r">12 to 18</td>
-      <td>Identity. Graph drafts, tasks, appointments, and the two way calendar reconciliation, which is
-      the part that always costs more than it looks.</td></tr>
-  <tr><td>Security and compliance</td><td>R20, R21, R23, R24</td><td class="r">10 to 14</td>
-      <td>Before production data. Encryption posture, environment separation, impact assessment support and
-      penetration test coordination. <b>The test itself is a third party cost, not person days.</b></td></tr>
-  <tr><td>Measurement and Run obligations</td><td>R25, R29, R30, R31</td><td class="r">10 to 14</td>
-      <td>Before pilot day one. Baseline capture, five indicators, inference metering, the monthly cap, the
-      quarterly report and per subsidiary sizing.</td></tr>
-  <tr><td>Reversibility and acceptance</td><td>R26, R28</td><td class="r">4 to 6</td>
-      <td>Contractual and continuous. Open format export and acceptance against named criteria.</td></tr>
-  <tr><td>Delivery, governance, training</td><td>P5, P13 commitments</td><td class="r">22 to 33</td>
-      <td>Roughly a fifth of the build. Project management, committees, formal acceptance, representative
-      and management training, guides and process documentation.</td></tr>
-  <tr><td><b>Version one total</b></td><td>UC1, UC2, supporting, foundation, assurance</td>
-      <td class="r"><b>121 to 178</b></td>
-      <td><b>The number a version one quote should carry.</b> Excludes the penetration test, which is a
-      third party cost.</td></tr>
-</table>
+""" + pkg_table(PACKAGES, "Version one total", "121 to 178",
+    "The number a version one quote should carry. Excludes the penetration test, which is a third party cost. Every requirement and function node in the tree sits in exactly one package above, checked at build time.") + """
 <h3>Deferred, and priced separately</h3>
 <p>The scope email excludes both of these from version one. The proposal issued the same day sells both.
 They are built and gated in the database, so they are estimable rather than hypothetical, and they are
 kept out of the version one total <b>because a quote that silently includes deferred scope is wrong in
 the client's favour today and in ours later.</b></p>
-<table>
-  <tr><th style="width:40mm">Package</th><th style="width:38mm">Nodes</th>
-      <th class="r" style="width:20mm">Person days</th><th>Status</th></tr>
-  <tr><td>Catalogue and equivalence</td><td>R13</td><td class="r">10 to 15</td>
-      <td>Promotions, family filtering, the equivalence dataset as one source of truth, and the coverage
-      report that names its gaps. Excluded by the scope email, sold at P6 and P7.</td></tr>
-  <tr><td>Pre visit brief</td><td>R14</td><td class="r">8 to 12</td>
-      <td>Four generators fanned out, assembled under the one minute budget. Excluded by the scope email
-      inside the cockpit bullet, sold at P7, and approved out loud on the call at 13:23.</td></tr>
-  <tr><td><b>Deferred total</b></td><td></td><td class="r"><b>18 to 27</b></td>
-      <td><b>Add to the version one total only if the proposal's scope is confirmed over the email's.
-      Both figures go to Yves so he can price either.</b></td></tr>
-</table>
+""" + pkg_table(DEFERRED_PACKAGES, "Deferred total", "18 to 27",
+    "Add to the version one total only if the proposal's scope is confirmed over the email's. Both figures go to Yves so he can price either.") + """
 <div class="gate"><div class="t">The coherence check that makes the range credible</div>
   The proposal's own plan gives Sprint 1 at two to three weeks and then production use from day sixteen to
   day sixty of the pilot, P11. A team of three to four over roughly twelve working weeks supplies about

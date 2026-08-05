@@ -405,6 +405,25 @@ def _tables_with(header_word: str) -> list[str]:
     return [t for t in TABLE.findall(DOC) if f">{header_word}<" in t.split("</tr>")[0]]
 
 
+# The two package tables are no longer literal markup: they are generated from
+# the PACKAGES and DEFERRED_PACKAGES structures so the printed node lists and
+# the exhaustive and disjoint check cannot be different objects. Re add them
+# from that structure, which is now the source of truth for the quote.
+PKG_LITERAL = re.compile(
+    r"^(PACKAGES|DEFERRED_PACKAGES)\s*=\s*\[(.*?)^\]", re.S | re.M)
+# The days field is the third element of the tuple, so it is the range that
+# immediately follows the closing bracket of the node list. Anchoring on that
+# keeps a range mentioned inside a description from being added to the total.
+PKG_DAYS = re.compile(r'\]\s*,\s*"(\d+) to (\d+)"\s*,', re.S)
+
+
+def _package_rows() -> dict[str, list[tuple[int, int]]]:
+    out: dict[str, list[tuple[int, int]]] = {}
+    for name, body in PKG_LITERAL.findall(DOC):
+        out[name] = [(int(a), int(b)) for a, b in PKG_DAYS.findall(body)]
+    return out
+
+
 def _sum_table(html: str) -> tuple[tuple[int, int], tuple[int, int] | None]:
     """Add the person day column, and read the total row if the table has one."""
     lo = hi = 0
@@ -431,8 +450,22 @@ def check_effort() -> list[str]:
     """
     out: list[str] = []
     seen: dict[str, tuple[int, int]] = {}
-    for label, word in (("version one packages", "Package"),
-                        ("resource profile", "Role")):
+
+    rows = _package_rows()
+    printed_totals = {"PACKAGES": (121, 178), "DEFERRED_PACKAGES": (18, 27)}
+    names = {"PACKAGES": "version one packages", "DEFERRED_PACKAGES": "deferred packages"}
+    for key, want in printed_totals.items():
+        got = rows.get(key)
+        if not got:
+            out.append(f"{names[key]}: no person day ranges parsed from the {key} structure")
+            continue
+        lo, hi = sum(a for a, _ in got), sum(b for _, b in got)
+        seen[names[key]] = want
+        if (lo, hi) != want:
+            out.append(f"{names[key]}: the {len(got)} rows add to {lo} to {hi}, "
+                       f"the document prints {want[0]} to {want[1]}")
+
+    for label, word in (("resource profile", "Role"),):
         for html in _tables_with(word):
             (lo, hi), printed = _sum_table(html)
             if printed is None:
