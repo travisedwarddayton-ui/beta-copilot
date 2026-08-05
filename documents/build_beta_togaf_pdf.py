@@ -1717,6 +1717,13 @@ PHASE_D = """
       push.</b> That is personal data about a named individual rather than a secret, no node carries
       it, and no gate checks it. It wants a pre push scan rather than a paragraph, and it is on the
       framing agenda as one.</td></tr>
+  <tr><td>Data protection</td><td>S14.3 sets the GDPR posture and no node carries that section either.
+      Most of it the architecture satisfies as designed. One item is a live obligation now rather than
+      at go live: <b>documentation of any transfer outside the European Union until the sovereign swap
+      completes.</b> The demonstration stack is United States hosted on the specification's own account
+      at S12.2, and phase zero is running on it today, so the transfers exist and the record has to
+      exist beside them. That is a register entry and a conversation with the DPO rather than a build
+      item, and it belongs on the 27 or 28 August agenda with the rest.</td></tr>
   <tr><td>Identity</td><td>Entra ID single sign on with multi factor authentication, P9. Delegated
       Graph scopes only, and <b>Mail.Send is not requested</b>, which the gate asserts by refusing that
       scope at the token exchange.</td></tr>
@@ -1813,14 +1820,17 @@ the client's favour today and in ours later.</b></p>
   independent, so run them in parallel from day one</b> rather than choosing.</div>
 <div class="seam"><div class="t">What the fallback actually is, because the sources do not agree</div>
   P8 sells <b>a documented SharePoint and Power Automate fallback</b>. The specification describes
-  something weaker twice: S16.3 calls it a SharePoint holding pattern for notes and S16.4 calls it the
-  read only fallback. Node R15.2 carries the SharePoint half and nothing else, and until this paragraph
+  something weaker three times, and the third time it is explicit: S16.3 calls it a SharePoint holding
+  pattern for notes, S16.4 calls it the read only fallback, and <b>S6.2.3 states that until the
+  connector concludes the note is delivered for manual paste</b>, with SharePoint as the interim store
+  so no note is lost. Node R15.2 carries the SharePoint half and nothing else, and until this paragraph
   neither did this document.<br>
   The proposal governs, so <b>the fallback we have sold is an automated path and not a folder</b>, and
   the difference is not cosmetic. The fallback exists to protect the pilot date if the connector slips.
   A holding pattern protects the date and breaks the promise underneath it, because during the fallback
-  period the representative is retyping the note into ProClient by hand, which is the exact pain the
-  engagement was bought to remove. It would also pollute the measurement: K1 counts administrative
+  period the representative is pasting the note into ProClient by hand. That is not an inference: it is
+  what S6.2.3 says the interim behaviour is, and it is the exact pain the engagement was bought to
+  remove. It would also pollute the measurement: K1 counts administrative
   minutes, so a fallback that restores manual entry moves the number the pilot is judged on, in the
   wrong direction, for reasons that have nothing to do with the product.<br>
   <b>Size the Power Automate flow inside the connector package rather than discovering it in Sprint 1.</b>

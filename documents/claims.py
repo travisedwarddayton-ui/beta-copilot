@@ -396,6 +396,13 @@ def prose_blocks() -> str:
     text = re.sub(r"</(td|tr|p|div|li|span|h\d)>", " . ", text)
     text = re.sub(r"<[^>]+>", " ", text)
     text = text.replace("&nbsp;", " ").replace("&rarr;", " ")
+    # A citation is a pointer, not a falsifiable quantity, and the tokenizer
+    # cannot tell. Two level keys were immune by accident: in "S12.3" the digits
+    # follow a word character so no boundary opens. Three level keys are not:
+    # "S6.2.3" opens a boundary after the first dot and leaks "2.3" as a claim,
+    # and "T:59" leaks "59". Strip the references before extracting tokens, so
+    # what remains is the prose making claims rather than the prose citing.
+    text = re.sub(r"\b[PSEW]\d+(?:\.\d+)*\b|\bT:\d+\b", " ", text)
     return re.sub(r"\s+", " ", text)
 
 
