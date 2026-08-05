@@ -571,7 +571,7 @@ written out properly rather than left as a row.</p>
       exit path is tested rather than promised, and node R31 asserts per subsidiary sizing including the
       cockpit only case.</td></tr>
 </table>
-<div class="seam"><div class="t">The commercial consequence, said plainly</div>
+<div class="seam"><div class="t">The commercial consequence</div>
   P15 keeps reusable generic components as Bartholdi Labs property while granting Beta a perpetual
   licence on the delivered product. <b>That split is only honest if the two layers are physically
   separable in the repository</b>, and it is only valuable if the generic layer really does install
@@ -643,11 +643,9 @@ that decide whether it is achievable, and ends at the informed go or no go at th
 </table>
 
 <h3>A.1 The Request for Architecture Work</h3>
-<p>The request is not a paraphrase of a business goal, it is a specific message. <b>Rafael Zamora
-Riesco, 5 August 2026 at 16:13 CEST, copying Yves Cabanac and Thomas</b>, subject: Beta Tools, inputs
-needed for your estimate, answer ideally by end of day tomorrow. Its four numbered sections are the
-evidence keys E1 to E4 and they are reproduced below in substance, because everything this engagement
-owes is in section four.</p>
+<p>Beta France asked for two deliverables and supplied the scope and the estate to build them
+against. The request arrived as four numbered sections from Rafael Zamora Riesco on 5 August at 16:13
+CEST, copying Yves Cabanac and Thomas, reproduced below as the evidence keys E1 to E4.</p>
 <table>
   <tr><th style="width:16mm">Key</th><th>What the request says</th></tr>
   <tr><td class="n">E1</td><td><b>Scope of the deliverable, the first version, the one for Friday's
@@ -838,9 +836,9 @@ computes and that refuses to report before a baseline exists.</p>
   <tr><td><b>Yves Cabanac</b>, engagement owner</td><td>High, high</td><td>A quote that survives
       delivery</td><td>Work packages, transitions, the cost model</td></tr>
 </table>
-<p>The row worth reading twice is the fifth. The two pilot representatives have no formal authority and
-decide the outcome anyway, because the sponsor's adoption model is bottom up through respected seniors
-and internal word of mouth. That is why the voice loop is hardened before anything is built on it.</p>
+<p>The two pilot representatives have no formal authority and decide the outcome anyway, because the
+sponsor's adoption model is bottom up through respected seniors and internal word of mouth. That is why
+the voice loop is hardened before anything is built on it.</p>
 
 <h3>A.4 Business capability assessment</h3>
 <p>Maturity on a five point scale, where one is ad hoc and five is optimised. Target is what day ninety
@@ -1426,9 +1424,8 @@ both come from the sources rather than from feel.</p>
   The proposal's own plan gives Sprint 1 at two to three weeks and then production use from day sixteen to
   day sixty of the pilot, P11. A team of three to four over roughly twelve working weeks supplies about
   180 to 240 person days. The estimate sits inside that envelope with room for the widest package to run
-  long, which is the check worth quoting: <b>the plan and the effort agree without either being bent to
-  fit the other.</b></div>
-<div class="gate"><div class="t">The sequencing judgement worth stating out loud</div>
+  long, so <b>the plan and the effort agree without either being bent to fit the other.</b></div>
+<div class="gate"><div class="t">The sequencing judgement</div>
   P11 puts the write back connector first because it is the commercial critical path: it unlocks data
   access and it is what the sponsor bought. The adoption critical path is different, and it is the
   voice loop, because the sponsor's model is bottom up through two respected representatives and a
@@ -1533,8 +1530,8 @@ PHASE_G = """
 <h3>The compliance mechanism is a command</h3>
 <p class="mono">npm run gate &nbsp;&nbsp; typecheck, then """ + str(COV["nodes"]) + """ nodes, """ + str(COV["leaves"]) + """ leaves, """ + str(COV["assertions"]) + """ assertions,
 ADM coverage at three thresholds, non zero exit on any failure</p>
-<p>Architecture compliance is normally a review meeting that happens after the code is written. Here
-it is a gate in the pipeline. A leaf with no assertion fails, so a requirement cannot enter the build
+<p>Architecture compliance runs as a command in the pipeline rather than as a review after the code
+is written. A leaf with no assertion fails, so a requirement cannot enter the build
 without someone stating how you would know it works. A parent rolls up the conjunction of its
 children, so the root cannot report coherent unless every leaf did.</p>
 <h3>What the gate actually refuses</h3>
@@ -1557,7 +1554,7 @@ children, so the root cannot report coherent unless every leaf did.</p>
   and environment separation asserted.</li>
   <li><b>Day ninety.</b> The indicator basket against its baseline, presented to group leadership.</li>
 </ul>
-<h3>The dispensation register, which is the honest part</h3>
+<h3>The dispensation register</h3>
 <p>Every node below rests on a written derivation with no source key. Each is load bearing, none is
 stated by the client, and the gate reports every one of them as a warning on every run rather than
 letting it pass silently. <b>They are the framing agenda</b>, generated here rather than remembered.</p>
@@ -1620,8 +1617,8 @@ next cycle cheap.</p>
 
 REQM = """
 <h2><span class="ph">Central</span> Requirements Management</h2>
-<p class="lead">In a textbook pass this is where a requirements repository is described. Here it is a
-program you can run, and every phase above cites it.</p>
+<p class="lead">Every phase above cites the same requirement database. Here is what it holds and what
+it refuses to let through.</p>
 <div class="grid3">
   <div class="box on"><span class="tag">Structure</span><div class="t">""" + str(COV["nodes"]) + """ nodes, four levels</div>
     <p>Root, phase, requirement, function. A node with sub functions is a parent; depth continues until

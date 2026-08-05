@@ -244,6 +244,7 @@ COMMON_CAPS = {
     "Asked", "Answered", "Key", "Scope", "Features", "Target", "Simple",
     "Hypothesis", "Falsified", "Window", "Missing", "Activation", "Retention",
     "Statement", "Rationale", "Implications", "Element", "Dimension", "Extent",
+    "Management", "Central", "Preliminary", "Appendix",
     "Qualitative", "Problem", "Core",
     "Encryption", "Identity", "Geography", "Secrets", "Compute", "Hosting",
     "Observability", "Transition", "Change", "Option", "Manager", "Product",
