@@ -270,6 +270,9 @@ def prose_blocks() -> str:
     text = re.sub(r'<span class="mono">.*?</span>', " ", text, flags=re.S)
     text = re.sub(r'<p class="mono">.*?</p>', " ", text, flags=re.S)
     text = re.sub(r'<td class="mono">.*?</td>', " ", text, flags=re.S)
+    # Header cells are labels, not prose. Adjacent headers were concatenating into
+    # false person names: "Risk Initial", "Status Catalogue", "Statement Every".
+    text = re.sub(r"<th[^>]*>.*?</th>", " . ", text, flags=re.S)
     text = re.sub(r"<[^>]+>", " ", text)
     text = text.replace("&nbsp;", " ").replace("&rarr;", " ")
     return re.sub(r"\s+", " ", text)

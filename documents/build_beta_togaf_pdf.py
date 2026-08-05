@@ -1021,8 +1021,10 @@ about.</b> The document had the first and not the second.</p>
   <tr><td class="n">H5</td><td>The cadence and route the planner proposes match how a representative
       actually wants the day.</td><td>Routine overriding of the proposed order, visible in the patch
       list.</td><td>Days 16 to 60</td></tr>
-  <tr><td class="n">H6</td><td>One minute of brief changes what happens in the visit.</td>
-      <td>The brief is skipped, or opened and not read.</td><td>Days 16 to 60</td></tr>
+  <tr><td class="n">H6</td><td>One minute of brief changes what happens in the visit. <b>Deferred:
+      the brief is outside version one, so this is tested only if the proposal's scope is
+      confirmed.</b></td><td>The brief is skipped, or opened and not read.</td>
+      <td>Only if reinstated</td></tr>
   <tr><td class="n">H7</td><td>Ten users is a wider test rather than a rollout, and support scales with
       it.</td><td>Support load per representative exceeds the fraction of a person the Run stream
       prices.</td><td>End of August onward</td></tr>
@@ -1034,7 +1036,7 @@ about.</b> The document had the first and not the second.</p>
   sells the opposite: a <b>hardened, secured production version</b>, fully integrated with the Beta
   information system. Both are right for their context and the tension is resolvable rather than
   fatal, because <b>the preversion already played the MVP role</b>: it is in the field and has been since
-  July. So the learning loop does not wait for V1. H2, H3 and H6 can be tested on the preversion during
+  July. So the learning loop does not wait for V1. H2 and H3 can be tested on the preversion during
   the field preparation window of days 1 to 15, before the hardened build is finished, which is the one
   place where this engagement can still buy evidence cheaply.</div>
 
@@ -1150,7 +1152,7 @@ of them appears beneath UC1 or UC2.</p>
 <p>Generated from the database rather than restated, so this table and the build cannot disagree.</p>
 """ + req_table("B") + """
 <h3>The value stream, which is the representative's day</h3>
-<p class="mono">boot &rarr; morning plan &rarr; pre visit brief &rarr; visit and debrief &rarr;
+<p class="mono">boot &rarr; morning plan and route (UC1) &rarr; visit and debrief (UC2) &rarr;
 note and draft &rarr; follow up actions &rarr; write back &rarr; weekly measurement</p>
 <p>That sequence is not a diagram drawn for this document. It is the execution order of the tree, so
 each step names the requirement that carries it and the assertion that proves it works.</p>
@@ -1269,9 +1271,10 @@ agreed register, which is the register itself acting as a control rather than a 
 &nbsp;&nbsp;&nbsp; BFF &rarr; n8n (execution, holds the sending credentials)</p>
 
 <h3>The technical solution: the reasoning graphs</h3>
-<p>The reasoning layer is three LangGraphs, not three prompts. Each box carries the requirement node
-and the function that implements it, so the picture is traceable to the gate rather than decorative: a
-box with no node under it would be a box nobody could build.</p>
+<p>The reasoning layer is LangGraphs rather than prompts. Two of the three below carry version one:
+the debrief that turns a spoken visit into a CRM note, and the action graph behind the voice follow ups.
+The third is the brief, which is deferred. Each box carries the requirement node and the function that
+implements it, so the picture is traceable to the gate rather than decorative.</p>
 
 <div class="gviz"><div class="gt">graph.debrief &nbsp;<span>the spoken visit becomes a CRM note</span></div>
 """ + graph_debrief() + """
@@ -1294,9 +1297,11 @@ approval node</b>, and n8n refuses a payload whose approval identifier does not 
 hash, so a tampered action cannot ride a valid approval. The audit row closes the turn with actor,
 action, approval and payload hash.</p></div>
 
-<div class="gviz"><div class="gt">graph.brief &nbsp;<span>the pre visit brief, fanned out and time boxed</span></div>
+<div class="gviz"><div class="gt">graph.brief &nbsp;<span>deferred: outside version one, built because the
+proposal sells it</span></div>
 """ + graph_brief() + """
-<p class="gc">Reinstated by proposal slide 7. Four independent generations fan out from the account
+<p class="gc">Not part of version one. The scope email excludes it inside the cockpit bullet and slide 7
+sells it, so it is built and gated but priced separately. Four independent generations fan out from the account
 context and fan back in, which is what makes the one minute promise achievable: they run concurrently
 rather than in sequence. <b>The assembly node is a gate, not a formatter.</b> It refuses a brief that
 took longer than the budget rather than shipping it late, and it enforces the shape the proposal sold,
@@ -1429,12 +1434,7 @@ both come from the sources rather than from feel.</p>
   <tr><td>Voice loop and the note contract</td><td>R4 family, C7, R5</td><td class="r">20 to 30</td>
       <td>None, runs in parallel from day one. <b>The widest range in the table</b>, because the turn
       machine on the representatives' actual handset is the largest technical unknown.</td></tr>
-  <tr><td>Catalogue and equivalence</td><td>R13</td><td class="r">10 to 15</td>
-      <td>Catalogue adapter. Promotions, family filtering, the equivalence dataset wired as one source of
-      truth, and the coverage report that names its gaps.</td></tr>
-  <tr><td>Pre visit brief</td><td>R14</td><td class="r">8 to 12</td>
-      <td>Planner plus the book and sales extracts. Four generators fanned out, assembled under the one
-      minute budget.</td></tr>
+
   <tr><td>ProClient write back connector</td><td>R15</td><td class="r">10 to 15</td>
       <td><b>The decisive one, and the anchored one.</b> Timeboxed against the SharePoint fallback so the
       pilot date is never hostage to it.</td></tr>
@@ -1452,14 +1452,35 @@ both come from the sources rather than from feel.</p>
   <tr><td>Delivery, governance, training</td><td>P5, P13 commitments</td><td class="r">22 to 33</td>
       <td>Roughly a fifth of the build. Project management, committees, formal acceptance, representative
       and management training, guides and process documentation.</td></tr>
-  <tr><td><b>Build total</b></td><td></td><td class="r"><b>139 to 205</b></td>
-      <td><b>Call it 140 to 205 person days, excluding the penetration test.</b></td></tr>
+  <tr><td><b>Version one total</b></td><td>UC1, UC2, supporting, foundation, assurance</td>
+      <td class="r"><b>121 to 178</b></td>
+      <td><b>The number a version one quote should carry.</b> Excludes the penetration test, which is a
+      third party cost.</td></tr>
+</table>
+<h3>Deferred, and priced separately</h3>
+<p>The scope email excludes both of these from version one. The proposal issued the same day sells both.
+They are built and gated in the database, so they are estimable rather than hypothetical, and they are
+kept out of the version one total <b>because a quote that silently includes deferred scope is wrong in
+the client's favour today and in ours later.</b></p>
+<table>
+  <tr><th style="width:40mm">Package</th><th style="width:38mm">Nodes</th>
+      <th class="r" style="width:20mm">Person days</th><th>Status</th></tr>
+  <tr><td>Catalogue and equivalence</td><td>R13</td><td class="r">10 to 15</td>
+      <td>Promotions, family filtering, the equivalence dataset as one source of truth, and the coverage
+      report that names its gaps. Excluded by the scope email, sold at P6 and P7.</td></tr>
+  <tr><td>Pre visit brief</td><td>R14</td><td class="r">8 to 12</td>
+      <td>Four generators fanned out, assembled under the one minute budget. Excluded by the scope email
+      inside the cockpit bullet, sold at P7, and approved out loud on the call at 13:23.</td></tr>
+  <tr><td><b>Deferred total</b></td><td></td><td class="r"><b>18 to 27</b></td>
+      <td><b>Add to the version one total only if the proposal's scope is confirmed over the email's.
+      Both figures go to Yves so he can price either.</b></td></tr>
 </table>
 <div class="gate"><div class="t">The coherence check that makes the range credible</div>
   The proposal's own plan gives Sprint 1 at two to three weeks and then production use from day sixteen to
   day sixty of the pilot, P11. A team of three to four over roughly twelve working weeks supplies about
-  180 to 240 person days. The estimate sits inside that envelope with room for the widest package to run
-  long, so <b>the plan and the effort agree without either being bent to fit the other.</b></div>
+  180 to 240 person days. Version one at 121 to 178 sits inside that envelope with room for the widest
+  package to run long, and even with both deferred packages added it still fits, so <b>the plan and the
+  effort agree without either being bent to fit the other.</b></div>
 <div class="gate"><div class="t">The sequencing judgement</div>
   P11 puts the write back connector first because it is the commercial critical path: it unlocks data
   access and it is what the sponsor bought. The adoption critical path is different, and it is the
