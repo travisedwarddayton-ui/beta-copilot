@@ -1828,7 +1828,10 @@ the client's favour today and in ours later.</b></p>
 
 <h3>From effort to price, and the one input that is not ours to invent</h3>
 <p>The thread asked for the number and for pricing, W1 and W2. The effort above is an engineering
-output and it is settled. Turning it into a price needs one further input, a cost per person day, and
+output and it is as settled as it can honestly be before the first package is built: two anchors taken
+from the sources, one stated multiplier that package one either validates or breaks, and a spread of
+about a third across the range. <b>It is not a fixed number and this document does not treat it as
+one.</b> Turning it into a price needs one further input, a cost per person day, and
 that input belongs to Bartholdi Tech rather than to this architecture. So the price is presented here
 as the model and its sensitivity, evaluated across a band of rates, and <b>the grid becomes a quote the
 moment one cell is chosen.</b> Nothing below is a rate recommendation.</p>
@@ -1882,7 +1885,7 @@ PHASE_F = """
       representatives. The signed one page definition belongs here, and S3.5 and S19.3 both say it
       covers <b>two</b> metrics rather than one: a qualified appointment, which is K2, and a qualified
       contact, which is the floor of four a day that node R1.3 plans against. The working days figure
-      is settled in the same signature, which is what closes the 220 against 214 conflict. <b>Signing
+      is fixed by that same signature, which is what will close the 220 against 214 conflict. <b>Signing
       only the appointment definition would leave the planner measuring against an unagreed
       number.</b></td></tr>
   <tr><td class="n">End of framing</td><td>Sprint 1 launch on the ProClient connector, firm quote and
