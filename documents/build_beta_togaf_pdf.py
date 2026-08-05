@@ -1997,10 +1997,17 @@ two businesses with opposite economics, and the proposal already says so.</b></p
 <div class="grid2">
   <div class="box on"><span class="tag">Build</span><div class="t">At cost by design, P13</div>
     <p>Revenue is the person day grid in Phase E at whatever cost rate Bartholdi Tech carries.
-    Contribution is near zero on purpose: the return on this stream is the reference, the testimony and
-    the regional introductions Beta accepts in exchange, P15. <b>Treating Build margin as the objective
-    would misprice the whole engagement.</b> The number to protect here is not margin, it is the effort
-    range, because at cost means an overrun is absorbed rather than billed.</p></div>
+    Contribution is near zero on purpose, and the return arrives in three other places. The reference,
+    the testimony and the regional introductions Beta accepts in exchange, P15. The Run stream beside
+    this box. And <b>a reusable product</b>: the direction on the weekly call is that every deal should lead to
+    a platformisation, that it has to drive to a product, and that the product has to be resellable,
+    WK:430. P15 already reserves exactly that, keeping reusable generic components as Bartholdi Labs
+    property on the stated grounds that it is what lets cost be shared across clients, so this is
+    disclosed to Beta rather than assumed behind it.<br>
+    <b>Treating Build margin as the objective would misprice the whole engagement</b>, and leaving the
+    platform out of the profit and loss understates it in the other direction. The number to protect
+    here is not margin, it is the effort range, because at cost means an overrun is absorbed rather
+    than billed.</p></div>
   <div class="box off"><span class="tag">Run</span><div class="t">Where the economics actually live</div>
     <p>Recurring, per subsidiary, and the stream that compounds when the reference converts, P14. It is
     also the stream that carries an argument we have made but not yet sold: that ownership of the

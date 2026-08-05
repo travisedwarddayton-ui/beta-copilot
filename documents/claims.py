@@ -402,7 +402,7 @@ def prose_blocks() -> str:
     # "S6.2.3" opens a boundary after the first dot and leaks "2.3" as a claim,
     # and "T:59" leaks "59". Strip the references before extracting tokens, so
     # what remains is the prose making claims rather than the prose citing.
-    text = re.sub(r"\b[PSEW]\d+(?:\.\d+)*\b|\bT:\d+\b", " ", text)
+    text = re.sub(r"\b[PSEW]\d+(?:\.\d+)*\b|\b(?:T|WK|BD):\d+\b", " ", text)
     return re.sub(r"\s+", " ", text)
 
 
