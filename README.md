@@ -120,6 +120,30 @@ against a number we wrote ourselves. The document quotes the full system figure
 and the version one figure separately, exactly as the effort tables already
 separate version one from the deferred packages.
 
+## What has been verified by reading, not just by running
+
+A green suite proves the tests pass. It does not prove they test the right
+thing, and one of them did not: `R3.5` deduplicates the prospect list against
+itself by identifier while `S9.3` requires deduplication against the client
+book, and the document claimed the latter in two places. That is recorded in
+Phase C and still needs a node, an assertion and days.
+
+Because of that, the fixtures behind the load bearing claims were opened and
+read. These prove what the document says they prove:
+
+| Claim | Where it is actually proven |
+| --- | --- |
+| Held Karp is exact | All six permutations from the origin enumerated; none beats the returned tour |
+| A tampered action cannot execute | `R7.3`, not `R5.2.a`: approval issued for one body, execution attempted with another, expects a throw |
+| Grounding fails closed | Ungrounded product rejected **and named** in `ungrounded` |
+| Offline replay is safe | Same capture id twice returns `duplicate: true` |
+| `Mail.Send` is refused | Throws at the token exchange, not merely left unrequested |
+| Read only until acceptance | All four connector states covered: unbuilt, in acceptance, accepted, read |
+| The note contract is ordered | A key moved to the front is refused at the persistence boundary |
+
+Every source reference inside an assertion clause resolves: 35 distinct refs
+across the suite, plus both ADR references present in the design document.
+
 ## Open items carried in the code
 
 Nine nodes rest on a written derivation with no source key and are reported as
