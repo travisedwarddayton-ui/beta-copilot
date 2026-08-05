@@ -9,7 +9,7 @@ import { buildGraph, toDot, type Finding, type TraceRow } from "./graph.js";
 import { NODES, childrenOf, isLeaf } from "./tree.js";
 import { GATES, assertionCount } from "./gates.js";
 import { MODULES } from "./modules.js";
-import { ADM_TITLES, NON_REQUIREMENT_SLIDES, computeCoverage, type AdmPhase } from "./adm.js";
+import { ADM_TITLES, NON_REQUIREMENT_SLIDES, computeCoverage, phasesFor, type AdmPhase } from "./adm.js";
 import { writeFileSync } from "node:fs";
 
 const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s.padEnd(n));
@@ -110,7 +110,25 @@ async function main() {
   console.log(`  slides excluded on purpose  ${Object.entries(NON_REQUIREMENT_SLIDES).map(([k, v]) => `P${k} ${v}`).join("; ")}`);
 
   writeFileSync("coverage.json", JSON.stringify({
-    generatedFrom: "beta/requirements-graph",
+    generatedFrom: "requirements-graph",
+    // Full node inventory, so the architecture document can render the database
+    // rather than describe it. Every table in that document is built from here.
+    inventory: NODES.map((n) => ({
+      id: n.id,
+      title: n.title,
+      kind: n.kind,
+      phase: n.phase,
+      parent: n.parent ?? null,
+      dependsOn: n.dependsOn ?? [],
+      evidence: n.evidence,
+      derivationOnly: n.evidence.length === 0,
+      derivation: n.derivation ?? null,
+      module: n.module ?? null,
+      fn: n.fn ?? null,
+      test: n.test ?? null,
+      adm: phasesFor(n),
+      assertions: (GATES[n.id] ?? []).length,
+    })),
     nodes: NODES.length,
     leaves: leaves.length,
     assertions: totalA,

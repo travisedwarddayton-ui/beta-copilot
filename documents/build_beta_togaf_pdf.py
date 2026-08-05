@@ -51,6 +51,84 @@ if COV["verdict"].startswith("FAIL"):
     sys.exit("the requirement gate is red; refusing to build an architecture document over it.")
 
 
+
+
+# ------------------------------------------ generated from the node inventory
+INV = COV["inventory"]
+BY_ID = {n["id"]: n for n in INV}
+mono = lambda t: f'<span class="mono">{t}</span>'
+
+
+def nodes_in(phase, kind=None, exclude_universal=True):
+    rows = [n for n in INV if phase in n["adm"]]
+    if kind:
+        rows = [n for n in rows if n["kind"] == kind]
+    return rows
+
+
+def ev(n):
+    return ", ".join(n["evidence"]) if n["evidence"] else "derivation only"
+
+
+def req_table(phase, caption_cols=("Requirement", "Evidence", "Implemented by")):
+    """Requirement level view of one ADM phase, generated."""
+    reqs = [n for n in nodes_in(phase, "requirement")]
+    out = ['<table><tr><th style="width:13mm">Node</th><th>' + caption_cols[0] +
+           '</th><th style="width:26mm">' + caption_cols[1] +
+           '</th><th style="width:52mm">' + caption_cols[2] + "</th></tr>"]
+    for r in reqs:
+        kids = [n for n in INV if n["parent"] == r["id"] and n["kind"] == "function"]
+        impl = ", ".join(mono(f'{k["module"]}.{k["fn"]}') for k in kids) or "composite"
+        out.append(f'<tr><td class="n">{mono(r["id"])}</td><td>{r["title"]}</td>'
+                   f'<td>{mono(ev(r))}</td><td>{impl}</td></tr>')
+    out.append("</table>")
+    return "".join(out)
+
+
+def fn_table(phase, limit=None):
+    """Leaf level view of one ADM phase, generated."""
+    fns = nodes_in(phase, "function")
+    if limit:
+        fns = fns[:limit]
+    out = ['<table><tr><th style="width:15mm">Node</th><th>Function</th>'
+           '<th style="width:44mm">Implemented by</th><th style="width:20mm">Evidence</th>'
+           '<th class="r" style="width:14mm">Checks</th></tr>']
+    for f in fns:
+        out.append(f'<tr><td class="n">{mono(f["id"])}</td><td>{f["title"]}</td>'
+                   f'<td>{mono(f["module"] + "." + f["fn"])}</td><td>{mono(ev(f))}</td>'
+                   f'<td class="r">{f["assertions"]}</td></tr>')
+    out.append("</table>")
+    return "".join(out)
+
+
+def derivation_register():
+    rows = [n for n in INV if n["derivationOnly"]]
+    out = ['<table><tr><th style="width:15mm">Node</th><th style="width:44mm">Implemented by</th>'
+           "<th>Why it exists with no source, and the question it raises</th></tr>"]
+    for n in rows:
+        impl = mono(f'{n["module"]}.{n["fn"]}') if n["module"] else "composite"
+        out.append(f'<tr><td class="n">{mono(n["id"])}</td><td>{impl}</td>'
+                   f'<td>{n["derivation"]}</td></tr>')
+    out.append("</table>")
+    return "".join(out)
+
+
+def appendix():
+    out = ['<table><tr><th style="width:14mm">Node</th><th>Requirement</th>'
+           '<th style="width:19mm">Evidence</th><th style="width:40mm">Implemented by</th>'
+           '<th style="width:16mm">ADM</th><th class="r" style="width:11mm">Checks</th></tr>']
+    for n in INV:
+        if n["kind"] in ("root", "phase"):
+            continue
+        impl = mono(f'{n["module"]}.{n["fn"]}') if n["module"] else "composite"
+        adm = mono(", ".join(a for a in n["adm"] if a not in ("E", "RM")) or "E")
+        out.append(f'<tr><td class="n">{mono(n["id"])}</td><td>{n["title"]}</td>'
+                   f'<td>{mono(ev(n))}</td><td>{impl}</td><td>{adm}</td>'
+                   f'<td class="r">{n["assertions"] or ""}</td></tr>')
+    out.append("</table>")
+    return "".join(out)
+
+
 def cov(phase: str, show_nodes: bool = False) -> str:
     """Coverage row for a phase, generated from the gate run rather than typed."""
     c = COV["byPhase"][phase]
@@ -750,6 +828,9 @@ PHASE_B = """
   <div class="box"><div class="t">Measurement</div><p>The five indicator basket, baselined before the
   pilot and tracked weekly, with reporting refused where no baseline exists.</p></div>
 </div>
+<h3>The business requirements behind those capabilities</h3>
+<p>Generated from the database rather than restated, so this table and the build cannot disagree.</p>
+""" + req_table("B") + """
 <h3>The value stream, which is the representative's day</h3>
 <p class="mono">boot &rarr; morning plan &rarr; pre visit brief &rarr; visit and debrief &rarr;
 note and draft &rarr; follow up actions &rarr; write back &rarr; weekly measurement</p>
@@ -857,6 +938,8 @@ representative's own delegated scope rather than by a service account.</p>
   diagram. Flow 6 carries professional entity data only, which is what keeps the prospection engine out
   of the harder end of the impact assessment. Flow 7 is the only transient store, and audio is deleted
   once the transcript exists.</div>
+<h3>The data layer, node by node</h3>
+""" + fn_table("C_DATA") + """
 <h3>Data protection</h3>
 <p>Professional entity data only in the prospection engine. Audio retained until transcription
 completes and then deleted; transcripts and notes persist. Encryption in transit and at rest.
@@ -902,6 +985,10 @@ took longer than the budget rather than shipping it late, and it enforces the sh
 exactly three discovery questions and exactly two upsell paths. A slide claim became a constraint the
 build cannot quietly miss.</p></div>
 
+<h3>The application layer, node by node</h3>
+<p>Eighty of the one hundred thirty two nodes touch the application layer, which is what a field
+application with a reasoning service behind it looks like when it is counted rather than described.</p>
+""" + fn_table("C_APP") + """
 <div class="gate"><div class="t">Why these are graphs and not chained calls</div>
   A chain has nowhere to put a verification that can send the run backwards, no bounded retry, and
   nowhere to resume from when a connection drops mid visit. All three checkpoint, so a debrief
@@ -955,6 +1042,8 @@ PHASE_D = """
   the IT director. <b>Speech.</b> Transcription and synthesis must move to European hosted providers,
   which is both the open cost line and the open latency risk. Get the quote and the latency figure in
   the same conversation.</div>
+<h3>The technology requirements, node by node</h3>
+""" + fn_table("D") + """
 <h3>Production swap points</h3>
 <p>Every one is marked, which is what makes the handover mechanical: the recipient and notification
 locks, the sending credential to Microsoft Graph, routing from the demonstration provider to the self
@@ -1174,13 +1263,11 @@ children, so the root cannot report coherent unless every leaf did.</p>
   and environment separation asserted.</li>
   <li><b>Day ninety.</b> The indicator basket against its baseline, presented to group leadership.</li>
 </ul>
-<div class="seam"><div class="t">The dispensation register, which is the honest part</div>
-  Eight nodes currently rest on a written derivation with no source key, and the gate reports them as
-  warnings on every run rather than letting them pass silently. They are the travel duration matrix,
-  the working day in minutes, plan generation and storage, the day render, the offline enqueue, the
-  outbound memo path, the token exchange and the injectable baseline store. Each is load bearing and
-  none is stated by the client. They are questions for framing, and they are visible every time the
-  gate runs precisely so they cannot be forgotten.</div>
+<h3>The dispensation register, which is the honest part</h3>
+<p>Every node below rests on a written derivation with no source key. Each is load bearing, none is
+stated by the client, and the gate reports every one of them as a warning on every run rather than
+letting it pass silently. <b>They are the framing agenda</b>, generated here rather than remembered.</p>
+""" + derivation_register() + """
 """
 
 PHASE_H = """
@@ -1224,6 +1311,11 @@ document re keys the tree; it does not start a negotiation.</b></p>
   store exports in an open format. Node R26 asserts it, which means the exit path is tested rather
   than promised.</li>
 </ul>
+<h3>The change surface, node by node</h3>
+<p>Change management is the thinnest phase in the tree and that is honest rather than alarming: the
+group rollout is a future cycle, not something to pad now. What exists is the machinery that makes the
+next cycle cheap.</p>
+""" + fn_table("H") + """
 <div class="gate"><div class="t">The ownership split that makes all of this possible</div>
   P15 grants Beta a perpetual usage licence on full payment and retains reusable generic components
   as Bartholdi Labs property. That is exactly the separation the repository already enforces: the Beta
@@ -1280,6 +1372,15 @@ architecture from quietly inventing scope, and it is the reason the dispensation
 has exactly eight entries rather than an unknown number.</p>
 """
 
+APPENDIX = """
+<h2><span class="ph">Appendix</span> Full requirement traceability</h2>
+<p class="lead">Every requirement in the database, its evidence, the function that implements it, the
+ADM phases that address it and the number of assertions that check it. <b>This table is generated from
+the gate run</b>, so it cannot drift from the build, and the document refuses to be produced if the gate
+is red or any coverage threshold is short.</p>
+""" + appendix() + """
+"""
+
 FOOT = """
 <div class="foot">
   <b>Basis.</b> Authority is the client facing proposal PROP BETA 2026 001 of 5 August 2026, received
@@ -1299,7 +1400,7 @@ FOOT = """
 """
 
 DOC = (COVER + INTRO + WHEEL + PRELIM + PHASE_A + PHASE_B + PHASE_C + PHASE_D
-       + PHASE_E + PHASE_F + PHASE_G + PHASE_H + REQM + FOOT)
+       + PHASE_E + PHASE_F + PHASE_G + PHASE_H + REQM + APPENDIX + FOOT)
 
 HTML.write_text(
     '<!doctype html><html lang="en"><head><meta charset="utf-8">'

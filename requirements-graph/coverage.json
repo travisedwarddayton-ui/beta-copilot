@@ -1,5 +1,2863 @@
 {
-  "generatedFrom": "beta/requirements-graph",
+  "generatedFrom": "requirements-graph",
+  "inventory": [
+    {
+      "id": "V1",
+      "title": "Beta France field sales copilot, version one",
+      "kind": "root",
+      "phase": "boot",
+      "parent": null,
+      "dependsOn": [],
+      "evidence": [
+        "E1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "A"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "P.boot",
+      "title": "Boot: identity, adapters, data in memory",
+      "kind": "phase",
+      "phase": "boot",
+      "parent": "V1",
+      "dependsOn": [],
+      "evidence": [
+        "E3",
+        "S11.5",
+        "S16.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "A"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "X1",
+      "title": "Authenticate and scope every read to one representative",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [],
+      "evidence": [
+        "E3",
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "E3 names Microsoft 365, S14.1 names Entra ID B2B. Without identity R5.1 cannot write a mailbox and R6.1 cannot scope a portfolio.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "X1.a",
+      "title": "Resolve the representative from the bearer token, never from the body",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "X1",
+      "dependsOn": [],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/auth",
+      "fn": "resolveRepFromToken",
+      "test": "T8-security",
+      "adm": [
+        "D",
+        "PRELIM",
+        "G"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "X1.b",
+      "title": "Exchange the user token for a Graph token, on behalf of flow",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "X1",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Delegated Graph calls need a downstream token. No source names the flow; MSAL on behalf of is the only shape that keeps the scope personal per S12.4.",
+      "module": "bff/auth",
+      "fn": "onBehalfOf",
+      "test": "T8-security",
+      "adm": [
+        "D"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "X5",
+      "title": "One adapter per source, sample data plus a real wiring stub",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X1"
+      ],
+      "evidence": [
+        "S11.5"
+      ],
+      "derivationOnly": false,
+      "derivation": "S11.5 requires the product stay demonstrable with any live system down, which is what keeps phase zero alive while data access is gated.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "X5.a",
+      "title": "Open the adapter set in sample or live mode",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "X5",
+      "dependsOn": [],
+      "evidence": [
+        "S11.5"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/registry",
+      "fn": "openAdapters",
+      "test": "T8-security",
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R6.3",
+      "title": "Read only toward ProClient until the write back connector passes acceptance",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X5"
+      ],
+      "evidence": [
+        "P8",
+        "P11",
+        "S12.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R6.3.a",
+      "title": "Refuse a write while the connector is unaccepted, allow it once it is",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "R6.3",
+      "dependsOn": [],
+      "evidence": [
+        "P8",
+        "S12.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/proclient",
+      "fn": "assertReadOnly",
+      "test": "T8-security",
+      "adm": [
+        "C_DATA",
+        "G"
+      ],
+      "assertions": 4
+    },
+    {
+      "id": "X2",
+      "title": "Ingest and normalise the client book and sales extracts",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X5"
+      ],
+      "evidence": [
+        "S16.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "S16.1 states phase zero runs on the files already provided. Every planner node reads that data, so somebody shapes it first.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "X2.a",
+      "title": "Load the class book for one representative",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "X2",
+      "dependsOn": [],
+      "evidence": [
+        "S16.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/book",
+      "fn": "loadBook",
+      "test": "T4-planning",
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "P.morning",
+      "title": "Morning: the plan, the route, the injections",
+      "kind": "phase",
+      "phase": "morning",
+      "parent": "V1",
+      "dependsOn": [],
+      "evidence": [
+        "E1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "A"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R1",
+      "title": "Cadence: who is owed a visit, and how badly",
+      "kind": "requirement",
+      "phase": "morning",
+      "parent": "P.morning",
+      "dependsOn": [
+        "X2"
+      ],
+      "evidence": [
+        "E1",
+        "S3.4",
+        "S6.1.3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R1.1",
+      "title": "Visit debt per account: eleven a year for A, four for B, two for C",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R1",
+      "dependsOn": [],
+      "evidence": [
+        "E1",
+        "S3.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "planner/cadence",
+      "fn": "cadenceDebt",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R1.2",
+      "title": "Rank the book so late accounts surface before accounts merely due",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R1",
+      "dependsOn": [],
+      "evidence": [
+        "S6.1.3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "planner/cadence",
+      "fn": "rankByDebt",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R1.4",
+      "title": "Cadence compliance per class per month, stored not shown in V1",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R1",
+      "dependsOn": [],
+      "evidence": [
+        "S6.1.3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "planner/cadence",
+      "fn": "complianceByClass",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R2",
+      "title": "Route: order the day and know how much room is left",
+      "kind": "requirement",
+      "phase": "morning",
+      "parent": "P.morning",
+      "dependsOn": [
+        "R1"
+      ],
+      "evidence": [
+        "E1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA",
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R2.2",
+      "title": "Travel duration matrix between geocoded stops",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R2",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "R2.1 asks for an optimised order, which is not computable without a duration matrix, and no source names its origin. ADR 5 answers with self hosted OSRM to keep geography inside the European boundary.",
+      "module": "adapters/osrm",
+      "fn": "durationMatrix",
+      "test": "T4-planning",
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R1.3",
+      "title": "Take the day's candidates at the floor of four qualified contacts",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R2",
+      "dependsOn": [],
+      "evidence": [
+        "S3.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "planner/assemble",
+      "fn": "takeDayCandidates",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R2.1",
+      "title": "Exact tour order over the matrix, Held Karp at four to eight stops",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R2",
+      "dependsOn": [],
+      "evidence": [
+        "E1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "planner/sequence",
+      "fn": "heldKarpOrder",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R2.3",
+      "title": "Slack remaining in the day after travel and dwell",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R2",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Injection needs slack and slack needs a working day budget. No source states the window; it is configuration and an open question for Rafael.",
+      "module": "planner/assemble",
+      "fn": "computeSlack",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R2.4",
+      "title": "Assemble and persist the week's plan under an idempotency key",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R2",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "R1 through R3 produce a plan; something has to own generating and storing it. The key makes a repeat run return the same plan rather than a second one.",
+      "module": "bff/plan",
+      "fn": "generatePlan",
+      "test": "T4-planning",
+      "adm": [
+        "C_APP",
+        "PRELIM"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R3",
+      "title": "Injection: convert free capacity into qualified prospect visits",
+      "kind": "requirement",
+      "phase": "morning",
+      "parent": "P.morning",
+      "dependsOn": [
+        "R2"
+      ],
+      "evidence": [
+        "E1",
+        "S6.1.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA",
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R3.5",
+      "title": "Load the prospect universe from COFAQ and the business registry, deduplicated against the book",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R3",
+      "dependsOn": [],
+      "evidence": [
+        "P6",
+        "S9.2",
+        "S9.3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "prospection/engine",
+      "fn": "loadProspectUniverse",
+      "test": "T4-planning",
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R3.1",
+      "title": "Rank prospects by segment priority and distance to the active route",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R3",
+      "dependsOn": [],
+      "evidence": [
+        "E1",
+        "S6.1.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "planner/inject",
+      "fn": "rankProspects",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R3.2",
+      "title": "Attach the reason to each injection: segment, distance, known signal",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R3",
+      "dependsOn": [],
+      "evidence": [
+        "S6.1.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "planner/inject",
+      "fn": "buildInjectionReason",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R3.3",
+      "title": "One tap accept, one tap decline with an optional reason",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R3",
+      "dependsOn": [],
+      "evidence": [
+        "S6.1.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "pwa/plan",
+      "fn": "onInjectionDecision",
+      "test": "T4-planning",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R3.6",
+      "title": "Render the day with each stop's reason visible",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R3",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "S6.1.4 requires the card carry its reason. A reason that is computed and never rendered does not satisfy the requirement, so the render is part of it.",
+      "module": "pwa/plan",
+      "fn": "renderDay",
+      "test": "T4-planning",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R3.4",
+      "title": "Log accept and decline; the acceptance rate is the K3 adoption signal",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R3",
+      "dependsOn": [],
+      "evidence": [
+        "S3.6",
+        "S6.1.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/plan",
+      "fn": "recordInjectionOutcome",
+      "test": "T4-planning",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R10.2",
+      "title": "Outlook is the calendar of record and changes flow both ways",
+      "kind": "requirement",
+      "phase": "morning",
+      "parent": "P.morning",
+      "dependsOn": [
+        "R3"
+      ],
+      "evidence": [
+        "S6.1.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R10.2.a",
+      "title": "Write accepted stops out and reconcile Outlook edits back",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R10.2",
+      "dependsOn": [],
+      "evidence": [
+        "S6.1.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/graph",
+      "fn": "syncCalendar",
+      "test": "T5-m365",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "X4",
+      "title": "Survive a coverage hole: cache the day, queue what happens offline",
+      "kind": "requirement",
+      "phase": "morning",
+      "parent": "P.morning",
+      "dependsOn": [
+        "R10.2"
+      ],
+      "evidence": [
+        "S11.4"
+      ],
+      "derivationOnly": false,
+      "derivation": "S11.4 requires the daily payload survive network gaps. A debrief lost to a coverage hole ends adoption.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "X4.a",
+      "title": "Cache the day at morning sync and drain the queue on reconnection",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "X4",
+      "dependsOn": [],
+      "evidence": [
+        "S11.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "pwa/offline",
+      "fn": "cacheDayAndDrainQueue",
+      "test": "T9-offline",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "X4.b",
+      "title": "Enqueue a capture made with no connectivity, replay safe",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "X4",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "The drain in X4.a has nothing to drain unless captures are queued at the point of failure. Client generated ids make a replay a no operation.",
+      "module": "pwa/offline",
+      "fn": "enqueue",
+      "test": "T9-offline",
+      "adm": [
+        "C_APP",
+        "PRELIM"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "P.visit",
+      "title": "Visit: capture, structure, ground, draft",
+      "kind": "phase",
+      "phase": "visit",
+      "parent": "V1",
+      "dependsOn": [],
+      "evidence": [
+        "E1",
+        "S6.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "A"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R4.1",
+      "title": "Record the debrief after the visit, or during it with consent",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "X4"
+      ],
+      "evidence": [
+        "E1",
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R4.1.a",
+      "title": "Start a capture against a visit, carrying the consent flag",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R4.1",
+      "dependsOn": [],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "voice/capture",
+      "fn": "startCapture",
+      "test": "T6-voice",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "C7",
+      "title": "Five state turn machine, outside React render state",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.1"
+      ],
+      "evidence": [
+        "S6.4.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "C7.a",
+      "title": "Reduce a turn event: idle, listening, thinking, speaking, confirm",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "C7",
+      "dependsOn": [],
+      "evidence": [
+        "S6.4.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "voice/machine",
+      "fn": "reduceTurn",
+      "test": "T6-voice",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 5
+    },
+    {
+      "id": "R4.2",
+      "title": "Transcription is real and streams",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "C7"
+      ],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R4.2.a",
+      "title": "Stream partial transcript, resolve on the audio ended event",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R4.2",
+      "dependsOn": [],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "voice/transcribe",
+      "fn": "streamTranscript",
+      "test": "T6-voice",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R4.3",
+      "title": "Structure the transcript into the locked ProClient note",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.2"
+      ],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R4.3.a",
+      "title": "Extract the note in the locked field order, closed by a relance",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R4.3",
+      "dependsOn": [],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/debrief",
+      "fn": "extractNote",
+      "test": "T2-contract",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R4.5",
+      "title": "Resolve spoken product references to real catalogue codes",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.3"
+      ],
+      "evidence": [
+        "S6.2.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R4.5.a",
+      "title": "Resolve short and long designations against the full catalogue",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R4.5",
+      "dependsOn": [],
+      "evidence": [
+        "S6.2.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/catalogue",
+      "fn": "resolveReferences",
+      "test": "T3-grounding",
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R4.6",
+      "title": "Ground the account fields in the book, not in the transcript",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.5"
+      ],
+      "evidence": [
+        "S6.2.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R4.6.a",
+      "title": "Overwrite account fields from the class book",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R4.6",
+      "dependsOn": [],
+      "evidence": [
+        "S6.2.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/book",
+      "fn": "groundAccountFields",
+      "test": "T3-grounding",
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R4.4",
+      "title": "Nothing is invented; missing data is stated plainly",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.6"
+      ],
+      "evidence": [
+        "S6.2.1",
+        "S11.6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R4.4.a",
+      "title": "Verify every populated field against its adapter row, fail closed",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R4.4",
+      "dependsOn": [],
+      "evidence": [
+        "S11.6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/debrief",
+      "fn": "verifyGrounding",
+      "test": "T3-grounding",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R4.7",
+      "title": "Persist the note where the manager keeps visibility",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.4"
+      ],
+      "evidence": [
+        "S6.2.3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R4.7.a",
+      "title": "Write to SharePoint until the ProClient connector exists",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R4.7",
+      "dependsOn": [],
+      "evidence": [
+        "S6.2.3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/notes",
+      "fn": "persistNote",
+      "test": "T2-contract",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R5.3",
+      "title": "Formal professional French, no dash or hyphen characters",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.4"
+      ],
+      "evidence": [
+        "S1.3",
+        "S11.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R5.3.a",
+      "title": "Assert the French copy rule over generated prose",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R5.3",
+      "dependsOn": [],
+      "evidence": [
+        "S11.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/french",
+      "fn": "assertFrenchCopyRule",
+      "test": "T2-contract",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R5.1",
+      "title": "Recap email drafted into the representative's own mailbox",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R5.3",
+        "R4.7"
+      ],
+      "evidence": [
+        "E1",
+        "S6.2.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R5.1.a",
+      "title": "Create the draft through delegated Graph, never send",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R5.1",
+      "dependsOn": [],
+      "evidence": [
+        "S6.2.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/graph",
+      "fn": "createMailDraft",
+      "test": "T5-m365",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R5.2",
+      "title": "Nothing leaves in the representative's name without one tap approval",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R5.1"
+      ],
+      "evidence": [
+        "S6.1.5",
+        "S11.6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R5.2.a",
+      "title": "Issue an approval id bound to the payload hash",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R5.2",
+      "dependsOn": [],
+      "evidence": [
+        "S11.6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/approvals",
+      "fn": "issueApproval",
+      "test": "T1-approval",
+      "adm": [
+        "C_APP",
+        "PRELIM",
+        "G"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "P.followup",
+      "title": "Follow up: the guided voice actions",
+      "kind": "phase",
+      "phase": "followup",
+      "parent": "V1",
+      "dependsOn": [],
+      "evidence": [
+        "E1",
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "A"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R7",
+      "title": "Message to customer service, captured by voice",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R5.2"
+      ],
+      "evidence": [
+        "E1",
+        "S6.4.1",
+        "S10.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R7.1",
+      "title": "Build the memo with no intermediate questions",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R7",
+      "dependsOn": [],
+      "evidence": [
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/action",
+      "fn": "buildServiceMemo",
+      "test": "T6-voice",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R7.2",
+      "title": "Route order intents to customer service rather than actioning them",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R7",
+      "dependsOn": [],
+      "evidence": [
+        "S10.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/action",
+      "fn": "routeIntent",
+      "test": "T1-approval",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R7.3",
+      "title": "Execute the approved memo outbound, refusing any payload with no approval id",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R7",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "The memo is the one V1 path where the SYSTEM acts outbound. The recap email is sent by the representative in the evening ritual, S6.1.5, so no send workflow is needed for it.",
+      "module": "n8n/service-memo",
+      "fn": "execute",
+      "test": "T1-approval",
+      "adm": [
+        "C_APP",
+        "PRELIM",
+        "G"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R6",
+      "title": "Order status from the representative's own portfolio",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R6.3",
+        "R7"
+      ],
+      "evidence": [
+        "E1",
+        "E3",
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP",
+        "C_DATA",
+        "B"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R6.1",
+      "title": "Return status with delivery state, scoped to the caller",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R6",
+      "dependsOn": [],
+      "evidence": [
+        "E1",
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/orders",
+      "fn": "portfolioOrderStatus",
+      "test": "T3-grounding",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R6.2",
+      "title": "Fetch from ProClient as the module on SAP",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R6",
+      "dependsOn": [],
+      "evidence": [
+        "E3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/proclient",
+      "fn": "fetchOrders",
+      "test": "T3-grounding",
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R6.4",
+      "title": "Refuse any spoken commitment on price, stock, availability or delivery",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R6",
+      "dependsOn": [],
+      "evidence": [
+        "S4.4"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/action",
+      "fn": "assertNoCommitment",
+      "test": "T3-grounding",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R8.1",
+      "title": "Client email drafted by voice",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R6"
+      ],
+      "evidence": [
+        "E1",
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R8.1.a",
+      "title": "Reuse the draft path; the send stays with the representative",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R8.1",
+      "dependsOn": [],
+      "evidence": [
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/graph",
+      "fn": "createMailDraft",
+      "test": "T1-approval",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R9",
+      "title": "Task capture with French date inference",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R8.1"
+      ],
+      "evidence": [
+        "E1",
+        "S6.4.1",
+        "S6.1.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R9.1",
+      "title": "Infer the due date from fin de semaine, dans trois jours and similar",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R9",
+      "dependsOn": [],
+      "evidence": [
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/french",
+      "fn": "inferFrenchDueDate",
+      "test": "T5-m365",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R9.2",
+      "title": "Create the task in Microsoft 365 natively, not in a local store",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R9",
+      "dependsOn": [],
+      "evidence": [
+        "S6.1.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/graph",
+      "fn": "createTask",
+      "test": "T5-m365",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R10.1",
+      "title": "Appointment creation by voice",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R9"
+      ],
+      "evidence": [
+        "E1",
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R10.1.a",
+      "title": "Create the event in Microsoft 365, Outlook remains the record",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R10.1",
+      "dependsOn": [],
+      "evidence": [
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/graph",
+      "fn": "createAppointment",
+      "test": "T5-m365",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R12.1",
+      "title": "Unresolvable requests never dead end",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R10.1"
+      ],
+      "evidence": [
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R12.1.a",
+      "title": "Fall back to a follow up task so nothing is lost",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R12.1",
+      "dependsOn": [],
+      "evidence": [
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/action",
+      "fn": "fallbackToTask",
+      "test": "T6-voice",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "X7",
+      "title": "Append only audit of every external action",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R12.1"
+      ],
+      "evidence": [
+        "S11.6",
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "S11.6 makes the gate absolute and S14.1 promises audit trails to the IT director. An absolute gate with no record is not evidence of anything.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "X7.a",
+      "title": "Write actor, action, approval id, payload hash, target, outcome",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "X7",
+      "dependsOn": [],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/approvals",
+      "fn": "writeAuditRow",
+      "test": "T8-security",
+      "adm": [
+        "C_APP",
+        "G"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "P.cross",
+      "title": "Cross cutting: language, onboarding, sizing",
+      "kind": "phase",
+      "phase": "cross",
+      "parent": "V1",
+      "dependsOn": [],
+      "evidence": [
+        "S11.1",
+        "S19.5",
+        "E1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "A"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "X3",
+      "title": "French interface and French artifacts throughout",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "X1"
+      ],
+      "evidence": [
+        "S11.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "S11.1. The working language of the engagement is English; the product is not.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "X3.a",
+      "title": "Install the French locale at boot",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "X3",
+      "dependsOn": [],
+      "evidence": [
+        "S11.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "pwa/i18n",
+      "fn": "installFrenchLocale",
+      "test": "T2-contract",
+      "adm": [
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "X6",
+      "title": "Onboarding material, one page per representative",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "X3"
+      ],
+      "evidence": [
+        "S19.5",
+        "S4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "S19.5 requires it for the end of August wider test, and R11.1's ten users is that wider population rather than the two representative pilot.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "X6.a",
+      "title": "Render the one page onboarding sheet",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "X6",
+      "dependsOn": [],
+      "evidence": [
+        "S19.5"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/onboarding",
+      "fn": "renderOnePager",
+      "test": "T7-load",
+      "adm": [
+        "F"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R13",
+      "title": "Catalogue space: promotions, families, competitor equivalences",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.1"
+      ],
+      "evidence": [
+        "P5",
+        "P6",
+        "P7"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R13.1",
+      "title": "Active promotions, the first of the two catalogue entries",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R13",
+      "dependsOn": [],
+      "evidence": [
+        "P6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/catalogue",
+      "fn": "activePromotions",
+      "test": "T3-grounding",
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R13.2",
+      "title": "Full catalogue filtered across the fifty seven product families",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R13",
+      "dependsOn": [],
+      "evidence": [
+        "P6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/catalogue",
+      "fn": "filterByFamily",
+      "test": "T3-grounding",
+      "adm": [
+        "C_DATA"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R13.3",
+      "title": "Competitor equivalence against Facom, USAG, Wurth, Gedore and Wera",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R13",
+      "dependsOn": [],
+      "evidence": [
+        "P7"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/equivalence",
+      "fn": "findEquivalent",
+      "test": "T3-grounding",
+      "adm": [
+        "C_DATA",
+        "B"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R13.4",
+      "title": "Coverage stated honestly: about eighty percent on core hand tools, gaps named",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R13",
+      "dependsOn": [],
+      "evidence": [
+        "P7"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/equivalence",
+      "fn": "coverageReport",
+      "test": "T3-grounding",
+      "adm": [
+        "C_DATA",
+        "B",
+        "H"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R14",
+      "title": "Pre visit brief, delivered in under one minute",
+      "kind": "requirement",
+      "phase": "morning",
+      "parent": "P.morning",
+      "dependsOn": [
+        "R2"
+      ],
+      "evidence": [
+        "P7"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R14.1",
+      "title": "Probable customer challenges for this account",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R14",
+      "dependsOn": [],
+      "evidence": [
+        "P7"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/brief",
+      "fn": "probableChallenges",
+      "test": "T3-grounding",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R14.2",
+      "title": "Three high impact discovery questions",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R14",
+      "dependsOn": [],
+      "evidence": [
+        "P7"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/brief",
+      "fn": "discoveryQuestions",
+      "test": "T3-grounding",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R14.3",
+      "title": "Two concrete upsell paths for the customer's trade",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R14",
+      "dependsOn": [],
+      "evidence": [
+        "P7"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/brief",
+      "fn": "upsellPaths",
+      "test": "T3-grounding",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R14.4",
+      "title": "One differentiation angle against the installed competitor",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R14",
+      "dependsOn": [],
+      "evidence": [
+        "P7"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/brief",
+      "fn": "differentiationAngle",
+      "test": "T3-grounding",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R14.5",
+      "title": "Assemble the brief and hold the one minute budget",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R14",
+      "dependsOn": [],
+      "evidence": [
+        "P7"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "graph/brief",
+      "fn": "assembleBrief",
+      "test": "T3-grounding",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R15",
+      "title": "ProClient write back so no field note is ever retyped",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R6.3",
+        "X7"
+      ],
+      "evidence": [
+        "P5",
+        "P8",
+        "P11"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA",
+        "C_APP"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R15.1",
+      "title": "Write the accepted note back into ProClient behind the approval gate",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R15",
+      "dependsOn": [],
+      "evidence": [
+        "P8"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/proclient",
+      "fn": "writeNote",
+      "test": "T1-approval",
+      "adm": [
+        "C_DATA",
+        "E",
+        "F"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R15.2",
+      "title": "Documented SharePoint fallback so the pilot date is never hostage",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R15",
+      "dependsOn": [],
+      "evidence": [
+        "P8",
+        "P11"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/notes",
+      "fn": "fallbackToSharePoint",
+      "test": "T2-contract",
+      "adm": [
+        "C_APP",
+        "E",
+        "F"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R16",
+      "title": "Entra ID single sign on with multi factor authentication",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X1"
+      ],
+      "evidence": [
+        "P8",
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R16.1",
+      "title": "Refuse a session that did not satisfy multi factor authentication",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "R16",
+      "dependsOn": [],
+      "evidence": [
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/auth",
+      "fn": "requireMfa",
+      "test": "T8-security",
+      "adm": [
+        "D"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R17",
+      "title": "Power BI extracts for management analytics",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X5"
+      ],
+      "evidence": [
+        "P8",
+        "P10"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA",
+        "D"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R17.1",
+      "title": "Read the agreed Power BI extract, read only",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "R17",
+      "dependsOn": [],
+      "evidence": [
+        "P8",
+        "P10"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/powerbi",
+      "fn": "fetchExtract",
+      "test": "T8-security",
+      "adm": [
+        "C_DATA",
+        "D"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R19",
+      "title": "SAP interface for product master data and orders",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X5"
+      ],
+      "evidence": [
+        "P8"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA",
+        "D"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R19.1",
+      "title": "Fetch master data by API or structured extract, scoped in framing",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "R19",
+      "dependsOn": [],
+      "evidence": [
+        "P8"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/sap",
+      "fn": "fetchMasterData",
+      "test": "T3-grounding",
+      "adm": [
+        "C_DATA",
+        "D"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R20",
+      "title": "Encryption in transit and at rest",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "X1"
+      ],
+      "evidence": [
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R20.1",
+      "title": "Refuse any channel or store that is not encrypted",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R20",
+      "dependsOn": [],
+      "evidence": [
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/security",
+      "fn": "assertEncryption",
+      "test": "T8-security",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R21",
+      "title": "Separated test and production environments",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R20"
+      ],
+      "evidence": [
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R21.1",
+      "title": "Refuse production data reaching a test environment",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R21",
+      "dependsOn": [],
+      "evidence": [
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/security",
+      "fn": "assertEnvironmentSeparation",
+      "test": "T8-security",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R23",
+      "title": "External penetration test before production data access",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R21"
+      ],
+      "evidence": [
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R23.1",
+      "title": "Gate production access on a passed penetration test",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R23",
+      "dependsOn": [],
+      "evidence": [
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/security",
+      "fn": "penTestGate",
+      "test": "T8-security",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R24",
+      "title": "Data protection impact assessment run with the Beta DPO",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R23"
+      ],
+      "evidence": [
+        "P9",
+        "P10",
+        "P16"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R24.1",
+      "title": "Record the assessment and refuse processing that is not registered",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R24",
+      "dependsOn": [],
+      "evidence": [
+        "P9",
+        "P10"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/compliance",
+      "fn": "dpiaRecord",
+      "test": "T8-security",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R25",
+      "title": "The indicator basket, baselined before the pilot and tracked weekly",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R24"
+      ],
+      "evidence": [
+        "P12"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "F",
+        "G"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R25.1",
+      "title": "Qualified appointments per representative per day",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R25",
+      "dependsOn": [],
+      "evidence": [
+        "P4",
+        "P12"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/metrics",
+      "fn": "qualifiedAppointments",
+      "test": "T7-load",
+      "adm": [
+        "B",
+        "F",
+        "G"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R25.2",
+      "title": "Net selling time, hours actually in front of the customer",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R25",
+      "dependsOn": [],
+      "evidence": [
+        "P12"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/metrics",
+      "fn": "netSellingTime",
+      "test": "T7-load",
+      "adm": [
+        "B",
+        "F",
+        "G"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R25.3",
+      "title": "Administrative hours saved per representative per week",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R25",
+      "dependsOn": [],
+      "evidence": [
+        "P12"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/metrics",
+      "fn": "adminHoursSaved",
+      "test": "T7-load",
+      "adm": [
+        "B",
+        "F",
+        "G"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R25.4",
+      "title": "Share of visit notes landing in ProClient without retyping",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R25",
+      "dependsOn": [],
+      "evidence": [
+        "P12"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/metrics",
+      "fn": "notesWithoutRetyping",
+      "test": "T7-load",
+      "adm": [
+        "B",
+        "F",
+        "G"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R25.5",
+      "title": "Average days between the visit and the customer follow up",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R25",
+      "dependsOn": [],
+      "evidence": [
+        "P12"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/metrics",
+      "fn": "followUpDelay",
+      "test": "T7-load",
+      "adm": [
+        "B",
+        "F",
+        "G"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R25.6",
+      "title": "Refuse to report an indicator with no baseline captured before the pilot",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R25",
+      "dependsOn": [],
+      "evidence": [
+        "P12"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/metrics",
+      "fn": "captureBaseline",
+      "test": "T7-load",
+      "adm": [
+        "B",
+        "F",
+        "G"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R25.7",
+      "title": "An injectable baseline store, so concurrent measurement cannot race",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R25",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "The graph runs sibling leaves concurrently and P12 requires a baseline before any report. A module singleton would make a report pass or fail on scheduling, so the store is injected.",
+      "module": "ops/metrics",
+      "fn": "newBaselineStore",
+      "test": "T7-load",
+      "adm": [
+        "B",
+        "F",
+        "G",
+        "PRELIM"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R29",
+      "title": "Inference metered on actuals and held under the agreed monthly cap",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R25"
+      ],
+      "evidence": [
+        "P14"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R29.1",
+      "title": "Meter every inference call against the subsidiary ledger",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R29",
+      "dependsOn": [],
+      "evidence": [
+        "P14"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/run",
+      "fn": "meterInference",
+      "test": "T7-load",
+      "adm": [
+        "F",
+        "G"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R29.2",
+      "title": "An injectable meter store, so concurrent metering cannot race",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R29",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "The same reason the baseline store is injected: sibling nodes run concurrently and a shared ledger would make a cap breach depend on scheduling.",
+      "module": "ops/run",
+      "fn": "newMeterStore",
+      "test": "T7-load",
+      "adm": [
+        "F"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R29.3",
+      "title": "Refuse to bill past the cap the proposal agreed",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R29",
+      "dependsOn": [],
+      "evidence": [
+        "P14"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/run",
+      "fn": "enforceMonthlyCap",
+      "test": "T7-load",
+      "adm": [
+        "F",
+        "G"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R30",
+      "title": "Supervision, alerting and the quarterly usage report",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R29"
+      ],
+      "evidence": [
+        "P14"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R30.1",
+      "title": "Produce the quarterly usage report from the ledger, never from an estimate",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R30",
+      "dependsOn": [],
+      "evidence": [
+        "P14"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/run",
+      "fn": "usageReport",
+      "test": "T7-load",
+      "adm": [
+        "F",
+        "G",
+        "H"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R31",
+      "title": "Run operable and priced per subsidiary, so the group scales without a rebuild",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R30"
+      ],
+      "evidence": [
+        "P4",
+        "P14",
+        "P15"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R31.1",
+      "title": "Size a subsidiary profile, including the cockpit only case for agent based markets",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R31",
+      "dependsOn": [],
+      "evidence": [
+        "P14"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/run",
+      "fn": "subsidiaryProfile",
+      "test": "T7-load",
+      "adm": [
+        "F",
+        "H"
+      ],
+      "assertions": 3
+    },
+    {
+      "id": "R26",
+      "title": "Reversibility: data returned in open formats at contract end",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R31"
+      ],
+      "evidence": [
+        "P9",
+        "P15"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "H"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R26.1",
+      "title": "Export every store in an open format with no proprietary residue",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R26",
+      "dependsOn": [],
+      "evidence": [
+        "P15"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/reversibility",
+      "fn": "exportAll",
+      "test": "T8-security",
+      "adm": [
+        "H"
+      ],
+      "assertions": 1
+    },
+    {
+      "id": "R28",
+      "title": "Formal acceptance closes each milestone",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R26"
+      ],
+      "evidence": [
+        "P5",
+        "P13",
+        "P15"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F",
+        "G"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R28.1",
+      "title": "Record acceptance against named criteria, refuse an unqualified sign off",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R28",
+      "dependsOn": [],
+      "evidence": [
+        "P15"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/delivery",
+      "fn": "acceptanceRecord",
+      "test": "T7-load",
+      "adm": [
+        "F",
+        "G"
+      ],
+      "assertions": 2
+    },
+    {
+      "id": "R11.1",
+      "title": "Ten users in version one",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "X6",
+        "R28"
+      ],
+      "evidence": [
+        "E1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "assertions": 0
+    },
+    {
+      "id": "R11.1.a",
+      "title": "Assert concurrency: acceptance at ten, harness at one hundred",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R11.1",
+      "dependsOn": [],
+      "evidence": [
+        "E1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/sizing",
+      "fn": "assertConcurrency",
+      "test": "T7-load",
+      "adm": [
+        "F"
+      ],
+      "assertions": 2
+    }
+  ],
   "nodes": 132,
   "leaves": 80,
   "assertions": 140,
