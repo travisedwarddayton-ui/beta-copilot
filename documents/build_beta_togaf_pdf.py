@@ -1472,7 +1472,8 @@ of them appears beneath UC1 or UC2.</p>
   <div class="box"><div class="t">Territory and route</div><p>Ordering the day to minimise travel and
   knowing what slack remains, so free capacity is visible rather than assumed.</p></div>
   <div class="box"><div class="t">Prospection</div><p>Converting that slack into qualified prospect
-  visits from COFAQ and the business registry, deduplicated against the book.</p></div>
+  visits from COFAQ and the business registry. <b>Deduplicated within the source lists today, and not
+  yet against the client book</b>, which S9.3 makes mandatory. See the note in Phase C.</p></div>
   <div class="box"><div class="t">Visit preparation</div><p>Challenges, three discovery questions,
   two upsell paths, one differentiation angle, delivered in under a minute.</p></div>
   <div class="box"><div class="t">Visit capture</div><p>Spoken debrief to a structured CRM note in the
@@ -1540,6 +1541,20 @@ PHASE_C = """
   requirement: order status with delivery state. Whether delivery state lives in ProClient
   or only in SAP decides whether that is one adapter or two, and it is cheap to ask now and expensive
   to discover in Sprint 1.</div>
+<div class="seam"><div class="t">The prospect universe is deduplicated, but not against the thing that matters</div>
+  S9.3 is unambiguous: <b>deduplication against the client book is mandatory</b>, because some entries
+  on the COFAQ list are already active Beta resellers and must be recognised as clients rather than
+  prospects. What node R3.5 implements, and what its assertion at S9.3 proves, is deduplication of the
+  source list against itself by identifier, plus the region filter. <b>No function in the tree takes
+  both a prospect list and the client book.</b> The signature has no book in it.<br>
+  Two things follow. This document said "deduplicated against the book" in two places and that was
+  wrong, so both now say what the code does. And the requirement is real and unbuilt: it needs a node,
+  an assertion and days, and none of the three exist.<br>
+  <b>Why it is worth fixing before the pilot rather than after.</b> The failure is the most visible one
+  the product can produce. A representative opens the morning plan and is offered, as a new prospect, a
+  customer they invoiced last month. S17.2 makes the first impression the whole adoption strategy, and
+  injection is the half of UC1 that is genuinely new to them. One wrong stop in week one costs more
+  than the day it takes to dedupe properly.</div>
 <div class="seam"><div class="t">A phase one workstream that is in the specification and in no price</div>
   S12.3 states it plainly: contact data is fragmented, new contacts entered in ProClient do not flow
   back to SAP, representative contacts live partly in Outlook and on personal phones, and <b>a contact
@@ -1585,7 +1600,7 @@ representative's own delegated scope rather than by a service account.</p>
   <tr><td class="n">5</td><td>Client book files to adapter</td><td>Class book: account, class, sector, geocode</td>
       <td>Read, phase zero and after</td><td>Commercial</td><td>X2.a</td></tr>
   <tr><td class="n">6</td><td>COFAQ and the national registry to the prospection engine</td>
-      <td>Points of sale, activity codes, geocodes</td><td>Read, deduplicated against the book</td>
+      <td>Points of sale, activity codes, geocodes</td><td>Read, deduplicated within the list</td>
       <td><b>Professional entity data only</b></td><td>R3.5</td></tr>
   <tr><td class="n">7</td><td>Device to BFF</td><td>Visit audio, then the transcript</td>
       <td>Write, queued when offline and replay safe</td>
