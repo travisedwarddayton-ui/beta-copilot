@@ -976,9 +976,14 @@ that decide whether it is achievable, and ends at the informed go or no go at th
 </table>
 
 <h3>A.1 The Request for Architecture Work</h3>
-<p>Beta France asked for two deliverables and supplied the scope and the estate to build them
-against. The request arrived as four numbered sections from Rafael Zamora Riesco on 5 August at 16:13
-CEST, copying Yves Cabanac and Thomas, reproduced below as the evidence keys E1 to E4.</p>
+<p>The request for architecture work arrived as four numbered sections from Rafael Zamora Riesco on
+5 August at 16:13 CEST, copying Yves Cabanac and Thomas, reproduced below as the evidence keys E1 to
+E4. <b>It came from inside Bartholdi rather than from Beta</b>, and the difference is worth stating at
+the top of a phase that rests on it. What is Beta's in it is the estate at E3 and, behind the ask, the
+two gates the Beta IT department set before any data access at S1.2: a priced build and run proposal,
+and demonstrated European data sovereignty. <b>The scope enumeration at E1 and the exclusions at E2 are
+ours.</b> They are the scope we set for the proposal we intend to send, not a scope the client has
+returned in writing, which is exactly what the framing signature converts.</p>
 <table>
   <tr><th style="width:16mm">Key</th><th>What the request says</th></tr>
   <tr><td class="n">E1</td><td><b>Scope of the deliverable, the first version, the one for Friday's
@@ -1022,7 +1027,7 @@ CEST, copying Yves Cabanac and Thomas, reproduced below as the evidence keys E1 
 <div class="seam"><div class="t">The request and the proposal disagree, and the proposal wins</div>
   E2 excludes the product catalogue and the pre visit briefs. The proposal issued the same day sells
   both: P6 offers the Catalogue as one of the four spaces, and P7 leads the assistant with the pre visit
-  brief. On the call four hours before the email, at 13:23, Rafael named exactly two additions as needed
+  brief. On the call under three hours before the email, at 13:23, Rafael named exactly two additions as needed
   on top of the base, <b>a routing tool that suggests the order of the visits</b> and <b>pre meeting
   briefings read out loud</b>, and said the rest were not needed in this first version. So the briefing
   was approved on the call, excluded in the email, and reinstated in the proposal. The architecture
@@ -1120,7 +1125,7 @@ CEST, copying Yves Cabanac and Thomas, reproduced below as the evidence keys E1 
   the second route, satisfies jurisdiction as well.</b> The second route costs more, integrates less
   naturally with an Entra estate, and needs its own inference and speech answer. Put both on the table
   at the meeting of 27 or 28 August with prices attached, and let the IT director choose which of the
-  two conditions he is actually buying.</div>
+  two conditions they are actually buying. <b>No source names the IT director or states more about them than the role</b>, so the role is all this document claims.</div>
 <div class="keep">
 <h3>A.2 Goals, drivers and measurable objectives</h3>
 <p>A goal that cannot be measured is a slogan. Each row below ends in an indicator that node R25
@@ -2167,8 +2172,11 @@ back as built and gated nodes, read only stopped being absolute, and the prospec
 being a guess. New nodes and their assertions were added and the gate returned to green in one pass.
 <b>A new authoritative document re keys the tree; it does not start a negotiation.</b> What it does not
 do is silently widen the delivery: the two reinstated capabilities stay outside version one and are
-priced separately, because the scope email is what the client asked for and the proposal is what we
-offered.</p>
+priced separately, because the scope email is the scope we set for ourselves and the proposal is what we
+offered. <b>Neither is the client speaking.</b> E is from Rafael Zamora at Bartholdi, to Travis, with Yves
+and Thomas in copy, so the whole evidence base above the specification is our own side writing down what
+it intends to sell. The client has validated none of it in writing yet, and the framing signature is where
+that changes.</p>
 <h3>Change classification</h3>
 <table>
   <tr><th style="width:30mm">Class</th><th>Handling</th><th style="width:40mm">Example here</th></tr>
