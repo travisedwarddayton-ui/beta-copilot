@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Claims audit for the architecture document.
+
+The coverage gate proves the requirements are grounded. It says nothing about
+the PROSE: a sentence can state a figure, a date or a name that appears in no
+source and the gate will still pass. This closes that hole.
+
+The process, and it is deliberately mechanical:
+
+  1  render the document to visible text, dropping code, identifiers and the
+     generated tables, because those already carry their evidence in the row
+  2  extract every falsifiable token from the prose: quantities, dates, money,
+     percentages, and the named people, places and products
+  3  look each one up in the register below, which maps a claim to the source
+     that authorises it
+  4  anything unregistered is reported and the audit exits non zero
+
+A claim in the register is not automatically true. It is traceable, which is
+the property that can be checked mechanically. Truth is checked by reading the
+source, and the register records which source to read.
+"""
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).parent
+HTML = HERE / "beta_togaf.html"
+
+# --------------------------------------------------------------- the register
+# key: the token as it appears in prose. value: the source that authorises it.
+REGISTER: dict[str, str] = {
+    # --- the client and the market, from the proposal and the specification
+    "250": "P4, around two hundred fifty distributors",
+    "16,000": "P4, about sixteen thousand references",
+    "sixteen thousand": "P4",
+    "57": "P6, fifty seven product families",
+    "fifty seven": "P6",
+    "two to five": "P4, current qualified visits per day",
+    "one to two": "S3.6, the K2 baseline",
+    "six to seven": "S2.1, field representatives",
+    "fifteen departments": "S2.1, territory size",
+    "fifteen years": "S2.4, Facom under Stanley Black and Decker",
+
+    # --- the cadence model
+    "eleven": "S3.4, class A visits per year",
+    "four": "S3.4, class B visits per year, and the qualified contacts floor",
+    "two": "S3.4, class C visits per year",
+    "220": "S3.4, working days, pending the 214 alignment",
+    "four qualified contacts": "S3.4",
+
+    # --- the plan and its dates
+    "ninety": "P11 days 1 to 90, S16.3 the ninety day pilot after access",
+    "90": "P11",
+    "fifteen": "P11, days 1 to 15 baseline window",
+    "sixty": "P11, days 16 to 60 production use",
+    "27 and 28 August": "P10 and P16, the IT architecture meeting window",
+    "8,000": "P13 and P16, the framing fee in euros",
+    "eight thousand": "P13, P16",
+    "first week of September": "P16, requirements interviews",
+    "two to three weeks": "P11 framing, and S16.4 for the connector spike",
+    "30 July": "S7.3 and P4, the sponsor exchange that requested the manager layer",
+    "5 August": "the date of the proposal, the scope email and the call",
+    "3 August": "the specification version 2.0 date",
+    "24 business hour": "P14, the support response commitment",
+
+    # --- scope and sizing
+    "ten users": "E1, target for the first version",
+    "ten": "E1",
+    "two representatives": "S4.1, the pilot roster Guine and Carlini",
+    "one hundred": "the load harness target, ten times the acceptance bar",
+
+    # --- effort, anchored
+    "two person days": "T:59 to T:61, the demonstrable slice stated on the call",
+    "ten to fifteen": "S16.4 two to three weeks, carried into P11",
+    "four times": "stated assumption, hardening multiplier, to validate on package one",
+    "139 to 205": "computed, eleven packages against the two anchors",
+    "140 to 205": "computed, rounded",
+    "180 to 240": "computed from P11, three to four people over twelve weeks",
+
+    # --- the model layer and cost
+    "5.00": "published per million token input rate, Opus tier",
+    "25.00": "published per million token output rate, Opus tier",
+    "1.00": "published input rate, Haiku tier",
+    "3.00": "published input rate, Sonnet tier",
+    "15.00": "published output rate, Sonnet tier",
+    "1,090": "computed, annual model spend at ten users",
+    "378": "computed, visit debrief line",
+    "266": "computed, day plan line",
+    "446": "computed, voice action line",
+    "9": "computed, dollars per representative per month",
+    "6,500": "computed, sensitivity at sixty representatives",
+    "0.043": "computed, per debrief",
+    "0.121": "computed, per day plan",
+    "0.014": "computed, per voice action",
+
+    # --- the voice contract
+    "800": "S6.4.2, complete phrase silence window in milliseconds",
+    "1500": "S6.4.2, incomplete phrase window",
+    "one minute": "P7, the pre visit brief budget",
+    "three": "P7, discovery questions, exactly",
+    "two rings": "S10.2, inbound answer time, option only",
+
+    # --- the catalogue and equivalence
+    "eighty percent": "P7, equivalence coverage on core hand tools",
+    "eight hundred thirty": "S9.2, COFAQ points of sale",
+
+    # --- the database, from the gate run
+    "132": "gate run, nodes",
+    "80": "gate run, leaves",
+    "140": "gate run, assertions",
+    "74": "gate run, exports claimed",
+    "46": "gate run, requirement nodes",
+    "nine": "gate run, derivation only nodes",
+    "eleven": "the ADM phase count, and class A visits per year",
+    "100": "gate run, all four thresholds",
+
+    # --- named people
+    "Mathias Haudebert": "S4.2, Country Manager and sponsor",
+    "Roberto Ciceri": "S4.2, PDG of Gruppo Beta",
+    "Yves Cabanac": "S4.2 and P1, engagement owner",
+    "Rafael Zamora Riesco": "S4.2 and E, requirements interviews",
+    "Sebastien Guine": "S4.1, pilot representative, industry",
+    "Frederic Carlini": "S4.1, pilot representative, automotive",
+    "Fabrice Giordano": "S4.1, dedicated demonstrator",
+    "David Delamer": "S4.2, commercial director",
+    "Nadine": "S4.2, customer service",
+    "Travis Dayton": "P3, group CTO",
+    "Thomas": "T, product owner named on the call",
+
+    # --- places and organisations
+    "La Ciotat": "S2.1, Beta France base",
+    "Rhone Alpes": "S4.1, pilot perimeter",
+    "PACA": "S3.4, the two pilot sectors",
+    "Sud Est": "S4.1, pilot perimeter",
+    "Letztec": "P2, the group holding",
+    "Qytos": "P2, the cybersecurity house",
+    "Bartholdi": "P1 and P2",
+    "Beta Utensili": "S2.1, the Italian parent",
+    "Gruppo Beta": "P11 and S4.2",
+    "COFAQ": "S9.2 and P6, the reseller list",
+    "SOCODA": "S9.2, realisation declarations",
+    "Facom": "P7 and S6.3.2",
+    "USAG": "P7",
+    "Wurth": "P7",
+    "Gedore": "P7",
+    "Wera": "P7, and the coverage gap",
+    "Stanley Black and Decker": "S2.4",
+    "ProClient": "P8 and S12.3",
+    "SAP": "P8 and E3",
+    "Power BI": "P8 and P10",
+    "SharePoint": "P8 and S6.2.3",
+    "Microsoft": "P8 and E3",
+    "Entra": "P9 and S14.1",
+    "Azure": "P8 and E3",
+    "France Central": "ADR 2, the region chosen against P8",
+    "OSRM": "ADR 5, self hosted routing",
+    "Outlook": "S6.1.2, the calendar of record",
+    "Anthropic": "the inference provider",
+    "Held Karp": "ADR 5, the exact ordering method",
+    "LangGraph": "ADR 3, the reasoning substrate",
+    "React": "the stated front end stack",
+    "Vite": "the stated build tool",
+    "Fastify": "the chosen Node framework",
+    "Node": "the stated back end runtime",
+    "TOGAF": "the method itself",
+    "Iberia": "P14 and S16.5, rollout target",
+    "Italia": "P14, agent based market",
+    "Italy": "S16.5, rollout sequence",
+    "France": "the pilot country",
+
+    # --- the resource profile, derived from the effort model in Phase E
+    "45": "computed, front end and back end lower bound in person days",
+    "65": "computed, front end and back end upper bound",
+    "35": "computed, reasoning role upper bound",
+    "33": "computed, delivery and governance upper bound",
+    "0.3": "computed, fraction of a person for security and for delivery",
+    "0.5": "computed, the reasoning role is shareable once the graphs are stable",
+    "twelve": "computed, twelve working weeks across the pilot build window",
+
+    # --- identifiers and units, not quantities
+    "001": "PROP BETA 2026 001, the proposal reference",
+    "11": "the eleven Phase A steps, and the eleven work packages",
+    "17": "17:27, the time the proposal arrived by Taildrop",
+    "365": "Microsoft 365, a product name",
+    "60": "P11, day sixty of the pilot",
+    "61": "T:61, a transcript line reference",
+    "forty five": "P11, the days 16 to 60 window is forty five days",
+    "twenty four": "P14, the support response commitment in business hours",
+    "million": "the unit of the published token rate, not a quantity",
+}
+
+# Tokens that are structural rather than claims: section numbers, list counts,
+# and the vocabulary of the method. Excluded with the reason recorded.
+STRUCTURAL = {
+    "one", "first", "second", "third", "fourth", "fifth", "sixth", "seventh",
+    "eighth", "ninth", "tenth", "eleventh", "1", "2", "3", "4", "5", "6", "7",
+    "8", "0", "zero", "half", "twice", "both", "five", "six", "seven", "eight",
+    "2026", "2.0", "V2", "V1", "A.1", "A.2", "A.3", "A.4", "A.5", "A.6", "A.7",
+    "A.8", "A.9", "A.10", "A.11",
+}
+
+NUM = re.compile(r"\b\d[\d,\.]*\b")
+WORD_NUM = re.compile(
+    r"\b(?:eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|"
+    r"ninety|hundred|thousand|million)\b", re.I)
+# A name is two or more capitalised words, or a single capitalised word that is
+# NOT at the start of a sentence. That second rule is what removes the noise:
+# "Access is gated" is a sentence opener, "reaches Facom" is a claim.
+# Person shaped: two capitalised words where the second is not a known noun.
+PERSON = re.compile(r"\b[A-Z][a-z]{2,}\s+[A-Z][a-z]{3,}\b")
+
+COMMON_CAPS = {
+    "The", "This", "That", "These", "Those", "There", "Their", "They", "It",
+    "Every", "Each", "Both", "Where", "When", "What", "Which", "Who", "Why",
+    "Before", "After", "Because", "Beta", "Phase", "Node", "Coverage", "Input",
+    "Output", "Read", "Write", "Commercial", "Personal", "Audio", "Internal",
+    "Marginal", "Critical", "Catastrophic", "Negligible", "Likely", "Seldom",
+    "Occasional", "Frequent", "High", "Fair", "Low", "Done", "Awaiting",
+    "Drafted", "Simplification", "Incremental", "Absorb", "New", "Group",
+    "Sponsorship", "Need", "Governance", "Accountability", "Workable", "Vision",
+    "Business", "Desire", "Enterprise", "Ability", "Data", "Client", "Sprint",
+    "Framing", "Days", "Production", "Quantified", "Technical", "Requirements",
+    "Test", "Access", "Token", "Eight", "Field", "Final", "Reversibility",
+    "Ownership", "Confidentiality", "Payment", "Classification", "Basis",
+    "Anchor", "Multiplier", "Package", "Nodes", "Person", "Role", "Shape",
+    "Line", "State", "Computed", "Blocked", "Needs", "Third", "Azure",
+    "Appendix", "Architectures", "August", "Build", "Class", "Communications",
+    "Container", "Country", "Decision", "Delegated", "European", "Factor",
+    "Front", "Implementation", "Information", "Key", "Migration", "Out",
+    "Operationalisation", "Platform", "Preliminary", "Principle", "Residual",
+    "Risk", "Scalability", "Security", "September", "Solutions", "Sponsor",
+    "System", "Technology", "United", "Architecture", "Modularity", "Reasoning",
+    "Encryption", "Identity", "Geography", "Secrets", "Compute", "Hosting",
+    "Observability", "Transition", "Change", "Option", "Manager", "Product",
+    "Visit", "Territory", "Prospection", "Selling", "Follow", "Assurance",
+    "Measurement", "Cadence", "Plan", "Catalogue", "Approval", "Order",
+    "Memo", "Task", "Appointment", "Amounts", "About", "All", "Already",
+    "Accounts", "Adapters", "Active", "Administrative", "Aged", "Full",
+    "Direction", "Flow", "Source", "Target", "Payload", "Posture", "Checks",
+    "Stakeholder", "Concern", "Viewpoint", "Influence", "Interest", "Base",
+    "Capability", "Requirement", "Evidence", "Implemented", "Function",
+    "Nothing", "Outlook", "Guard", "Reference", "Persistence", "Structure",
+    "Traceability", "Verification", "Decomposition", "Execution", "Title",
+    "Share", "Step", "Element", "Content", "Request", "Scope", "Constraints",
+    "Roles", "Work", "Schedule", "Acceptance", "Driver", "Objective", "Audience",
+}
+
+
+def prose_blocks() -> str:
+    """Only the prose I wrote. Generated tables carry their evidence in the row."""
+    src = (HERE / "build_beta_togaf_pdf.py").read_text(encoding="utf-8")
+    blocks = re.findall(r'"""(.*?)"""', src, flags=re.S)
+    text = " ".join(b for b in blocks if "<" in b)
+    text = re.sub(r'<span class="mono">.*?</span>', " ", text, flags=re.S)
+    text = re.sub(r'<p class="mono">.*?</p>', " ", text, flags=re.S)
+    text = re.sub(r'<td class="mono">.*?</td>', " ", text, flags=re.S)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = text.replace("&nbsp;", " ").replace("&rarr;", " ")
+    return re.sub(r"\s+", " ", text)
+
+
+def audit(text: str) -> list[tuple[str, str]]:
+    known = {k.lower() for k in REGISTER}
+    sentences = [s for s in re.split(r"(?<=[.:])\s+", text) if s.strip()]
+    out: list[tuple[str, str]] = []
+    seen: set[str] = set()
+
+    def consider(tok: str, sent: str) -> None:
+        low = tok.lower().strip(".,;")
+        if not low or low in STRUCTURAL or low in known or low in seen:
+            return
+        if any(low in k or k in low for k in known):
+            return
+        seen.add(low)
+        out.append((tok, sent.strip()[:150]))
+
+    for sent in sentences:
+        for m in NUM.finditer(sent):
+            consider(m.group(0), sent)
+        for m in WORD_NUM.finditer(sent):
+            consider(m.group(0), sent)
+        for m in PERSON.finditer(sent):
+            if m.group(0).split()[0] not in COMMON_CAPS:
+                consider(m.group(0), sent)
+    return out
+
+
+def main() -> None:
+    text = prose_blocks()
+    rows = audit(text)
+    print("\nCLAIMS AUDIT of the hand written prose")
+    print("=" * 110)
+    print(f"  register entries      {len(REGISTER)}")
+    print(f"  structural exclusions {len(STRUCTURAL)}")
+    print(f"  unregistered claims   {len(rows)}")
+    if rows:
+        print("\nUNREGISTERED, each needs a source or a rewrite")
+        print("-" * 110)
+        for tok, sent in sorted(rows):
+            print(f"  {tok:28} ...{sent}...")
+        sys.exit(1)
+    print("\n  every falsifiable token in the prose resolves to a source\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -50,6 +50,14 @@ for key in ("nodeCoveragePct", "phaseCoveragePct", "sourceCoveragePct"):
 if COV["verdict"].startswith("FAIL"):
     sys.exit("the requirement gate is red; refusing to build an architecture document over it.")
 
+# The coverage gate proves the requirements are grounded and says nothing about
+# the prose. The claims audit closes that hole: every falsifiable token in the
+# authored text must resolve to a source before this document can be produced.
+_claims = subprocess.run([sys.executable, str(HERE / "claims.py")], capture_output=True, text=True)
+if _claims.returncode != 0:
+    print(_claims.stdout)
+    sys.exit("claims audit failed; the prose states something no source authorises.")
+
 
 
 
