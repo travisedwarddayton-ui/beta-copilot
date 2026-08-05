@@ -813,7 +813,7 @@ the proposal is in euros, so apply the rate of the day and say which one you use
   <tr><td>Day plan</td><td class="r">12,000</td><td class="r">8,000</td><td class="r">3,000</td>
       <td class="r">0.121</td><td class="r">266</td><td>1 per user per day</td></tr>
   <tr><td>Voice action</td><td class="r">4,000</td><td class="r">800</td><td class="r">300</td>
-      <td class="r">0.014</td><td class="r">446</td><td>15 per user per day, assumption</td></tr>
+      <td class="r">0.0135</td><td class="r">446</td><td>15 per user per day, assumption</td></tr>
   <tr><td><b>Total model spend</b></td><td class="r"></td><td class="r"></td><td class="r"></td>
       <td class="r"></td><td class="r"><b>1,090</b></td><td><b>About 9 dollars per representative per
       month</b></td></tr>
