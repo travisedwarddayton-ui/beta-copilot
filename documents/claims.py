@@ -169,6 +169,7 @@ REGISTER: dict[str, str] = {
     "Italia": "P14, agent based market",
     "Italy": "S16.5, rollout sequence",
     "France": "the pilot country",
+    "Maghreb": "S2.1, Beta France covers France, the Maghreb and the overseas territories",
 
     # --- the resource profile, derived from the effort model in Phase E
     "45": "computed, front end and back end lower bound in person days",
@@ -189,6 +190,9 @@ REGISTER: dict[str, str] = {
     "forty five": "P11, the days 16 to 60 window is forty five days",
     "twenty four": "P14, the support response commitment in business hours",
     "million": "the unit of the published token rate, not a quantity",
+    "16": "16:13 CEST, the time of the request email",
+    "13": "16:13 CEST, and 13:23 on the call",
+    "23": "13:23 CEST, the moment on the call where the two additions were named",
 }
 
 # Tokens that are structural rather than claims: section numbers, list counts,
@@ -232,6 +236,7 @@ COMMON_CAPS = {
     "Operationalisation", "Platform", "Preliminary", "Principle", "Residual",
     "Risk", "Scalability", "Security", "September", "Solutions", "Sponsor",
     "System", "Technology", "United", "Architecture", "Modularity", "Reasoning",
+    "Asked", "Answered", "Key", "Scope", "Features", "Target", "Simple",
     "Encryption", "Identity", "Geography", "Secrets", "Compute", "Hosting",
     "Observability", "Transition", "Change", "Option", "Manager", "Product",
     "Visit", "Territory", "Prospection", "Selling", "Follow", "Assurance",

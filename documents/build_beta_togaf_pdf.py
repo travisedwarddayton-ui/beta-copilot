@@ -596,17 +596,81 @@ that decide whether it is achievable, and ends at the informed go or no go at th
       approval is the go or no go at the end of framing</td><td>Drafted, unsigned</td></tr>
 </table>
 
-<h3>A.1 Statement of Architecture Work</h3>
+<h3>A.1 The Request for Architecture Work</h3>
+<p>The request is not a paraphrase of a business goal, it is a specific message. <b>Rafael Zamora
+Riesco, 5 August 2026 at 16:13 CEST, copying Yves Cabanac and Thomas</b>, subject: Beta Tools, inputs
+needed for your estimate, answer ideally by end of day tomorrow. Its four numbered sections are the
+evidence keys E1 to E4 and they are reproduced below in substance, because everything this engagement
+owes is in section four.</p>
+<table>
+  <tr><th style="width:16mm">Key</th><th>What the request says</th></tr>
+  <tr><td class="n">E1</td><td><b>Scope of the deliverable, the first version, the one for Friday's
+      proposal.</b> A sales representative companion application covering planning and route, with a
+      visit cadence algorithm, geographic route optimisation and prospect injection into the route. A
+      post visit voice debrief, voice to text, with an automatic recap email. Simple follow up: order
+      status tracking and a message to customer service. Voice guided actions: client email draft, and
+      task or appointment creation in Microsoft 365. Target of ten users for this first version.</td></tr>
+  <tr><td class="n">E2</td><td><b>Features considered but excluded from this first version.</b> The
+      product catalogue, meaning lookup and search by reference. The manager cockpit, meaning dashboard,
+      attrition and whitespace alerts, and pre visit briefs. The voice receptionist, meaning inbound
+      capture and missed call handling.</td></tr>
+  <tr><td class="n">E3</td><td><b>Beta's current infrastructure.</b> SAP, with ProClient as the customer
+      relationship and order management module. Azure. Microsoft 365 for calendar, tasks and
+      email.</td></tr>
+  <tr><td class="n">E4</td><td><b>What is required from us.</b> <b>(a)</b> Cost and resource estimates,
+      split into Build for the version one implementation and Run for hosting, tokens and maintenance.
+      <b>(b)</b> A draft architecture proposal clearly addressing intellectual property ownership of the
+      solution, cybersecurity, and data sovereignty with European Union hosting and processing
+      ideally.</td></tr>
+</table>
+<h3>Where each part of the request is answered</h3>
+<table>
+  <tr><th style="width:16mm">Asked</th><th style="width:52mm">Answered in</th><th>State</th></tr>
+  <tr><td class="n">E1 scope</td><td>Phase A scope, Phase B capabilities, and every node of the
+      database</td><td>Complete, and wider than E1 because the proposal expanded it</td></tr>
+  <tr><td class="n">E2 exclusions</td><td>A.6 and the exclusion set in the database</td>
+      <td><b>Superseded on two points.</b> See the note below</td></tr>
+  <tr><td class="n">E3 estate</td><td>Phase D, which chose Azure France Central because Beta already
+      runs Azure and Entra</td><td>Complete</td></tr>
+  <tr><td class="n">E4a cost</td><td>Phase E effort by work package, Phase F resource profile and the
+      computed against blocked table</td><td>Effort and inference computed. Day rate, hosting, speech,
+      maintenance and the penetration test need quotes</td></tr>
+  <tr><td class="n">E4b IP</td><td>Phase H, three layers, and the ownership split the proposal already
+      states at P15</td><td>Complete</td></tr>
+  <tr><td class="n">E4b security</td><td>Phase D identity and least privilege, Phase G the approval
+      gate, the audit and the compliance mechanism</td><td>Complete</td></tr>
+  <tr><td class="n">E4b sovereignty</td><td>Phase D, European Union data boundary, with the two open
+      provider decisions named</td><td>Complete, two decisions to confirm in writing</td></tr>
+</table>
+<div class="seam"><div class="t">The request and the proposal disagree, and the proposal wins</div>
+  E2 excludes the product catalogue and the pre visit briefs. The proposal issued the same day sells
+  both: P6 offers the Catalogue as one of the four spaces, and P7 leads the assistant with the pre visit
+  brief. On the call four hours before the email, at 13:23, Rafael named exactly two additions as needed
+  on top of the base, <b>a routing tool that suggests the order of the visits</b> and <b>pre meeting
+  briefings read out loud</b>, and said the rest were not needed in this first version. So the briefing
+  was approved on the call, excluded in the email, and reinstated in the proposal. The architecture
+  follows the proposal, and both approved additions are built: routing at node R2 and the brief at node
+  R14.</div>
+
+<h3>A.1b Statement of Architecture Work</h3>
 <table>
   <tr><th style="width:30mm">Element</th><th>Content</th></tr>
-  <tr><td><b>Request</b></td><td>Return selling capacity to the Beta France field force and convert it
-      into qualified prospection, with an architecture transferable to the other Gruppo Beta
-      subsidiaries.</td></tr>
-  <tr><td><b>Scope</b></td><td>Beta France commercial operations. Business, data, application and
-      technology domains. Two pilot sectors first, then the full French field force at ten users.</td></tr>
-  <tr><td><b>Constraints</b></td><td>No production data access before the security framework is
-      jointly validated. European jurisdiction and residency for Beta data. Outlook remains the
-      calendar of record. Nothing sends without a one tap human approval.</td></tr>
+  <tr><td><b>Request</b></td><td>As set out above: E1 to E4 of the message of 5 August 2026, which asks
+      for a costed and resourced first version and a draft architecture answering ownership, security
+      and sovereignty.</td></tr>
+  <tr><td><b>Scope</b></td><td>Set out in full immediately below, across breadth, depth, period,
+      domains, the systems touched and the systems deliberately untouched.</td></tr>
+  <tr><td><b>Constraints</b></td><td><b>1.</b> No production data access before the security framework
+      is jointly validated with group IT, P10. <b>2.</b> Encryption guarantees, and <b>no reliance on
+      United States hosted clouds for Beta data</b>, which is the group IT director's explicit condition
+      at S12.2 and a stated desire of the customer rather than a preference to accommodate later. See
+      the note below, because it is not fully satisfiable as the estate stands. <b>3.</b> European
+      jurisdiction and residency for everything this engagement introduces. <b>4.</b> Outlook remains
+      the calendar of record; the application never becomes a second place to look. <b>5.</b> Nothing
+      leaves in a representative's name without a one tap human approval. <b>6.</b> No spoken commitment
+      on price, stock, availability or delivery. <b>7.</b> Read only toward Beta systems of record until
+      the write back connector passes acceptance. <b>8.</b> The working language of the engagement is
+      English; every field artifact is formal professional French.</td></tr>
   <tr><td><b>Roles</b></td><td>Sponsor Mathias Haudebert. Engagement owner Yves Cabanac. Architecture
       owner Travis Dayton. Product owner Thomas. Requirements interviews Rafael Zamora Riesco. Gate
       holder, the Beta group IT director.</td></tr>
@@ -617,7 +681,66 @@ that decide whether it is achievable, and ends at the informed go or no go at th
   <tr><td><b>Acceptance</b></td><td>Approval is the informed go or no go at the end of framing, against
       a firm quote and a validated security framework, not a signature on a vision.</td></tr>
 </table>
+<h3>A.1c Scope of the architecture work</h3>
+<table>
+  <tr><th style="width:30mm">Dimension</th><th>Extent</th></tr>
+  <tr><td><b>Breadth, organisation</b></td><td>Beta France commercial operations. Two pilot sectors
+      first, both in Rhone Alpes and PACA: the automotive book held by Frederic Carlini and the industry
+      book held by Sebastien Guine, with Fabrice Giordano as demonstrator and a user of visit capture
+      rather than a quota holder. The wider test then extends to the full French field force at ten
+      users. <b>Beta France also covers the Maghreb and the French overseas territories; those
+      territories are outside the pilot</b> and nothing in this architecture assumes them.</td></tr>
+  <tr><td><b>Breadth, process</b></td><td>The representative's working day end to end: plan, prepare,
+      visit, capture, follow up, and the weekly measurement that reports on it. Management reporting is
+      computed and stored but not surfaced, because the dashboard is outside the base package.</td></tr>
+  <tr><td><b>Depth, by domain</b></td><td>Business to capability and value stream level, nine
+      capabilities with baseline and target maturity. Data to canonical object and flow level, fifteen
+      flows each with a direction, a posture and a classification. Application to module and function
+      level, which is the deepest layer and the reason eighty leaves each name one implementable
+      function. Technology to service and region level, named products in a named region.</td></tr>
+  <tr><td><b>Time period</b></td><td>Baseline is today, a working preversion in the field running on
+      files already provided. Target is day ninety of the pilot, counted from data access. The target
+      architecture is carried one step further than that, far enough to price industrialisation and the
+      group rollout, but not designed in detail for either.</td></tr>
+  <tr><td><b>Architecture domains</b></td><td>All four. No domain is deferred, because the request asks
+      for cost and for a security and sovereignty answer in the same breath, and neither is answerable
+      without the technology domain.</td></tr>
+  <tr><td><b>Systems touched</b></td><td>ProClient read, then write once the connector is accepted. SAP
+      read for product master data. Power BI read for sales extracts. SharePoint read and write for
+      notes. Microsoft 365 delegated for calendar, tasks and mail drafts. A self hosted routing service.
+      An inference endpoint under European residency.</td></tr>
+  <tr><td><b>Systems deliberately untouched</b></td><td>No change to SAP as the system of record. No
+      replacement of ProClient. No new customer facing system for the distributor. No modification of
+      the existing reseller portal. The architecture adds a field layer beside the estate rather than
+      inside it, which is what keeps the reversibility promise at P15 honest.</td></tr>
+  <tr><td><b>Out of scope</b></td><td>The manager dashboard, the voice receptionist and the real time
+      SAP interface, the last two being priced options rather than omissions. Automated outbound calling
+      of any kind. Any spoken commitment on price, stock, availability or delivery. Aged balance dunning
+      and Country Manager email triage, both recorded as expansion cases.</td></tr>
+  <tr><td><b>Extension points</b></td><td>Per subsidiary sizing, including the cockpit only shape for
+      markets that sell through independent agents rather than employed representatives. That is the
+      one design decision taken now for a scope that is deliberately not in this cycle.</td></tr>
+</table>
 
+<div class="seam"><div class="t">The sovereignty constraint is not fully satisfiable, and saying so now is cheaper than at the IT meeting</div>
+  The customer wants no reliance on a United States cloud. <b>Residency and jurisdiction are different
+  things and only one of them is fully in our gift.</b> Placing everything in Azure France Central under
+  the European Union data boundary answers residency and encryption: the bytes sit in France and stay
+  there. It does not answer jurisdiction, because a provider incorporated in the United States remains
+  subject to United States law wherever the data physically sits.<br><br>
+  Beta already carries that exposure and did not acquire it from us: E3 and P8 record that Microsoft 365
+  and Entra are the existing estate, so identity, calendar and mail already run on a United States owned
+  provider by Beta's own choice. The position this architecture takes is therefore precise rather than
+  absolute. <b>We introduce no new United States dependency.</b> Application, orchestration, database,
+  routing and speech are placed inside the European Union, the routing service is self hosted so
+  geography never leaves the boundary, and Microsoft is used only in delegated personal scope with no
+  service account and no send permission.<br><br>
+  What remains is one decision that belongs to group IT and not to us. <b>Azure France Central satisfies
+  residency; a French sovereign cloud operator through the infrastructure partner, which S12.2 names as
+  the second route, satisfies jurisdiction as well.</b> The second route costs more, integrates less
+  naturally with an Entra estate, and needs its own inference and speech answer. Put both on the table
+  at the meeting of 27 or 28 August with prices attached, and let the IT director choose which of the
+  two conditions he is actually buying.</div>
 <h3>A.2 Goals, drivers and measurable objectives</h3>
 <p>A goal that cannot be measured is a slogan. Each row below ends in an indicator that node R25
 computes and that refuses to report before a baseline exists.</p>
@@ -1074,6 +1197,15 @@ PHASE_D = """
   <tr><td>Observability</td><td>Application Insights for latency instrumentation and the approval
       audit surface.</td></tr>
 </table>
+<div class="seam"><div class="t">Residency, jurisdiction, and what ADR 2 actually buys</div>
+  ADR 2 places everything in Azure France Central under the European Union data boundary. That satisfies
+  the encryption condition and the residency condition. <b>It does not satisfy a jurisdictional reading
+  of the customer's desire for no United States cloud</b>, because a United States incorporated provider
+  remains subject to United States law regardless of where the bytes sit. The architecture's position:
+  no new United States dependency is introduced, the existing Microsoft estate is Beta's own prior
+  choice and is used in delegated personal scope only, and the sovereign French route at S12.2 stays
+  live as the second option with its own price. The IT meeting decides which condition is being bought,
+  and the proposal should carry both options priced rather than one option assumed.</div>
 <div class="seam"><div class="t">Two technology decisions that are not ours alone to make</div>
   <b>Inference residency.</b> Two credible routes, Claude on Microsoft Foundry which keeps the estate
   inside Azure and bills through the Microsoft marketplace at standard rates, or the first party API
