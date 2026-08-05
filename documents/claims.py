@@ -178,7 +178,9 @@ REGISTER: dict[str, str] = {
     "SharePoint": "P8 and S6.2.3",
     "Microsoft": "P8 and E3",
     "Entra": "P9 and S14.1",
-    "Azure": "P8 and E3",
+    "Azure": "E3 \"Azure\", the estate Beta already runs. The deck never names Azure anywhere; P8 "
+             "commits only to a Microsoft native production target, so the hosting decision rests on "
+             "the scope email and not on the proposal",
     "France Central": "our decision, ADR 2, the region chosen to answer E4 sovereignty",
     "OSRM": "ADR 5, self hosted routing",
     "Outlook": "S6.1.2, the calendar of record",

@@ -1314,9 +1314,10 @@ PHASE_C = """
   <tr><td><b>SAP</b></td><td>Group ERP and the actual system of record. P8 scopes an interface for
       product master data and orders through API or structured extracts.</td><td>Read, scoped in
       framing. A real time interface is a priced option, P14.</td></tr>
-  <tr><td><b>ProClient</b></td><td>Described in P8 as the CRM and order management module on SAP, and
-      in S12.3 as the reseller portal plugged on SAP. It is the field reporting surface either
-      way.</td><td>Read, then write back once the connector is accepted.</td></tr>
+  <tr><td><b>ProClient</b></td><td>Described in E3 as the CRM and order management module on SAP, and
+      in S12.3 as the reseller portal plugged on SAP. P8 characterises neither, and speaks only of read
+      access then write back. It is the field reporting surface either way.</td>
+      <td>Read, then write back once the connector is accepted.</td></tr>
   <tr><td><b>Power BI</b></td><td>Management analytics extracts, P8 and P10.</td><td>Read only, and
       the gate refuses a write.</td></tr>
   <tr><td><b>SharePoint</b></td><td>Notes and documents, and the documented fallback that keeps the
@@ -1325,8 +1326,10 @@ PHASE_C = """
       representative's own mailbox.</td><td>Delegated, personal scope only.</td></tr>
 </table>
 <div class="seam"><div class="t">One integration question worth asking at the IT meeting</div>
-  P8 and S12.3 describe ProClient differently, as a CRM module and as a portal on SAP. It matters for
-  exactly one requirement: order status with delivery state. Whether delivery state lives in ProClient
+  E3 and S12.3 describe ProClient differently, as a CRM module and as a portal on SAP, and the
+  proposal settles nothing because it characterises it neither way. <b>E outranks S, so the scope
+  email's reading governs until the IT meeting says otherwise.</b> It matters for exactly one
+  requirement: order status with delivery state. Whether delivery state lives in ProClient
   or only in SAP decides whether that is one adapter or two, and it is cheap to ask now and expensive
   to discover in Sprint 1.</div>
 <h3>Canonical objects</h3>
@@ -1462,7 +1465,7 @@ application with a reasoning service behind it looks like when it is counted rat
 PHASE_D = """
 <h2><span class="ph">Phase D</span> Technology Architecture</h2>
 """ + io([
-    ("Input", "P8 Azure and the Microsoft stack, P9 sovereignty and assurance, E3 the estate."),
+    ("Input", "P8 the Microsoft stack, P9 sovereignty and assurance, E3 the estate including Azure."),
     ("Output", "The platform, the sovereignty position, the swap points, the open decisions."),
     ("Node", "X1, R16, R17, R19, R20, R21, R23."),
     ("Coverage", cov("D")),
@@ -1470,9 +1473,12 @@ PHASE_D = """
 <h3>Platform</h3>
 <table>
   <tr><th style="width:40mm">Concern</th><th>Decision</th></tr>
-  <tr><td>Hosting</td><td>Azure France Central under the European Union data boundary. Beta already
-      runs Azure and Entra, P8, so sovereignty is answered with the client's own infrastructure rather
-      than ours, and the prototype hosting dependency disappears.</td></tr>
+  <tr><td>Hosting</td><td>Azure France Central under the European Union data boundary. E3 lists Azure
+      in the estate Beta already runs and P8 commits the production target to Microsoft native, so
+      sovereignty is answered with the client's own infrastructure rather than ours and the prototype
+      hosting dependency disappears. <b>Worth knowing precisely: the deck never names Azure. This
+      decision rests on the scope email and on the Microsoft native commitment, so the IT meeting is
+      the first time Beta confirms it in its own words.</b></td></tr>
   <tr><td>Compute</td><td>Container Apps for the BFF, the reasoning service and a dedicated n8n host,
       which also retires the shared plan and the webhook token workaround.</td></tr>
   <tr><td>State</td><td>Database for PostgreSQL flexible server: graph checkpoints, the approval
