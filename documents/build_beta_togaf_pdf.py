@@ -534,11 +534,17 @@ the gatekeeper for anything touching data is the Beta group IT director.</p>
 
 PHASE_A = """
 <h2><span class="ph">Phase A</span> Architecture Vision</h2>
-<p class="lead">Vision is the phase most often written as a paragraph of ambition and then never
-referred to again. It is worked here as its own eleven steps, because everything downstream inherits
-whatever this phase gets wrong: an unclear scope becomes an unpriceable quote, an unassessed readiness
-gap becomes a stalled pilot, and an unmeasured objective becomes a day ninety conversation about
-opinions.</p>
+<div class="gate"><div class="t">The vision</div>
+  <b>By day ninety, two representatives in Rhone Alpes and Sud Est plan their week from the client book
+  rather than from memory, dictate every visit once and never retype it, and see their freed capacity
+  filled with qualified prospect stops that the system proposed and they accepted.</b> The evidence is
+  five indicators measured against a baseline captured before they started, not an impression gathered
+  afterwards. The architecture that produced it runs in Beta's own European tenant, requests no
+  permission to send anything in a representative's name, and installs in the next subsidiary without a
+  rebuild.</div>
+<p class="lead">Every clause of that is checkable, and section A.8 binds each one to the node that
+proves it. The rest of this phase fixes the scope, the stakeholders, the capability gaps and the risks
+that decide whether it is achievable, and ends at the informed go or no go at the close of framing.</p>
 """ + io([
     ("Input", "Proposal PROP BETA 2026 001; S2 client and market; S3 the productivity thesis; the call of 5 August."),
     ("Output", "Statement of Architecture Work, goals traced to objectives, stakeholder map, capability and readiness assessments, risk register, scope, the vision itself."),
@@ -738,20 +744,35 @@ or a debate.</p>
       management layer that works even where the sales force is agents rather than employees.</td></tr>
 </table>
 
-<h3>A.8 The Architecture Vision</h3>
-<div class="gate"><div class="t">Stated so it can be falsified</div>
-  By day ninety, two representatives in Rhone Alpes and Sud Est plan their week from the client book
-  rather than from memory, dictate every visit once and never retype it, and see their freed capacity
-  filled with qualified prospect stops that the system proposed and they accepted. The evidence is five
-  indicators measured against a baseline captured before they started, not an impression gathered
-  afterwards. The architecture that produced it runs in Beta's own European tenant, requests no
-  permission to send anything in a representative's name, and installs in the next subsidiary without a
-  rebuild.</div>
-<p>Every clause there is checkable. Planning from the book is node R2.4. Dictating once and never
-retyping is R15.1 and indicator R25.4. Accepted prospect stops are R3.3 and R3.4. The baseline before
-the start is R25.6, which refuses to report an indicator that has no baseline. No permission to send is
-the omitted Graph scope, asserted at the token exchange. Installing without a rebuild is the layer
-separation the gate enforces.</p>
+<h3>A.8 The vision, clause by clause</h3>
+<p>A vision that cannot be falsified is a slogan. Each clause of the statement at the head of this
+phase is bound below to the node that carries it, so at day ninety the question is which rows are green
+rather than whether anyone feels the pilot went well.</p>
+<table>
+  <tr><th style="width:62mm">Clause</th><th style="width:20mm">Node</th><th>How it is proven</th></tr>
+  <tr><td>Plan the week from the client book rather than from memory</td>
+      <td class="mono">R2.4, R1.2</td><td>A plan generated under a deterministic key from the book
+      snapshot, with late accounts surfaced first.</td></tr>
+  <tr><td>Dictate every visit once and never retype it</td>
+      <td class="mono">R15.1, R25.4</td><td>The note writes back into ProClient behind the approval, and
+      the indicator measures the share that lands without retyping.</td></tr>
+  <tr><td>Freed capacity filled with prospect stops the system proposed</td>
+      <td class="mono">R3.1, R3.2</td><td>Injection under both guards, each card carrying its segment,
+      distance and signal.</td></tr>
+  <tr><td>and that they accepted</td><td class="mono">R3.3, R3.4</td>
+      <td>One tap accept or decline, both logged. The acceptance rate is the adoption signal.</td></tr>
+  <tr><td>Five indicators against a baseline captured before they started</td>
+      <td class="mono">R25.1 to R25.6</td><td>The basket, and a reporting function that refuses an
+      indicator with no baseline.</td></tr>
+  <tr><td>Runs in Beta's own European tenant</td><td class="mono">R20.1, R21.1</td>
+      <td>Azure France Central under the European Union data boundary, with encryption and environment
+      separation asserted.</td></tr>
+  <tr><td>Requests no permission to send in a representative's name</td>
+      <td class="mono">X1.b, R5.2.a</td><td>The Graph send scope is refused at the token exchange, and
+      every outbound action needs an approval bound to its payload hash.</td></tr>
+  <tr><td>Installs in the next subsidiary without a rebuild</td><td class="mono">R31.1, R26.1</td>
+      <td>Per subsidiary sizing including the cockpit only case, and open format export.</td></tr>
+</table>
 
 <h3>A.9 Transformation risks</h3>
 <p>Rated before mitigation and after, so the mitigation has to earn its place.</p>
