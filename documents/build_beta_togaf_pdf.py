@@ -1849,8 +1849,10 @@ with a range on each, which is what makes it checkable rather than rhetorical.</
 <p>Converting hours into euros needs Beta's loaded cost per representative hour and its conversion from
 freed time to orders, and neither is in any source we hold, so neither is invented here. <b>The
 comparison that needs no such input is cost per hour returned.</b> Taking the version one hours above,
-the central effort of 149.5 person days at each rate in the Phase E band, and the three year horizon the
-Run stream is sold on:</p>
+the central effort of 149.5 person days at each rate in the Phase E band, and a three year amortisation
+window. <b>No source states a term.</b> P14 sells the Run annually with no committed duration, so three
+years is our comparison window and not a contract length; at one year the figures below triple and the
+argument still holds:</p>
 <table>
   <tr><th style="width:30mm">Blended rate</th><th class="r" style="width:26mm">Build package</th>
       <th class="r" style="width:34mm">Cost per hour of selling time returned</th><th>Read</th></tr>
@@ -2050,7 +2052,9 @@ build if any of them is short.</p>
 key. A requirement marked as derived must carry a written derivation, and the union type makes a
 requirement with neither impossible to construct. That is the mechanism which stopped this
 architecture from quietly inventing scope, and it is the reason the dispensation register in Phase G
-has exactly eight entries rather than an unknown number.</p>
+has exactly """ + f"{len([n for n in INV if n['derivationOnly']])}" + """ entries rather than an unknown
+number. <b>That count is generated from the gate run rather than typed</b>, because it was typed once
+and drifted.</p>
 <p>The group thread of 5 August, cited as <span class="mono">W</span> by message, sits outside that
 ordering deliberately. It carries instructions about this document rather than requirements about the
 product, so it can ask for a section and it can never create scope. Every figure in the sections it

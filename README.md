@@ -122,7 +122,7 @@ separate version one from the deferred packages.
 
 ## Open items carried in the code
 
-Eight nodes rest on a written derivation with no source key and are reported as
+Nine nodes rest on a written derivation with no source key and are reported as
 warnings on every run rather than passing silently. The load bearing ones are the
 travel duration matrix and the working day in minutes: no source states either,
 and neither route optimisation nor prospect injection is computable without them.

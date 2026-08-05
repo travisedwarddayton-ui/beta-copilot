@@ -254,6 +254,10 @@ REGISTER: dict[str, str] = {
     "14 to 16": "computed, 104,650 over three years of version one hours returned",
     "16 to 19": "computed, 119,600 over three years of version one hours returned",
 
+    # --- the amortisation window, ours and marked as ours
+    "three year": "our decision, the comparison window for cost per hour returned. No source states a "
+                  "term: P14 sells the Run annually with no committed duration",
+
     # --- the run stream sizing
     "22 to 44": "derived, a tenth to a fifth of a person over 220 days against the P14 response "
                 "commitment",
