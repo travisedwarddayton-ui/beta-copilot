@@ -42,8 +42,8 @@ Alongside it, `documents/verify_claims.py` resolves every claim in the prose to
 the actual text of the actual source and refuses the build if one is not there:
 
 ```
-155 register entries, 97 verified in the cited slice, 28 derived and recomputed,
-8 checked against the gate run, 12 recorded as our decisions, 6 external rates,
+196 register entries, 103 verified in the cited slice, 58 derived and recomputed,
+8 checked against the gate run, 16 recorded as our decisions, 6 external rates,
 5 declared as estimates, 0 unsupported, 0 unmarked deferred scope
 ```
 
@@ -58,6 +58,7 @@ refuses one that carries neither a source key nor a written derivation.
 | `E1`..`E4` | Rafael Zamora Riesco, email of 5 Aug 2026 16:13 CEST | Scope, where the proposal is silent |
 | `S n.n` | Complete project specification v2.0 of 3 Aug 2026 | Behaviour, data, constraints |
 | `T:line` | Call transcript of 5 Aug 2026 13:16 to 13:29 CEST | Intent only |
+| `W n` | Beta Proposal group thread, 5 Aug 2026, by message | Instruction about the document, never scope |
 
 ## Four thresholds, all gated at one hundred percent
 
@@ -97,6 +98,27 @@ re fetches the email from the mailbox on every run and refuses any sentence that
 names an excluded feature without marking it excluded, which is how the effort
 tables came to be split into 121 to 178 person days for version one and 18 to 27
 for the deferred packages.
+
+## What the group thread asked for, and where it landed
+
+Four requests on the evening of 5 August, each now a section of the architecture
+document rather than a mail.
+
+| Asked | Where it is | State |
+| --- | --- | --- |
+| The conceptual target architecture | `A.6b` | Four layers, scope drawn on every box, each box carrying the node that owns it |
+| The number and the pricing | end of Phase E | Effort against a swept rate band. One input outstanding: the cost per person day |
+| The profit and loss from Bartholdi Tech | Phase F | Build at cost by design, Run split into one computed line, two needing a quote, one derived sizing |
+| Value created, counter checked against the price | Phase F | The two hour thesis of `S3` decomposed by lever, and cost per hour of selling time returned |
+
+**The finding to read first.** `S3.3` decomposes the two hours into five levers.
+Levers four and five are the pre visit brief and the voice receptionist, and `E2`
+excludes both. **Version one therefore delivers 80 to 115 minutes, central 97.5,
+against the 120 minute target of K1.** K1 is baselined with a signed definition,
+so quoting the two hours as a version one figure sets up a miss at day ninety
+against a number we wrote ourselves. The document quotes the full system figure
+and the version one figure separately, exactly as the effort tables already
+separate version one from the deferred packages.
 
 ## Open items carried in the code
 
