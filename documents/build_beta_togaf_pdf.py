@@ -2263,9 +2263,18 @@ placed in that phase, and those are the numbers worth reading.</p>
   <b>Node coverage</b>, every node belongs to at least one phase: a requirement no phase discusses is
   one the architecture did not address. <b>Phase coverage</b>, every phase carries at least one node: a
   phase with no node is a section written from imagination. <b>Source coverage</b>, every requirement
-  bearing slide of the proposal is claimed by at least one node: this is what grounding in the totality
-  of the provided documents means operationally, and it is the check that found two slides nobody had
-  read closely enough.</div>
+  bearing slide of the proposal is claimed by at least one node. It is the check that found two slides
+  nobody had read closely enough.</div>
+<div class="gate"><div class="t">What source coverage is worth, stated exactly</div>
+  It is measured per slide, and a slide counts as covered the moment one node cites it. <b>P13 and P16
+  each clear the threshold on a single node</b>, and P13 is the Build investment slide: the framing fee,
+  the at cost condition, and seven package lines, all cleared by one citation. So the number proves the
+  proposal was read and partitioned, and it does not prove every commitment on a slide is carried.<br>
+  That is not a hypothetical. P15 counted as covered at five nodes while two of its promises, the three
+  month warranty and critical security fixes without delay, were carried in no node, no package and no
+  figure. They were found by reading the slide sentence by sentence, not by this threshold, and the
+  finding is in Phase F. <b>Read the hundred percent as coverage of the document, not of its
+  obligations</b>, and read the deck sentence by sentence before signing anything priced from it.</div>
 <h3>The evidence hierarchy, enforced by the type system</h3>
 <p><span class="mono">P &gt; E &gt; S &gt; T</span>. A requirement marked as stated must carry a source
 key. A requirement marked as derived must carry a written derivation, and the union type makes a
