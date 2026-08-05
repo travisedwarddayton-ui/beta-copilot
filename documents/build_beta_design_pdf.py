@@ -213,7 +213,7 @@ it is an assumption, and section 1.3 lists those separately rather than mixing t
       <td class="n">S6.1.4</td><td>stated</td><td>pwa.plan, bff.plan</td><td>T4, T5</td></tr>
   <tr><td class="n">R3.4</td><td>Accept and decline both logged; acceptance rate is the adoption signal</td>
       <td class="n">S3.6, S6.1.1</td><td>stated</td><td>bff.plan, audit</td><td>T4</td></tr>
-  <tr><td class="n">R3.5</td><td>A prospect universe to inject from, geocoded, deduplicated against the book</td>
+  <tr><td class="n">R3.5</td><td>A prospect universe to inject from, geocoded, deduplicated within the source list. <b>S9.3 also requires deduplication against the client book, so existing resellers are recognised as clients rather than prospects. That is not built and needs its own days.</b></td>
       <td class="n">S9.2, S9.3</td><td><b>derived</b>: see the gap in 1.4</td><td>prospection engine</td><td>T4</td></tr>
 
   <tr><td class="n">R4.1</td><td>Debrief recorded after the visit, or during it with the counterpart's consent</td>
@@ -408,7 +408,7 @@ ADRS = """
   risk in the build and is priced as such in section 13.</p></div>
 <div class="adr"><div class="h"><span class="id">2</span><span class="t">Azure France Central under the
   European Union data boundary</span><span class="v">Accepted</span></div>
-  <p>Beta already runs Azure and Entra. Hosting there answers the IT director's sovereignty condition
+  <p>Beta already runs Azure and Entra, E3 for the cloud and P8 for the Microsoft stack; the deck never names Azure on any slide. Hosting there answers the IT director's sovereignty condition
   with the client's own infrastructure rather than ours, removes the Vercel dependency that blocks the
   IT meeting, and makes Entra identity a native fit rather than an integration. The alternative, a French
   sovereign cloud through the infrastructure partner, stays documented but is now the second option, not

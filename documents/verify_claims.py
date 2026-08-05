@@ -770,9 +770,30 @@ CITE_IN_PROSE = re.compile(r"\b(?:P(\d{1,2})|S(\d+(?:\.\d+)*)|E(\d)|T:(\d+)|W(\d
 # Bare "P n" is also how we number nothing else, but S and E collide with prose
 # such as "E1 bullet two" (fine) and section numbers inside code (excluded with
 # the mono spans already). These are the keys that exist by construction.
+def sibling_prose() -> list[str]:
+    """The engineering specification and the design, which have no gate of their own.
+
+    Both went to the client beside this document and neither runs a claims audit
+    or a citation check. The dedup claim proved why that matters: the same false
+    sentence was caught here and survived there. This does not give them a
+    register, which they would need to be verified properly, but it does mean a
+    citation pointing nowhere fails the build for all three.
+    """
+    out: list[str] = []
+    for name in ("build_beta_engineering_pdf.py", "build_beta_design_pdf.py"):
+        path = HERE / name
+        if not path.exists():
+            continue
+        blocks = re.findall(r'"""(.*?)"""', path.read_text("utf-8"), flags=re.S)
+        text = " ".join(b for b in blocks if "<" in b)
+        text = re.sub(r"<[^>]+>", " ", text)
+        out += [re.sub(r"\s+", " ", u).strip() for u in text.split("␟")]
+    return out
+
+
 def citation_check() -> list[str]:
     seen: dict[str, str] = {}
-    for unit in prose_units():
+    for unit in prose_units() + sibling_prose():
         for m in CITE_IN_PROSE.finditer(unit):
             p, s, e, t, w = m.groups()
             kind, ref = (("P", p) if p else ("S", s) if s else ("E", e)
