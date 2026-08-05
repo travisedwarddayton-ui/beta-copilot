@@ -288,6 +288,12 @@ REGISTER: dict[str, str] = {
         "P15 \"Perpetual usage licence granted to Beta France on full Build payment\"",
     "flagship sales reference":
         "P4 \"Beta France becomes the flagship sales reference\", what the at cost Build buys",
+    "three month warranty":
+        "P15 \"Three month warranty after final acceptance\", a free correction period with no line "
+        "in the Run stream",
+    "critical security fixes without delay":
+        "P9 and P15, both \"critical security fixes without delay\", tighter than the twenty four "
+        "business hour response the maintenance sizing is against",
     "two hours returned per representative per day":
         "S1.2 \"two hours returned per representative per day\", the productivity objective",
 

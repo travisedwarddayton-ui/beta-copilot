@@ -1958,8 +1958,26 @@ two businesses with opposite economics, and the proposal already says so.</b></p
       contract as well as the price, S18.5.</td></tr>
   <tr><td>Maintenance and support</td><td><b>Sizing derived</b></td><td>22 to 44 person days a year
       against the twenty four business hour response</td><td>The margin bearing line, and the one to
-      quote deliberately. It is a rate decision on a sizing this document can defend.</td></tr>
+      quote deliberately. It is a rate decision on a sizing this document can defend. <b>It is also
+      sized against the loosest of three commitments the proposal actually makes.</b></td></tr>
 </table>
+<div class="seam"><div class="t">The proposal commits to support three times, and they are not the
+  same commitment</div>
+  <b>P14</b> sells maintenance with a twenty four business hour response, and that is the one the
+  sizing above is against. <b>P9</b> and <b>P15</b> both commit to <b>critical security fixes without
+  delay</b>, which is a tighter obligation with no bound on it and is stated twice rather than once.
+  And <b>P15</b> grants a <b>three month warranty after final acceptance</b>, which is a period of
+  free defect correction sitting between delivery and the first Run invoice.<br>
+  Neither of the last two appears in the effort model, in the Run lines, or anywhere else in this
+  document, and the word warranty does not otherwise occur in it. That is not an argument for
+  retracting anything: a warranty and a security commitment are both reasonable things to sell, and
+  the sponsor has already been told they are included. <b>It is an argument for pricing what was
+  promised rather than what was convenient to size.</b> Three questions for the pricing conversation,
+  and all three are answerable in an hour with the day rate that is already outstanding. What does
+  without delay mean operationally, and what does it cost to staff against it. How many days of free
+  correction does a three month warranty consume, and does the Run stream start at acceptance or after
+  it. And whether the twenty four business hour response is the general case with the security
+  commitment as its exception, which is the reading that makes all three consistent.</div>
 <div class="gate"><div class="t">The three inputs that turn all of this into a quote</div>
   <b>One,</b> Bartholdi Tech's cost per person day, which prices Build and maintenance from the tables
   already here. <b>Two,</b> the Azure and European speech quotes. <b>Three,</b> the market rate the at
