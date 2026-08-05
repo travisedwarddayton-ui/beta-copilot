@@ -1022,8 +1022,11 @@ or a debate.</p>
       evidence of appetite, but adoption rests on two representatives. Win them first.</td></tr>
   <tr><td>Enterprise capacity to execute</td><td><b>Fair</b></td><td>The sponsor and his team are
       stretched, S17.3. Bartholdi carries the operational load of the pilot.</td></tr>
-  <tr><td>Ability to operate</td><td><b>Fair</b></td><td>Ten users is the whole French field force, not
-      the two representative pilot. Onboarding material per representative, node X6.</td></tr>
+  <tr><td>Ability to operate</td><td><b>Fair</b></td><td>Ten users is wider than the two representative
+      pilot and wider than the field force itself: S2.1 counts six to seven field representatives, so the
+      ten of E1 necessarily reaches the demonstrator, the sponsor and customer service. <b>No source
+      breaks the ten down, and it is a framing question rather than a settled fact.</b> Onboarding
+      material per representative, node X6.</td></tr>
   <tr><td><b>IT capacity to execute</b></td><td><b>Low</b></td><td>No access, no app registration, no
       extract path agreed, and the meeting is not yet held. <b>This is the binding factor.</b> Hold the
       27 or 28 August meeting with the six instruction items prepared.</td></tr>
@@ -1874,8 +1877,10 @@ quotes are normalised, and on this engagement they are almost certainly not comp
       distinction is the hardening multiplier, and it is the largest single reason two quotes for the
       same feature list differ by a factor.</td></tr>
   <tr><td>Sovereignty</td><td>Whether European hosting, European speech and European resident inference
-      are inside the number or outside it. The IT director gates data access on this, P10, so a quote
-      that omits it is quoting a system Beta cannot switch on.</td></tr>
+      are inside the number or outside it. The proposal commits to it at P9, and the IT director's
+      condition is explicit at S12.2: guarantees on encryption and no reliance on United States hosted
+      clouds for Beta data. <b>It gates access, so a quote that omits it is quoting a system Beta cannot
+      switch on.</b></td></tr>
   <tr><td>The connector</td><td>Whether the ProClient write back is included, and whether a documented
       fallback protects the pilot date. P8 and P11 make it the decisive first workstream, and a quote
       that treats it as a phase two spike is quoting a different project.</td></tr>

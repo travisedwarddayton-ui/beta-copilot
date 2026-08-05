@@ -628,6 +628,40 @@ def root_check(_: str) -> list[tuple[str, str]]:
     return bad
 
 
+# ------------------------------------------------ inline citations in the prose
+# The claims audit only sees falsifiable TOKENS: quantities, dates, money, names.
+# A qualitative sentence carrying a citation is invisible to it, so "settled on
+# the call at T:33" or "P13 sells the Build at cost" is never resolved to
+# anything. This closes that: every citation written in the prose must point at
+# a slice that exists. It cannot judge whether the sentence is a fair reading of
+# the source, but it catches the citation that points nowhere, which is the
+# failure that survives a careful author and a late night.
+CITE_IN_PROSE = re.compile(r"\b(?:P(\d{1,2})|S(\d+(?:\.\d+)*)|E(\d)|T:(\d+)|W(\d))\b")
+
+# Bare "P n" is also how we number nothing else, but S and E collide with prose
+# such as "E1 bullet two" (fine) and section numbers inside code (excluded with
+# the mono spans already). These are the keys that exist by construction.
+def citation_check() -> list[str]:
+    seen: dict[str, str] = {}
+    for unit in prose_units():
+        for m in CITE_IN_PROSE.finditer(unit):
+            p, s, e, t, w = m.groups()
+            kind, ref = (("P", p) if p else ("S", s) if s else ("E", e)
+                         if e else ("T", t) if t else ("W", w))
+            key = f"{kind}{ref}"
+            if key not in seen:
+                seen[key] = unit[:120]
+
+    bad = []
+    for key, where in sorted(seen.items()):
+        kind, ref = key[0], key[1:]
+        text, label = slice_for(kind, ref)
+        if not text.strip():
+            bad.append(f"{key} cited in the prose resolves to nothing ({label}): ...{where}...")
+    citation_check.n = len(seen)
+    return bad
+
+
 def email_check() -> list[str]:
     e1, e2 = EMAIL.get("1", ""), EMAIL.get("2", "")
     out = []
@@ -690,6 +724,11 @@ def main() -> None:
     print(f"  5  sentences naming an excluded feature without marking it excluded:"
           f" {len(leaks)}")
     defects += [f"[ROOTING] {name}: ...{sent}..." for name, sent in leaks]
+
+    dangling = citation_check()
+    print(f"  6  inline citations in the prose resolved to a real slice:"
+          f" {citation_check.n - len(dangling)} of {citation_check.n}")
+    defects += [f"[CITATION] {d}" for d in dangling]
 
     if defects:
         print("\n  DEFECTS")
