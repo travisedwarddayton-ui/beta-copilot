@@ -1113,9 +1113,10 @@ returned in writing, which is exactly what the framing signature converts.</p>
   the European Union data boundary answers residency and encryption: the bytes sit in France and stay
   there. It does not answer jurisdiction, because a provider incorporated in the United States remains
   subject to United States law wherever the data physically sits.<br><br>
-  Beta already carries that exposure and did not acquire it from us: E3 and P8 record that Microsoft 365
-  and Entra are the existing estate, so identity, calendar and mail already run on a United States owned
-  provider by Beta's own choice. The position this architecture takes is therefore precise rather than
+  Beta already carries that exposure and did not acquire it from us. E3 lists Microsoft 365 in the
+  estate and never names Entra; P8 names Entra and the Microsoft stack and never says Microsoft 365;
+  between them the estate is on the record, and identity, calendar and mail already run on a United
+  States owned provider by Beta's own choice. The position this architecture takes is therefore precise rather than
   absolute. <b>We introduce no new United States dependency.</b> Application, orchestration, database,
   routing and speech are placed inside the European Union, the routing service is self hosted so
   geography never leaves the boundary, and Microsoft is used only in delegated personal scope with no
@@ -2243,11 +2244,18 @@ by reading the graph rather than drawing one.</p>
 <p>The document and the database are the same thing seen twice, so the match between them is a gate
 rather than a statement. Three thresholds, all at one hundred percent, and this document refuses to
 build if any of them is short.</p>
+<p><b>Read two rows in the table below differently from the rest.</b> Phase E and Requirements
+Management are universal by construction rather than assigned node by node: Phase E partitions every
+leaf into a work package, and Requirements Management is the database itself. Their hundred percent is
+therefore true by definition and earns nothing. Every other row is a count of nodes that were actually
+placed in that phase, and those are the numbers worth reading.</p>
 """ + "".join([
   '<table><tr><th style="width:18mm">Phase</th><th>Title</th><th class="r" style="width:16mm">Nodes</th>'
   '<th class="r" style="width:24mm">Share of tree</th></tr>'
 ] + [
-  f'<tr><td class="n">{k}</td><td>{v["title"]}</td><td class="r">{v["count"]}</td>'
+  f'<tr><td class="n">{k}</td><td>{v["title"]}'
+  f'{" <b>universal by construction</b>" if k in ("E", "RM") else ""}</td>'
+  f'<td class="r">{v["count"]}</td>'
   f'<td class="r">{v["share"]} percent</td></tr>'
   for k, v in COV["byPhase"].items()
 ] + ["</table>"]) + """

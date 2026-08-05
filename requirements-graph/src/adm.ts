@@ -43,7 +43,7 @@ export const ADM_TITLES: Record<AdmPhase, string> = {
  * E and RM are universal by construction and are asserted as such rather than
  * assigned node by node: Phase E partitions every leaf into work packages, and
  * Requirements Management is the database itself. Saying so is more honest than
- * writing the same two labels onto 124 rows.
+ * writing the same two labels onto every row.
  */
 export const UNIVERSAL: AdmPhase[] = ["E", "RM"];
 
