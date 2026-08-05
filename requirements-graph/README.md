@@ -12,9 +12,9 @@ npm run verify        # tree in execution order, findings, coherence, assertions
 npm run dot > t.dot   # graphviz: tree edges solid, execution edges dashed
 ```
 
-Current state: **PASS, coherence 100.0 percent, assertions 129 of 129 at 100.0
-percent.** 124 nodes, 4 levels, 49 parents each with children, 75 leaves each
-resolving to a real callable function, 74 of 74 exports claimed, 75 of 75 leaves
+Current state: **PASS, coherence 100.0 percent, assertions 140 of 140 at 100.0
+percent.** 132 nodes, 4 levels, 52 parents each with children, 80 leaves each
+resolving to a real callable function, 79 of 79 exports claimed, 80 of 80 leaves
 carrying a quality gate, typecheck clean, exit code 0.
 
 ## Two relations, deliberately not the same relation
@@ -27,7 +27,7 @@ carrying a quality gate, typecheck clean, exit code 0.
 The graph is built from both. Children roll up into their parent, so a parent is
 coherent only if every descendant is; and a dependency releases the children of
 whatever depends on it, so the traversal order is the representative's own day.
-The root `V1` cannot report coherent unless all 48 leaves did.
+The root `V1` cannot report coherent unless all 80 leaves did.
 
 ```
 V1
@@ -56,12 +56,12 @@ A run is coherent when all seven hold, and the gate fails closed otherwise:
 
 ## The quality gates
 
-`src/gates.ts` holds 129 assertions across the 75 leaves. Each one **calls the
+`src/gates.ts` holds 140 assertions across the 80 leaves. Each one **calls the
 function** the node names and checks the behaviour its requirement asks for, and
 each names the clause it is checking, so a red assertion points at a source line
 rather than at a stack trace. The gate runs *inside* the graph node, not beside
 it, so a parent rolls up the conjunction of its children and the root cannot
-report coherent unless all 89 passed.
+report coherent unless all 140 passed.
 
 `src/impl/` holds what the assertions call. Two kinds, marked per module:
 
@@ -145,9 +145,11 @@ The deck's own numbers are pinned in code. `PRODUCT_FAMILIES = 57` and
 `CATALOGUE_REFERENCES = 16000` are asserted by `R13.2`, so if the specification's
 figures ever drift back in, the gate goes red.
 
-77 of 84 nodes carry a source key. The other 7 carry a written derivation and are
-reported as warnings every run, because a requirement that rests only on my
-reasoning is a question for the client rather than a settled fact:
+123 of 132 nodes carry a source key. The other 9 carry a written derivation and
+are reported as warnings every run, because a requirement that rests only on my
+reasoning is a question for the client rather than a settled fact. The count and
+the table below are what the gate run reports; both were stale here and are the
+same drift the document itself carried until it started generating them:
 
 | Node | Function | Why it exists with no source |
 | --- | --- | --- |
@@ -158,6 +160,8 @@ reasoning is a question for the client rather than a settled fact:
 | `R3.6` | `pwa/plan.renderDay` | A reason computed and never rendered does not satisfy S6.1.4 |
 | `X4.b` | `pwa/offline.enqueue` | The drain has nothing to drain unless captures are queued |
 | `R7.3` | `n8n/service-memo.execute` | The memo is the one V1 path where the system acts outbound |
+| `R25.7` | `ops/metrics.newBaselineStore` | Sibling leaves run concurrently and P12 needs a baseline before any report, so the store is injected rather than a module singleton |
+| `R29.2` | `ops/run.newMeterStore` | Same reason: a shared ledger across concurrent nodes would make a cap breach unattributable |
 
 ## What reaching 100 percent changed in the design
 
@@ -183,7 +187,7 @@ the estimate instead of hiding inside somebody's day rate.
 | `src/tree.ts` | The tree: nodes, parents, execution dependencies, evidence |
 | `src/modules.ts` | The Node and React module map, layers, paths, exported signatures |
 | `src/impl/index.ts` | Reference implementations and contract doubles, plus the registry the graph resolves through |
-| `src/gates.ts` | 89 assertions, one gate per leaf, each naming its clause |
+| `src/gates.ts` | 140 assertions, one gate per leaf, each naming its clause |
 | `src/graph.ts` | Graph construction from both relations, the checks, the gate |
 | `src/index.ts` | Runner: tree render, findings, coherence, assertions, exit code |
 

@@ -76,9 +76,14 @@ architecture did not address; a phase with no node is a section written from
 imagination.
 
 **Source coverage.** Every requirement bearing slide of the proposal is claimed
-by at least one node. This is what grounding in the totality of the provided
-documents means operationally, and it is the check that found two slides nobody
-had read closely enough.
+by at least one node, and it is the check that found two slides nobody had read
+closely enough. **Read it as coverage of the document, not of its obligations.**
+It is measured per slide and a slide counts the moment one node cites it: `P13`
+and `P16` each clear it on a single citation, and `P13` is the Build investment
+slide. `P15` counted as covered while the three month warranty and critical
+security fixes without delay were carried in no node, no package and no figure.
+Those were found by reading the slide sentence by sentence, which is what the
+threshold cannot do.
 
 ## The two use cases
 
