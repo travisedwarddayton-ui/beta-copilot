@@ -1703,7 +1703,12 @@ PHASE_D = """
   <tr><td>State</td><td>Database for PostgreSQL flexible server: graph checkpoints, the approval
       ledger, the audit trail.</td></tr>
   <tr><td>Secrets</td><td>Key Vault with managed identity. No secret in an image, an environment
-      variable or the browser bundle.</td></tr>
+      variable or the browser bundle. S14.2 asks for one thing more than credential hygiene and it is
+      not a credential: <b>the sponsor's personal mobile number, used in demonstrations, must never
+      reach the public bundle, client code, browser logs or a committed file, verified before any
+      push.</b> That is personal data about a named individual rather than a secret, no node carries
+      it, and no gate checks it. It wants a pre push scan rather than a paragraph, and it is on the
+      framing agenda as one.</td></tr>
   <tr><td>Identity</td><td>Entra ID single sign on with multi factor authentication, P9. Delegated
       Graph scopes only, and <b>Mail.Send is not requested</b>, which the gate asserts by refusing that
       scope at the token exchange.</td></tr>
@@ -1852,7 +1857,12 @@ PHASE_F = """
   <tr><td class="n">At framing signature</td><td>Eight thousand euros, payable at signature and
       deducted from the Build package if the project is confirmed.</td></tr>
   <tr><td class="n">First week of September</td><td>Requirements interviews with Mathias and the pilot
-      representatives. The signed one page definition of a qualified appointment belongs here.</td></tr>
+      representatives. The signed one page definition belongs here, and S3.5 and S19.3 both say it
+      covers <b>two</b> metrics rather than one: a qualified appointment, which is K2, and a qualified
+      contact, which is the floor of four a day that node R1.3 plans against. The working days figure
+      is settled in the same signature, which is what closes the 220 against 214 conflict. <b>Signing
+      only the appointment definition would leave the planner measuring against an unagreed
+      number.</b></td></tr>
   <tr><td class="n">End of framing</td><td>Sprint 1 launch on the ProClient connector, firm quote and
       full contract.</td></tr>
   <tr><td class="n">Days 1 to 15</td><td>Field preparation and <b>baseline capture</b>. Node R25.6

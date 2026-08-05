@@ -48,6 +48,9 @@ REGISTER: dict[str, str] = {
     "four": "S3.4, class B visits per year, and the qualified contacts floor",
     "two": "S3.4, class C visits per year",
     "220": "S3.4, working days, pending the 214 alignment",
+    "214": "S3.5 and S18.6, the tournee sheet figure the signed definition must reconcile against "
+           "the 220 of S3.4. Named here rather than left implicit because the losing figure of a "
+           "declared conflict is still a figure the reader will meet in the specification",
     "four qualified contacts": "S3.4",
 
     # --- the plan and its dates
