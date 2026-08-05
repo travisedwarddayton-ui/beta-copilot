@@ -442,6 +442,9 @@ CONFLICTS = [
      "P4 against S2.1, and the proposal is the client facing document"),
     ("product families", "57 product families", "thirty product families",
      "P6 against S2.1, same rule"),
+    ("the connector fallback", "Power Automate", "holding pattern",
+     "P8 against S16.3 and S16.4, and the proposal governs, so the fallback that was sold is an "
+     "automated path rather than a folder someone retypes from"),
     ("working days", "220", "214",
      "S3.4 against the tournee sheet in S3.5, which says the signed definition "
      "fixes the number, so the document carries the open item"),

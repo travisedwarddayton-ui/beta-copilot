@@ -1803,6 +1803,21 @@ the client's favour today and in ours later.</b></p>
   voice loop, because the sponsor's model is bottom up through two respected representatives and a
   truncated opening sentence in a demonstration costs more than a month of roadmap. <b>They are
   independent, so run them in parallel from day one</b> rather than choosing.</div>
+<div class="seam"><div class="t">What the fallback actually is, because the sources do not agree</div>
+  P8 sells <b>a documented SharePoint and Power Automate fallback</b>. The specification describes
+  something weaker twice: S16.3 calls it a SharePoint holding pattern for notes and S16.4 calls it the
+  read only fallback. Node R15.2 carries the SharePoint half and nothing else, and until this paragraph
+  neither did this document.<br>
+  The proposal governs, so <b>the fallback we have sold is an automated path and not a folder</b>, and
+  the difference is not cosmetic. The fallback exists to protect the pilot date if the connector slips.
+  A holding pattern protects the date and breaks the promise underneath it, because during the fallback
+  period the representative is retyping the note into ProClient by hand, which is the exact pain the
+  engagement was bought to remove. It would also pollute the measurement: K1 counts administrative
+  minutes, so a fallback that restores manual entry moves the number the pilot is judged on, in the
+  wrong direction, for reasons that have nothing to do with the product.<br>
+  <b>Size the Power Automate flow inside the connector package rather than discovering it in Sprint 1.</b>
+  It is small, it is the difference between a fallback that holds the line and one that only holds the
+  date, and the IT meeting needs to know a Power Automate licence and a service account are in scope.</div>
 
 <h3>From effort to price, and the one input that is not ours to invent</h3>
 <p>The thread asked for the number and for pricing, W1 and W2. The effort above is an engineering

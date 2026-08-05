@@ -179,6 +179,8 @@ REGISTER: dict[str, str] = {
     "SAP": "P8 and E3",
     "Power BI": "P8 and P10",
     "SharePoint": "P8 and S6.2.3",
+    "Power Automate": "P8 \"a documented SharePoint and Power Automate fallback\". The specification "
+                      "describes only a SharePoint holding pattern at S16.3, and the proposal governs",
     "Microsoft": "P8 and E3",
     "Entra": "P9 and S14.1",
     "Azure": "E3 \"Azure\", the estate Beta already runs. The deck never names Azure anywhere; P8 "
