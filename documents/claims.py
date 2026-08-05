@@ -259,6 +259,29 @@ REGISTER: dict[str, str] = {
     # --- the group thread, which asked for these sections and creates no scope
     "New Now": "W7, and T:15 \"a quote for the development of such a tool from New Now\"",
 
+    # --- phrase anchors, pinned to the slide that actually carries them
+    # The tokenizer only surfaces numbers and names, so a distinctive phrase can
+    # be attributed to the wrong slide and nothing complains: the citation still
+    # resolves, it just resolves to the wrong place. verify_claims checks every
+    # register entry whether or not the tokenizer found it, so pinning the
+    # load bearing phrases here makes misattribution a build failure. This set
+    # exists because "hardened, secured production version" was cited to P5 and
+    # lives on P6.
+    "hardened, secured production version":
+        "P6 \"the hardened, secured production version\", the sentence that sets the build ambition",
+    "at cost conditions under NDA":
+        "P13 \"Exceptional at cost conditions under NDA\", the pricing posture the grid depends on",
+    "decisive first workstream":
+        "P8 \"the decisive first workstream of the project\", the ProClient connector",
+    "factual conversation":
+        "P12 \"a factual conversation, not an opinion\", the day ninety review",
+    "perpetual usage licence":
+        "P15 \"Perpetual usage licence granted to Beta France on full Build payment\"",
+    "flagship sales reference":
+        "P4 \"Beta France becomes the flagship sales reference\", what the at cost Build buys",
+    "two hours returned per representative per day":
+        "S1.2 \"two hours returned per representative per day\", the productivity objective",
+
     # --- identifiers and units, not quantities
     "001": "P1 \"PROP BETA 2026 001\", the proposal reference",
     "11": "the eleven Phase A steps, and the eleven work packages",

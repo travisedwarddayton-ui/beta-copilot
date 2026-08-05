@@ -927,8 +927,9 @@ computes and that refuses to report before a baseline exists.</p>
   <tr><th style="width:38mm">Business goal</th><th style="width:44mm">Driver behind it</th>
       <th>Measurable objective</th><th style="width:13mm">Source</th></tr>
   <tr><td><b>G1</b> More customer facing time per representative</td><td><b>D2</b> Transfer price
-      pressure cut headcount, so the remaining force absorbs more administration</td>
-      <td>Net selling time up, administrative hours per week down</td><td>P4, S2.4</td></tr>
+      pressure cut headcount and left the Country Manager carrying operational load, S2.4; the
+      administrative tax on the field force is what S2.5 sets out to reduce</td>
+      <td>Net selling time up, administrative hours per week down</td><td>P4, S2.4, S2.5</td></tr>
   <tr><td><b>G2</b> Free capacity converted into prospection</td><td><b>D3</b> The reseller base is
       passive, so growth must come from Beta initiated activity</td>
       <td>Qualified appointments per representative per day up against baseline</td><td>P12, S2.4</td></tr>
@@ -1031,8 +1032,9 @@ or a debate.</p>
       extract path agreed, and the meeting is not yet held. <b>This is the binding factor.</b> Hold the
       27 or 28 August meeting with the six instruction items prepared.</td></tr>
   <tr><td><b>Data readiness</b></td><td><b>Low</b></td><td>Contact data is fragmented across SAP,
-      ProClient and personal phones, S12.3, and ProClient write capability is unverified. Audit in
-      phase one; the connector spike verifies ingestion first.</td></tr>
+      ProClient, Outlook and personal phones, S12.3, and new contacts entered in ProClient do not flow
+      back to SAP. ProClient write capability is unverified. Audit in phase one; the connector spike
+      verifies ingestion first.</td></tr>
 </table>
 <div class="gate"><div class="t">What the readiness assessment changes</div>
   Ten factors are high or fair and two are low, and both low factors sit on the client side of the
@@ -1160,7 +1162,7 @@ about.</b> The document had the first and not the second.</p>
       <td>The IT meeting does not close the six instruction items.</td><td>27 or 28 August</td></tr>
 </table>
 <div class="seam"><div class="t">Where this standard and the proposal pull against each other</div>
-  SP says ship small, validate the most important assumption first, and keep initial investment low. P5
+  SP says ship small, validate the most important assumption first, and keep initial investment low. P6
   sells the opposite: a <b>hardened, secured production version</b>, fully integrated with the Beta
   information system. Both are right for their context and the tension is resolvable rather than
   fatal, because <b>the preversion already played the MVP role</b>: it is in the field and has been since
