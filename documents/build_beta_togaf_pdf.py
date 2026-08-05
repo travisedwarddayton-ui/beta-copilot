@@ -1442,8 +1442,10 @@ exactly three discovery questions and exactly two upsell paths. A slide claim be
 build cannot quietly miss.</p></div>
 
 <h3>The application layer, node by node</h3>
-<p>Eighty of the one hundred thirty two nodes touch the application layer, which is what a field
-application with a reasoning service behind it looks like when it is counted rather than described.</p>
+<p>""" + f"{len(nodes_in('C_APP', exclude_universal=False))} of the {len(INV)}" + """ nodes touch the
+application layer, which is what a field application with a reasoning service behind it looks like when
+it is counted rather than described. <b>Both figures are generated from the gate run</b>, so this
+sentence and the ADM coverage table cannot say different things.</p>
 """ + fn_table("C_APP") + """
 <div class="gate"><div class="t">Why these are graphs and not chained calls</div>
   A chain has nowhere to put a verification that can send the run backwards, no bounded retry, and
@@ -1562,8 +1564,10 @@ both come from the sources rather than from feel.</p>
   <tr><th style="width:40mm">Package</th><th style="width:38mm">Nodes</th>
       <th class="r" style="width:20mm">Person days</th><th>Dependency and the shape of the work</th></tr>
   <tr><td>Identity and adapter foundation</td><td>X1, X5, X2, R16, R17, R19</td><td class="r">18 to 26</td>
-      <td>None, starts first. Entra with MFA, on behalf of exchange, six adapters each with sample data and
-      a wiring stub, book ingest, Power BI read, the SAP extract study.</td></tr>
+      <td>None, starts first. Entra with MFA, on behalf of exchange, and the adapters this package owns,
+      each with sample data and a real wiring stub: the client book, the business registry, Power BI and
+      the SAP extract study. ProClient, OSRM, the catalogue and the equivalence set are built inside the
+      packages that need them and are costed there, not here.</td></tr>
   <tr><td>Planner: cadence, route, injection</td><td>R1, R2, R3</td><td class="r">15 to 22</td>
       <td>Adapters. Cadence debt and ranking, exact tour ordering, a self hosted OSRM instance, slack,
       injection with both guards, the deterministic plan key and its store.</td></tr>
