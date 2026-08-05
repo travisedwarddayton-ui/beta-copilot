@@ -1659,6 +1659,20 @@ note with the gap stated plainly rather than guessed. The French draft is checke
 before it becomes a mailbox draft, and nothing leaves without the approval. The note lands in
 SharePoint today and in ProClient once the connector passes acceptance, which is the same graph with a
 different terminal rather than a different graph.</p></div>
+<div class="seam"><div class="t">Which capture mode is the real one, from the ride along</div>
+  S6.2.1 permits two modes and node R4.1 implements both: the debrief after the visit, or during it
+  with the counterpart's consent, with the consent flag carried on the capture. <b>The field evidence
+  says only one of them will happen.</b> WK:107 is first hand, from a full day in the car with two
+  representatives: in Europe the conversation cannot be recorded, and the clients would not want it
+  anyway because what they talk about is family and friends as much as business. WK:113 gives the mode
+  that does work, recording everything from the previous visit on the drive to the next one, voice to
+  text on the fly.<br>
+  Nothing in the architecture changes, and that is the point: the consent flag exists so the in room
+  mode is an explicit opt in that leaves a trace, rather than a default. What changes is what we build
+  for and what we demonstrate. <b>The primary mode is a hands free dictation in a moving car</b>, which
+  is why S11.3 asks for one hand and background noise tolerance and why the turn machine is the widest
+  estimate in Phase E. Demonstrating an in room recorder to representatives who know their clients will
+  refuse it would spend the first impression S17.2 makes the whole adoption strategy rest on.</div>
 
 <div class="gviz"><div class="gt">graph.action &nbsp;<span>a spoken request becomes an approved action</span></div>
 """ + graph_action() + """
