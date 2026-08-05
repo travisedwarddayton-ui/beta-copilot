@@ -986,20 +986,65 @@ PHASE_E = """
   <tr><td><b>T4 industrialised</b></td><td>Swap points executed, options activated on decision, the
       reference packaged for the other subsidiaries.</td><td>Group decision</td></tr>
 </table>
-<h3>Work packages</h3>
+<h3>Work packages and effort</h3>
+<p>Effort is in person days and carries no rate, so the Build figure is one multiplication away and the
+rate stays a commercial decision rather than an engineering assumption. Two anchors ground the scale and
+both come from the sources rather than from feel.</p>
+<div class="io">
+  <div class="r"><div class="k">Anchor one</div><div>Two person days for a demonstrable slice: web
+  application with login, a voice note, a generated summary and prompted highlighting. Stated on the call
+  of 5 August, T:59 to T:61.</div></div>
+  <div class="r"><div class="k">Anchor two</div><div>Ten to fifteen person days for the ProClient write
+  back connector, from the specification's two to three week estimate at S16.4, carried into P11.</div></div>
+  <div class="r"><div class="k">Multiplier</div><div>A hardened capability costs roughly four times its
+  demonstrable version once tests, error paths, offline behaviour, the approval gate, audit and French
+  localisation are included. <b>This is the one assumption in the model</b> and it is the first thing to
+  validate against the first completed package.</div></div>
+</div>
 <table>
-  <tr><th style="width:44mm">Package</th><th>Nodes</th><th style="width:26mm">Dependency</th></tr>
-  <tr><td>Identity and adapter foundation</td><td>X1, X5, X2, R16, R17, R19</td><td>None. Starts first.</td></tr>
-  <tr><td>Planner: cadence, route, injection</td><td>R1, R2, R3</td><td>Adapters</td></tr>
-  <tr><td>Voice loop and the note contract</td><td>R4 family, C7, R5</td><td>None. Runs in parallel.</td></tr>
-  <tr><td>Catalogue and equivalence</td><td>R13</td><td>Catalogue adapter</td></tr>
-  <tr><td>Pre visit brief</td><td>R14</td><td>Planner, book and sales extracts</td></tr>
-  <tr><td>ProClient write back connector</td><td>R15</td><td><b>The decisive one</b></td></tr>
-  <tr><td>Microsoft 365 integration</td><td>R5.1, R9, R10</td><td>Identity</td></tr>
-  <tr><td>Security and compliance</td><td>R20, R21, R23, R24</td><td>Before production data</td></tr>
-  <tr><td>Measurement</td><td>R25</td><td>Before pilot day one</td></tr>
-  <tr><td>Reversibility and acceptance</td><td>R26, R28</td><td>Contractual, continuous</td></tr>
+  <tr><th style="width:40mm">Package</th><th style="width:38mm">Nodes</th>
+      <th class="r" style="width:20mm">Person days</th><th>Dependency and the shape of the work</th></tr>
+  <tr><td>Identity and adapter foundation</td><td>X1, X5, X2, R16, R17, R19</td><td class="r">18 to 26</td>
+      <td>None, starts first. Entra with MFA, on behalf of exchange, six adapters each with sample data and
+      a wiring stub, book ingest, Power BI read, the SAP extract study.</td></tr>
+  <tr><td>Planner: cadence, route, injection</td><td>R1, R2, R3</td><td class="r">15 to 22</td>
+      <td>Adapters. Cadence debt and ranking, exact tour ordering, a self hosted OSRM instance, slack,
+      injection with both guards, the deterministic plan key and its store.</td></tr>
+  <tr><td>Voice loop and the note contract</td><td>R4 family, C7, R5</td><td class="r">20 to 30</td>
+      <td>None, runs in parallel from day one. <b>The widest range in the table</b>, because the turn
+      machine on the representatives' actual handset is the largest technical unknown.</td></tr>
+  <tr><td>Catalogue and equivalence</td><td>R13</td><td class="r">10 to 15</td>
+      <td>Catalogue adapter. Promotions, family filtering, the equivalence dataset wired as one source of
+      truth, and the coverage report that names its gaps.</td></tr>
+  <tr><td>Pre visit brief</td><td>R14</td><td class="r">8 to 12</td>
+      <td>Planner plus the book and sales extracts. Four generators fanned out, assembled under the one
+      minute budget.</td></tr>
+  <tr><td>ProClient write back connector</td><td>R15</td><td class="r">10 to 15</td>
+      <td><b>The decisive one, and the anchored one.</b> Timeboxed against the SharePoint fallback so the
+      pilot date is never hostage to it.</td></tr>
+  <tr><td>Microsoft 365 integration</td><td>R5.1, R9, R10, R10.2</td><td class="r">12 to 18</td>
+      <td>Identity. Graph drafts, tasks, appointments, and the two way calendar reconciliation, which is
+      the part that always costs more than it looks.</td></tr>
+  <tr><td>Security and compliance</td><td>R20, R21, R23, R24</td><td class="r">10 to 14</td>
+      <td>Before production data. Encryption posture, environment separation, impact assessment support and
+      penetration test coordination. <b>The test itself is a third party cost, not person days.</b></td></tr>
+  <tr><td>Measurement and Run obligations</td><td>R25, R29, R30, R31</td><td class="r">10 to 14</td>
+      <td>Before pilot day one. Baseline capture, five indicators, inference metering, the monthly cap, the
+      quarterly report and per subsidiary sizing.</td></tr>
+  <tr><td>Reversibility and acceptance</td><td>R26, R28</td><td class="r">4 to 6</td>
+      <td>Contractual and continuous. Open format export and acceptance against named criteria.</td></tr>
+  <tr><td>Delivery, governance, training</td><td>P5, P13 commitments</td><td class="r">22 to 33</td>
+      <td>Roughly a fifth of the build. Project management, committees, formal acceptance, representative
+      and management training, guides and process documentation.</td></tr>
+  <tr><td><b>Build total</b></td><td></td><td class="r"><b>139 to 205</b></td>
+      <td><b>Call it 140 to 205 person days, excluding the penetration test.</b></td></tr>
 </table>
+<div class="gate"><div class="t">The coherence check that makes the range credible</div>
+  The proposal's own plan gives Sprint 1 at two to three weeks and then production use from day sixteen to
+  day sixty of the pilot, P11. A team of three to four over roughly twelve working weeks supplies about
+  180 to 240 person days. The estimate sits inside that envelope with room for the widest package to run
+  long, which is the check worth quoting: <b>the plan and the effort agree without either being bent to
+  fit the other.</b></div>
 <div class="gate"><div class="t">The sequencing judgement worth stating out loud</div>
   P11 puts the write back connector first because it is the commercial critical path: it unlocks data
   access and it is what the sponsor bought. The adoption critical path is different, and it is the
@@ -1034,6 +1079,47 @@ PHASE_F = """
   <tr><td class="n">Days 61 to 90</td><td>Quantified results and the presentation to Gruppo Beta
       leadership.</td></tr>
 </table>
+<h3>Resource profile</h3>
+<p>The same effort seen by role, so the shape of the team is visible rather than implied by a total.</p>
+<table>
+  <tr><th style="width:44mm">Role</th><th class="r" style="width:22mm">Person days</th>
+      <th class="r" style="width:20mm">Shape</th><th>What sits with them</th></tr>
+  <tr><td>Front end, React and the PWA</td><td class="r">45 to 65</td><td class="r">1 person</td>
+      <td>The four spaces, the turn machine outside render state, offline cache and queue, French
+      interface.</td></tr>
+  <tr><td>Back end and integration</td><td class="r">45 to 65</td><td class="r">1 person</td>
+      <td>The BFF, adapters, Graph, the connector, n8n, the approval ledger and audit.</td></tr>
+  <tr><td>Reasoning, LangGraph</td><td class="r">25 to 35</td><td class="r">0.5 to 1</td>
+      <td>The three graphs, grounding verification, the French date and copy rules.</td></tr>
+  <tr><td>Security and compliance</td><td class="r">10 to 14</td><td class="r">0.3</td>
+      <td>Encryption posture, environment separation, the assessment with the DPO, the IT meeting.</td></tr>
+  <tr><td>Delivery and governance</td><td class="r">22 to 33</td><td class="r">0.3</td>
+      <td>Committees, acceptance, training, documentation, the weekly indicator note.</td></tr>
+</table>
+<p>Three to four people over roughly twelve working weeks, with the reasoning role shareable once the
+graphs are stable. The Run stream needs a different and much smaller shape: an ongoing fraction of a
+person for fixes, security watch and minor evolutions against the twenty four business hour response
+the proposal commits to on P14, plus the monitoring that produces the quarterly usage report.</p>
+
+<h3>What is computed here, and what still needs a quote</h3>
+<table>
+  <tr><th style="width:36mm">Line</th><th style="width:22mm">State</th><th>Basis</th></tr>
+  <tr><td>Build effort</td><td><b>Computed</b>, 140 to 205 person days</td><td>Two anchors from the
+      sources, one stated multiplier, eleven packages, checked against the plan's own envelope.</td></tr>
+  <tr><td>Build price</td><td><b>Blocked</b></td><td>Needs the blended day rate. Not an engineering
+      number and deliberately not invented here.</td></tr>
+  <tr><td>Run, inference</td><td><b>Computed</b></td><td>Published per million token rates against the
+      volumes below. Metered and capped by nodes R29 and R30.</td></tr>
+  <tr><td>Run, hosting</td><td><b>Blocked</b></td><td>Azure footprint at ten users: Container Apps,
+      PostgreSQL flexible server, Front Door, the OSRM host. Needs a quote.</td></tr>
+  <tr><td>Run, European speech</td><td><b>Blocked</b></td><td>Per minute transcription and per character
+      synthesis, European hosted. Ask for the latency figure in the same conversation.</td></tr>
+  <tr><td>Run, maintenance</td><td><b>Blocked</b></td><td>A fraction of a person against the response
+      commitment. A rate decision rather than a sizing one.</td></tr>
+  <tr><td>Penetration test</td><td><b>Blocked</b></td><td>Third party, once before production data
+      access, P9.</td></tr>
+</table>
+
 <h3>The one cost line I can compute rather than quote</h3>
 <p>P14 carries an inference line at an amount per representative per month. From the published per
 million token rates and the volumes in the specification, at ten users:</p>
