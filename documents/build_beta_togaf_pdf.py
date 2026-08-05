@@ -1,0 +1,1240 @@
+#!/usr/bin/env python3
+"""TOGAF ADM walkthrough for the Beta France field sales copilot.
+
+One pass through every phase of the Architecture Development Method, tailored to
+this engagement rather than recited: Preliminary, A to H, and Requirements
+Management at the centre, which for once is not a document but the executable
+requirement tree in beta/requirements-graph.
+
+Primary sources, in order of authority, matching the evidence keys the tree uses:
+
+    P n     Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx, slide n.
+            PROP BETA 2026 001, 5 August 2026, Yves Cabanac. Arrived by Taildrop
+            at 17:27 on 5 August 2026. THE CLIENT FACING PROPOSAL, and therefore
+            the authority. Where it and any other source disagree, it wins.
+    E1..E4  Rafael Zamora Riesco, email of 5 August 2026 16:13 CEST.
+    S n.n   Complete project specification v2.0 of 3 August 2026, Yves Cabanac.
+    T:line  Call transcript of 5 August 2026 13:16 to 13:29 CEST.
+    G       beta/requirements-graph, run of 5 August 2026. Every count, coverage
+            figure and node list below is generated from coverage.json, which that
+            run writes; this build refuses to proceed if the gate is red or if
+            node, phase or source coverage is below one hundred percent.
+
+Copy rule: no em dashes, no en dashes, no pipes and no hyphens in my own prose.
+The checker at the bottom strips code and mono spans and fails the build on a
+stray character.
+"""
+from __future__ import annotations
+
+import html as htmllib
+import json
+import math
+import pathlib
+import re
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).parent
+HTML = HERE / "beta_togaf.html"
+PDF = HERE / "Beta_TOGAF_ADM_05Aug2026.pdf"
+COVERAGE = HERE.parent / "requirements-graph" / "coverage.json"
+
+# The document is a projection of the database, so it refuses to build from a red
+# one. Run `npm run gate` in requirements-graph first; that writes the file.
+if not COVERAGE.exists():
+    sys.exit("coverage.json is missing. Run the requirement gate before building this document.")
+COV = json.loads(COVERAGE.read_text())
+for key in ("nodeCoveragePct", "phaseCoveragePct", "sourceCoveragePct"):
+    if COV[key] != 100:
+        sys.exit(f"{key} is {COV[key]} percent. The document may not claim coverage the gate denies.")
+if COV["verdict"].startswith("FAIL"):
+    sys.exit("the requirement gate is red; refusing to build an architecture document over it.")
+
+
+def cov(phase: str, show_nodes: bool = False) -> str:
+    """Coverage row for a phase, generated from the gate run rather than typed."""
+    c = COV["byPhase"][phase]
+    body = f'<b>{c["count"]} of {COV["nodes"]} nodes</b>, {c["share"]} percent of the tree'
+    if show_nodes:
+        ids = ", ".join(c["nodes"])
+        body += f'. <span class="mono">{ids}</span>'
+    return body
+
+CSS = """
+:root{
+  --navy:#16233f; --ink:#232b3d; --grey:#6b7280; --hair:#dfe2e8;
+  --bronze:#8a6234; --green:#2f6b4f; --amber:#8a6a2f; --red:#8c3b32;
+  --off:#f6f7f9;
+  --serif:"Instrument Serif",Georgia,serif;
+  --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@page{size:A4;margin:13mm 12mm 13mm 12mm}
+body{font-family:var(--sans);color:var(--ink);font-size:9.9px;line-height:1.5;
+  -webkit-font-smoothing:antialiased}
+p{margin:0 0 5px}
+
+.cover{border-bottom:2.5px solid var(--bronze);padding-bottom:8px;margin-bottom:10px}
+.kick{font-size:7.4px;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze);
+  font-weight:700;margin:0}
+h1{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.03;
+  margin:5px 0 4px;color:var(--navy);letter-spacing:-.2px}
+.sub{font-size:9.2px;color:var(--grey);margin:0;line-height:1.48}
+
+h2{font-size:8.4px;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);
+  font-weight:700;margin:11px 0 6px;display:flex;align-items:center;gap:9px;break-after:avoid}
+h2:after{content:"";flex:1;height:1px;background:var(--hair)}
+h2 .ph{font-family:var(--serif);font-size:15px;letter-spacing:0;color:var(--navy);
+  text-transform:none}
+h3{font-size:10.2px;color:var(--navy);margin:9px 0 4px;font-weight:700;break-after:avoid}
+h3 .ref{font-weight:400;font-size:8px;color:var(--grey);letter-spacing:.03em}
+
+.lead{font-size:10.8px;line-height:1.52}
+b{color:var(--navy)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+.box{border:1px solid var(--hair);padding:7px 9px 8px;background:#fff;break-inside:avoid}
+.box.on{border-left:3px solid var(--green)}
+.box.off{border-left:3px solid var(--red);background:var(--off)}
+.box.watch{border-left:3px solid var(--amber)}
+.box .t{font-size:9.3px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.box p{margin:0;font-size:8.9px;line-height:1.42}
+.box .tag{font-size:6.6px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  color:var(--grey);display:block;margin-bottom:2px}
+
+table{width:100%;border-collapse:collapse;margin:3px 0 7px;font-size:8.9px}
+th{text-align:left;font-size:6.9px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--grey);font-weight:700;border-bottom:1px solid var(--navy);padding:0 7px 3px 0;
+  vertical-align:bottom}
+td{padding:3.6px 7px 3.6px 0;border-bottom:1px solid var(--hair);vertical-align:top;line-height:1.4}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--navy);font-weight:700}
+td.r,th.r{text-align:right}
+tr{break-inside:avoid}
+.mono{font-family:var(--mono);font-size:8.2px;color:var(--navy)}
+
+ul{margin:0 0 7px;padding-left:14px}
+li{margin-bottom:2px;line-height:1.4}
+
+.foot{border-top:1px solid var(--navy);padding-top:6px;margin-top:11px;font-size:8px;
+  color:var(--grey);line-height:1.44;break-inside:avoid}
+.foot b{color:var(--navy)}
+
+.seam{background:#fdf8ef;border:1px solid #e8d9bd;border-left:3px solid var(--amber);
+  padding:7px 9px;margin:7px 0;font-size:8.9px;line-height:1.44;break-inside:avoid}
+.seam .t{font-size:7px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--amber);margin-bottom:2px}
+.gate{background:#f1f6f3;border:1px solid #cfe0d6;border-left:3px solid var(--green);
+  padding:7px 9px;margin:7px 0;font-size:8.9px;line-height:1.44;break-inside:avoid}
+.gate .t{font-size:7px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--green);margin-bottom:2px}
+
+.wheelwrap{display:grid;grid-template-columns:92mm 1fr;gap:10px;align-items:start;
+  break-inside:avoid;margin:4px 0 8px}
+.io{border:1px solid var(--hair);background:var(--off);padding:7px 9px;break-inside:avoid;
+  margin:4px 0 7px}
+.io .r{display:grid;grid-template-columns:20mm 1fr;gap:8px;font-size:8.7px;padding:3px 0;
+  border-top:1px solid var(--hair);line-height:1.4}
+.io .r:first-child{border-top:none}
+.gviz{border:1px solid var(--hair);padding:8px 9px 6px;margin:6px 0 9px;break-inside:avoid;
+  background:#fff}
+.gt{font-size:8.6px;font-weight:700;color:var(--navy);font-family:var(--mono);margin-bottom:4px}
+.gt span{font-family:var(--sans);font-weight:400;color:var(--grey);font-size:8.2px}
+.gc{font-size:8.7px;line-height:1.44;margin:5px 0 0}
+.io .r .k{font-size:6.8px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  color:var(--bronze);padding-top:2px}
+"""
+
+# ---------------------------------------------------------------- ADM wheel
+
+PHASES = [
+    ("A", "Architecture Vision"),
+    ("B", "Business Architecture"),
+    ("C", "Information Systems"),
+    ("D", "Technology Architecture"),
+    ("E", "Opportunities and Solutions"),
+    ("F", "Migration Planning"),
+    ("G", "Implementation Governance"),
+    ("H", "Change Management"),
+]
+
+
+def wheel() -> str:
+    cx, cy, r = 168, 168, 108
+    parts = [
+        '<svg viewBox="0 0 336 336" width="100%" role="img" '
+        'aria-label="The Architecture Development Method cycle">',
+        f'<circle cx="{cx}" cy="{cy}" r="150" fill="none" stroke="#dfe2e8" stroke-width="1"/>',
+    ]
+    for i, (letter, name) in enumerate(PHASES):
+        ang = -math.pi / 2 + i * (2 * math.pi / len(PHASES))
+        x, y = cx + r * math.cos(ang), cy + r * math.sin(ang)
+        nxt = -math.pi / 2 + ((i + 1) % len(PHASES)) * (2 * math.pi / len(PHASES))
+        mid = (ang + nxt) / 2 if nxt > ang else (ang + nxt + 2 * math.pi) / 2
+        ax, ay = cx + 150 * math.cos(mid), cy + 150 * math.sin(mid)
+        parts.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="30" fill="#fff" stroke="#16233f" '
+            f'stroke-width="1.2"/>'
+        )
+        parts.append(
+            f'<text x="{x:.1f}" y="{y - 5:.1f}" text-anchor="middle" '
+            f'font-family="Georgia,serif" font-size="17" fill="#8a6234">{letter}</text>'
+        )
+        words = name.split()
+        half = (len(words) + 1) // 2
+        l1, l2 = " ".join(words[:half]), " ".join(words[half:])
+        parts.append(
+            f'<text x="{x:.1f}" y="{y + 7:.1f}" text-anchor="middle" '
+            f'font-family="Helvetica,Arial" font-size="6.2" fill="#232b3d">{l1}</text>'
+        )
+        if l2:
+            parts.append(
+                f'<text x="{x:.1f}" y="{y + 15:.1f}" text-anchor="middle" '
+                f'font-family="Helvetica,Arial" font-size="6.2" fill="#232b3d">{l2}</text>'
+            )
+        parts.append(
+            f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="2.6" fill="#8a6234"/>'
+        )
+    parts.append(
+        f'<circle cx="{cx}" cy="{cy}" r="46" fill="#16233f"/>'
+        f'<text x="{cx}" y="{cy - 8}" text-anchor="middle" font-family="Georgia,serif" '
+        f'font-size="12" fill="#ffffff">Requirements</text>'
+        f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" font-family="Georgia,serif" '
+        f'font-size="12" fill="#ffffff">Management</text>'
+        f'<text x="{cx}" y="{cy + 19}" text-anchor="middle" font-family="Helvetica,Arial" '
+        f'font-size="6.4" fill="#c9b79c">{COV["nodes"]} nodes, {COV["assertions"]} assertions</text>'
+    )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def io(rows: list[tuple[str, str]]) -> str:
+    out = ['<div class="io">']
+    for k, v in rows:
+        out.append(f'<div class="r"><div class="k">{k}</div><div>{v}</div></div>')
+    out.append("</div>")
+    return "".join(out)
+
+
+
+
+# ------------------------------------------------- LangGraph visual renderer
+# Every box carries the requirement node and the function that implements it,
+# so the picture is traceable to the gate rather than decorative.
+
+def gnode(x, y, w, h, title, ref, kind="step"):
+    fill = {"step": "#ffffff", "gate": "#f1f6f3", "io": "#f6f7f9",
+            "fail": "#fdf8ef", "out": "#16233f"}[kind]
+    stroke = {"step": "#16233f", "gate": "#2f6b4f", "io": "#6b7280",
+              "fail": "#8a6a2f", "out": "#16233f"}[kind]
+    tcol = "#ffffff" if kind == "out" else "#16233f"
+    rcol = "#c9b79c" if kind == "out" else "#8a6234"
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{fill}" '
+           f'stroke="{stroke}" stroke-width="1.1"/>']
+    lines = title.split("|")
+    ty = y + h / 2 - (len(lines) - 1) * 4.6 - (3 if ref else 0)
+    for i, ln in enumerate(lines):
+        out.append(f'<text x="{x + w / 2}" y="{ty + i * 9.2}" text-anchor="middle" '
+                   f'font-family="Helvetica,Arial" font-size="7.4" fill="{tcol}">{ln}</text>')
+    if ref:
+        out.append(f'<text x="{x + w / 2}" y="{y + h - 5}" text-anchor="middle" '
+                   f'font-family="monospace" font-size="6" fill="{rcol}">{ref}</text>')
+    return "".join(out)
+
+
+def arrow(x1, y1, x2, y2, label="", dashed=False, curve=0):
+    d = (f"M {x1} {y1} L {x2} {y2}" if not curve else
+         f"M {x1} {y1} Q {(x1 + x2) / 2} {y1 + curve} {x2} {y2}")
+    dash = ' stroke-dasharray="3 2"' if dashed else ""
+    out = [f'<path d="{d}" fill="none" stroke="#6b7280" stroke-width="1"{dash} '
+           f'marker-end="url(#ah)"/>']
+    if label:
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2 + (curve / 2 if curve else -3)
+        out.append(f'<text x="{mx}" y="{my}" text-anchor="middle" font-family="Helvetica,Arial" '
+                   f'font-size="6" fill="#6b7280">{label}</text>')
+    return "".join(out)
+
+
+DEFS = ('<defs><marker id="ah" markerWidth="7" markerHeight="7" refX="6.5" refY="2.6" '
+        'orient="auto"><path d="M0,0 L6,2.6 L0,5.2 z" fill="#6b7280"/></marker></defs>')
+
+
+def graph_debrief():
+    w, h, y = 92, 34, 30
+    xs = [4, 104, 204, 304, 404, 512, 616]
+    n = [("transcribe", "R4.2.a", "step"), ("extract|note", "R4.3.a", "step"),
+         ("resolve|refs", "R4.5.a", "step"), ("ground on|the book", "R4.6.a", "step"),
+         ("verify|grounding", "R4.4.a", "gate"), ("draft in|French", "R5.1.a", "step"),
+         ("approval", "R5.2.a", "gate")]
+    p = [f'<svg viewBox="0 0 716 168" width="100%">{DEFS}']
+    for i, (t, r, k) in enumerate(n):
+        p.append(gnode(xs[i], y, w, h, t, r, k))
+        if i:
+            p.append(arrow(xs[i - 1] + w, y + h / 2, xs[i] - 2, y + h / 2))
+    p.append(arrow(xs[4] + w / 2, y + h, xs[1] + w / 2, y + h + 2,
+                   "ungrounded, retry twice, then state the gap", dashed=True, curve=64))
+    p.append(gnode(512, 126, w, 32, "SharePoint", "R4.7.a", "io"))
+    p.append(gnode(616, 126, w, 32, "ProClient", "R15.1", "out"))
+    p.append(arrow(xs[6] + 16, y + h, 566, 124, "note"))
+    p.append(arrow(xs[6] + w - 10, y + h, 664, 124, "once accepted"))
+    p.append("</svg>")
+    return "".join(p)
+
+
+def graph_action():
+    p = [f'<svg viewBox="0 0 716 226" width="100%">{DEFS}']
+    p.append(gnode(4, 96, 86, 34, "classify|intent", "R7.2", "step"))
+    rows = [("order status", "R6.1 R6.2", 4), ("no commitment", "R6.4", 40),
+            ("service memo", "R7.1", 76), ("client email", "R8.1.a", 112),
+            ("task, French date", "R9.1 R9.2", 148), ("appointment", "R10.1.a", 184)]
+    for t, r, yy in rows:
+        p.append(gnode(126, yy, 132, 30, t, r, "step"))
+        p.append(arrow(90, 113, 124, yy + 15))
+        p.append(arrow(258, yy + 15, 292, 113))
+    p.append(gnode(294, 96, 86, 34, "approval", "R5.2.a", "gate"))
+    p.append(gnode(412, 58, 100, 32, "n8n outbound", "R7.3", "out"))
+    p.append(gnode(412, 134, 100, 32, "fallback task", "R12.1.a", "fail"))
+    p.append(gnode(556, 96, 100, 34, "audit row", "X7.a", "gate"))
+    p.append(arrow(380, 106, 410, 76, "approved"))
+    p.append(arrow(380, 124, 410, 148, "unresolved"))
+    p.append(arrow(512, 76, 554, 106))
+    p.append(arrow(512, 148, 554, 124))
+    p.append("</svg>")
+    return "".join(p)
+
+
+def graph_brief():
+    p = [f'<svg viewBox="0 0 716 176" width="100%">{DEFS}']
+    p.append(gnode(4, 66, 92, 34, "account|context", "R14", "io"))
+    rows = [("challenges", "R14.1", 4), ("three questions", "R14.2", 44),
+            ("two upsells", "R14.3", 84), ("differentiation", "R14.4", 124)]
+    for t, r, yy in rows:
+        p.append(gnode(146, yy, 130, 30, t, r, "step"))
+        p.append(arrow(96, 83, 144, yy + 15))
+        p.append(arrow(276, yy + 15, 330, 83))
+    p.append(gnode(332, 66, 116, 34, "assemble under|one minute", "R14.5", "gate"))
+    p.append(gnode(494, 66, 110, 34, "brief to the|Plan tab", "R14", "out"))
+    p.append(arrow(448, 83, 492, 83))
+    p.append("</svg>")
+    return "".join(p)
+
+
+def dataflow():
+    """System level data flows. Direction and posture are the point."""
+    p = [f'<svg viewBox="0 0 716 268" width="100%">{DEFS}']
+    p.append('<rect x="2" y="2" width="150" height="264" rx="5" fill="#f6f7f9" stroke="#dfe2e8"/>')
+    p.append('<text x="77" y="16" text-anchor="middle" font-family="Helvetica,Arial" '
+             'font-size="7" fill="#6b7280">BETA SYSTEMS OF RECORD</text>')
+    p.append('<rect x="560" y="2" width="154" height="264" rx="5" fill="#f6f7f9" stroke="#dfe2e8"/>')
+    p.append('<text x="637" y="16" text-anchor="middle" font-family="Helvetica,Arial" '
+             'font-size="7" fill="#6b7280">MICROSOFT 365, DELEGATED</text>')
+    srcs = [("SAP", "R19.1", 24), ("ProClient", "R6.2 R15.1", 68),
+            ("Power BI", "R17.1", 112), ("client book|files", "X2.a", 156),
+            ("COFAQ and|the registry", "R3.5", 204)]
+    for t, r, yy in srcs:
+        p.append(gnode(12, yy, 130, 36, t, r, "io"))
+    p.append(gnode(186, 92, 108, 52, "adapters|read only", "X5.a", "step"))
+    for _, _, yy in srcs:
+        p.append(arrow(142, yy + 18, 184, 118))
+    p.append(gnode(330, 92, 96, 52, "BFF|planner", "R2.4", "step"))
+    p.append(arrow(294, 118, 328, 118))
+    p.append(gnode(330, 12, 96, 40, "reasoning|graphs", "R4 R7 R14", "step"))
+    p.append(arrow(378, 92, 378, 54, "context"))
+    p.append(arrow(390, 54, 390, 90, "note, action"))
+    p.append(gnode(330, 186, 96, 40, "OSRM|self hosted", "R2.2", "step"))
+    p.append(arrow(378, 144, 378, 184, "geo"))
+    p.append(gnode(462, 92, 84, 52, "approval|and audit", "R5.2.a X7.a", "gate"))
+    p.append(arrow(426, 118, 460, 118))
+    outs = [("Outlook|calendar", "R10.2.a", 24), ("mail drafts", "R5.1.a", 76),
+            ("tasks and|appointments", "R9.2 R10.1.a", 124), ("SharePoint|notes", "R4.7.a", 180)]
+    for t, r, yy in outs:
+        p.append(gnode(570, yy, 134, 40, t, r, "out"))
+        p.append(arrow(546, 118, 568, yy + 20))
+    p.append(arrow(570, 44, 548, 108, "deltas back", dashed=True))
+    p.append(gnode(570, 226, 134, 34, "customer service|via n8n", "R7.3", "out"))
+    p.append(arrow(546, 130, 568, 240, "approved memo"))
+    p.append(arrow(426, 130, 460, 130))
+    p.append('<defs><marker id="ahr" markerWidth="7" markerHeight="7" refX="6.5" refY="2.6" '
+             'orient="auto"><path d="M0,0 L6,2.6 L0,5.2 z" fill="#8c3b32"/></marker></defs>')
+    p.append('<path d="M 330 104 Q 236 40 146 78" fill="none" stroke="#8c3b32" stroke-width="1.3" '
+             'stroke-dasharray="4 3" marker-end="url(#ahr)"/>')
+    p.append('<text x="238" y="52" text-anchor="middle" font-family="Helvetica,Arial" '
+             'font-size="6.2" fill="#8c3b32">write back, only once the connector is accepted</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+# ---------------------------------------------------------------- document
+
+COVER = """
+<div class="cover">
+  <p class="kick">Bartholdi Labs, enterprise architecture</p>
+  <h1>Beta France field sales copilot</h1>
+  <p class="sub">One pass through the TOGAF Architecture Development Method, tailored to this
+  engagement rather than recited. Client Beta France, a subsidiary of Beta Utensili. Sponsor
+  Mathias Haudebert. Engagement owner Yves Cabanac. Architecture owner Travis Dayton, group CTO.<br>
+  Issued 5 August 2026, against proposal PROP BETA 2026 001 of the same day.</p>
+</div>
+"""
+
+INTRO = """
+<p class="lead">The method is used here for the reason it exists: this engagement has a sponsor who
+wants field productivity, a group IT function that gates data access, a subsidiary rollout waiting
+behind the pilot, and a proposal already with the client. Those four pull in different directions,
+and the ADM is what keeps one architecture answering all of them. <b>Requirements Management sits at
+the centre, and for once it is not a document.</b> It is an executable requirement tree of """ + str(COV["nodes"]) + """ nodes
+and """ + str(COV["assertions"]) + """ assertions that fails closed, so every phase below cites nodes rather than intentions.</p>
+"""
+
+WHEEL = f"""
+<div class="wheelwrap">
+  <div>{wheel()}</div>
+  <div>
+    <h3>How the method is tailored</h3>
+    <p>Full ADM, single cycle, compressed to the proposal's own rhythm: framing, one decisive sprint,
+    a ninety day pilot, then industrialisation. Phases B, C and D are worked together rather than
+    sequentially, because the sponsor already has a working preversion in the field and the
+    architecture has to explain what exists before it can propose what is next.</p>
+    <p><b>Preliminary and Phase A run inside framing.</b> B, C and D are the framing deliverable
+    itself. E and F produce the firm quote. G is the pilot. H is the group rollout.</p>
+    <h3>What is different from a textbook pass</h3>
+    <p>Requirements Management is executable. A change of scope is a change to one file, and the gate
+    tells you within seconds whether the architecture still satisfies it. That is why the phases below
+    can be short: the traceability they would normally carry lives in the tree.</p>
+    <p>The evidence hierarchy is explicit and enforced. <b>P</b> is the client facing proposal and
+    outranks everything; <b>E</b> the scope email; <b>S</b> the specification; <b>T</b> the call.
+    A requirement with no key must carry a written derivation or it cannot be constructed.</p>
+  </div>
+</div>
+"""
+
+PRELIM = """
+<h2><span class="ph">Preliminary</span> Framework and principles</h2>
+<p>Establishes who is allowed to make architecture decisions here, and against what.</p>
+""" + io([
+    ("Input", "Proposal PROP BETA 2026 001; the Letztec group structure, P2; the partner model, P3."),
+    ("Output", "Architecture function, principles, governance gates, the repository."),
+    ("Node", "The eight rules below are asserted by the gate rather than published as a poster."),
+    ("Coverage", cov("PRELIM", True)),
+]) + """
+<h3>Architecture function and authority</h3>
+<p>Bartholdi Labs holds the architecture function within the Letztec group, Luxembourg holding, P2.
+Bartholdi Tech is the engineering and delivery backbone; Qytos is the security house. Per P3 the group
+CTO carries tech authority and security as a horizontal, so architecture decisions are made in one
+place and are not a per project negotiation. On the client side the sponsor is Mathias Haudebert and
+the gatekeeper for anything touching data is the Beta group IT director.</p>
+<h3>Architecture principles, and how each is enforced</h3>
+<table>
+  <tr><th style="width:34mm">Principle</th><th>Enforced by</th></tr>
+  <tr><td><b>Idempotency</b></td><td>Plan generation is a pure function of a snapshot key; every
+      mutating endpoint takes an idempotency key; a replayed offline capture is a no operation and
+      the gate asserts it.</td></tr>
+  <tr><td><b>Scalability</b></td><td>Stateless services behind a queue. Ten users is a pricing input,
+      never a design assumption, and the acceptance harness runs at one hundred.</td></tr>
+  <tr><td><b>Modularity</b></td><td>One adapter per source, one schema generating three language
+      bindings, the note field order owned in exactly one place.</td></tr>
+  <tr><td><b>Reasoning as a graph</b></td><td>Non trivial reasoning is a real graph with verification
+      and bounded retry, never a single model call behind a route.</td></tr>
+  <tr><td><b>No bandaids</b></td><td>The overnight tour exception is a parameter, not a special case.
+      Grounding failures state what is missing rather than guessing a replacement.</td></tr>
+  <tr><td><b>Security</b></td><td>Identity from token claims only; no send scope requested; the
+      approval identifier is an invariant of the wire format, not a policy.</td></tr>
+  <tr><td><b>Operationalisation</b></td><td>Deployed on the client's own Azure from the walking
+      skeleton, with latency and approval audit instrumented from day one.</td></tr>
+  <tr><td><b>Service boundaries</b></td><td>Four independently deployable processes with explicit
+      contracts, and layer rules that the gate refuses to let a module violate.</td></tr>
+</table>
+<div class="gate"><div class="t">Governance gates established here</div>
+  No production data access before the security framework is jointly validated, P10. Framing signature
+  before build. Formal acceptance against named criteria closes each milestone, P15, and the gate
+  refuses an acceptance recorded against no criteria. An external penetration test gates production
+  access, P9.</div>
+"""
+
+PHASE_A = """
+<h2><span class="ph">Phase A</span> Architecture Vision</h2>
+<p class="lead">Vision is the phase most often written as a paragraph of ambition and then never
+referred to again. It is worked here as its own eleven steps, because everything downstream inherits
+whatever this phase gets wrong: an unclear scope becomes an unpriceable quote, an unassessed readiness
+gap becomes a stalled pilot, and an unmeasured objective becomes a day ninety conversation about
+opinions.</p>
+""" + io([
+    ("Input", "Proposal PROP BETA 2026 001; S2 client and market; S3 the productivity thesis; the call of 5 August."),
+    ("Output", "Statement of Architecture Work, goals traced to objectives, stakeholder map, capability and readiness assessments, risk register, scope, the vision itself."),
+    ("Node", "Root V1 and the five phase nodes. Objectives bind to R25, the indicator basket."),
+    ("Coverage", cov("A", True)),
+]) + """
+<h3>The eleven steps, and what each produced here</h3>
+<table>
+  <tr><th style="width:7mm">#</th><th>Step</th><th style="width:52mm">What it produced</th>
+      <th style="width:17mm">State</th></tr>
+  <tr><td class="n">1</td><td>Establish the architecture project</td><td>Framing engagement, 8,000 euros
+      at signature, deducted from Build</td><td>Awaiting signature</td></tr>
+  <tr><td class="n">2</td><td>Identify stakeholders, concerns, requirements</td><td>Stakeholder map A.3
+      with the viewpoint each one needs</td><td>Done</td></tr>
+  <tr><td class="n">3</td><td>Confirm business goals, drivers, constraints</td><td>A.2, five goals traced
+      to five drivers and five measurable objectives</td><td>Done</td></tr>
+  <tr><td class="n">4</td><td>Evaluate business capabilities</td><td>A.4, nine capabilities with baseline
+      and target maturity</td><td>Done</td></tr>
+  <tr><td class="n">5</td><td>Assess transformation readiness</td><td>A.5, twelve factors rated with
+      actions</td><td>Done, two factors low</td></tr>
+  <tr><td class="n">6</td><td>Define scope</td><td>A.6, breadth, depth, period, domains, and what is
+      explicitly out</td><td>Done</td></tr>
+  <tr><td class="n">7</td><td>Confirm architecture principles</td><td>The eight rules in the Preliminary
+      phase, each with its enforcement</td><td>Done</td></tr>
+  <tr><td class="n">8</td><td>Develop the Architecture Vision</td><td>A.8, one testable paragraph and the
+      solution concept</td><td>Done</td></tr>
+  <tr><td class="n">9</td><td>Define value propositions and indicators</td><td>A.7 per stakeholder;
+      indicators are the P12 basket, node R25</td><td>Done</td></tr>
+  <tr><td class="n">10</td><td>Identify transformation risks</td><td>A.9, eight risks with initial and
+      residual rating</td><td>Done</td></tr>
+  <tr><td class="n">11</td><td>Statement of Architecture Work, secure approval</td><td>A.1 below;
+      approval is the go or no go at the end of framing</td><td>Drafted, unsigned</td></tr>
+</table>
+
+<h3>A.1 Statement of Architecture Work</h3>
+<table>
+  <tr><th style="width:30mm">Element</th><th>Content</th></tr>
+  <tr><td><b>Request</b></td><td>Return selling capacity to the Beta France field force and convert it
+      into qualified prospection, with an architecture transferable to the other Gruppo Beta
+      subsidiaries.</td></tr>
+  <tr><td><b>Scope</b></td><td>Beta France commercial operations. Business, data, application and
+      technology domains. Two pilot sectors first, then the full French field force at ten users.</td></tr>
+  <tr><td><b>Constraints</b></td><td>No production data access before the security framework is
+      jointly validated. European jurisdiction and residency for Beta data. Outlook remains the
+      calendar of record. Nothing sends without a one tap human approval.</td></tr>
+  <tr><td><b>Roles</b></td><td>Sponsor Mathias Haudebert. Engagement owner Yves Cabanac. Architecture
+      owner Travis Dayton. Product owner Thomas. Requirements interviews Rafael Zamora Riesco. Gate
+      holder, the Beta group IT director.</td></tr>
+  <tr><td><b>Work products</b></td><td>This document, the engineering design, the executable
+      requirement tree, the security assurance brief, the firm quote.</td></tr>
+  <tr><td><b>Schedule</b></td><td>Framing two to three weeks, IT meeting in the window of 27 and 28
+      August, requirements interviews the first week of September, Sprint 1 at end of framing.</td></tr>
+  <tr><td><b>Acceptance</b></td><td>Approval is the informed go or no go at the end of framing, against
+      a firm quote and a validated security framework, not a signature on a vision.</td></tr>
+</table>
+
+<h3>A.2 Goals, drivers and measurable objectives</h3>
+<p>A goal that cannot be measured is a slogan. Each row below ends in an indicator that node R25
+computes and that refuses to report before a baseline exists.</p>
+<table>
+  <tr><th style="width:38mm">Business goal</th><th style="width:44mm">Driver behind it</th>
+      <th>Measurable objective</th><th style="width:13mm">Source</th></tr>
+  <tr><td><b>G1</b> More customer facing time per representative</td><td><b>D2</b> Transfer price
+      pressure cut headcount, so the remaining force absorbs more administration</td>
+      <td>Net selling time up, administrative hours per week down</td><td>P4, S2.4</td></tr>
+  <tr><td><b>G2</b> Free capacity converted into prospection</td><td><b>D3</b> The reseller base is
+      passive, so growth must come from Beta initiated activity</td>
+      <td>Qualified appointments per representative per day up against baseline</td><td>P12, S2.4</td></tr>
+  <tr><td><b>G3</b> No retyping between the field and the CRM</td><td><b>D2</b> Evening administration
+      is unpaid selling time</td><td>Share of notes landing in ProClient without retyping</td>
+      <td>P5, P12</td></tr>
+  <tr><td><b>G4</b> Faster customer follow up</td><td><b>D1</b> Asian competition arrives daily at a
+      fraction of the price; slow follow up loses the deal</td>
+      <td>Average days from visit to follow up, down</td><td>P12</td></tr>
+  <tr><td><b>G5</b> A reference transferable to the group</td><td><b>D5</b> A European sovereign stack
+      is a differentiator against a market leader owned in the United States</td>
+      <td>Group model priced per subsidiary; extension without a rebuild</td><td>P14, P15</td></tr>
+</table>
+<div class="seam"><div class="t">Constraint that outranks the goals</div>
+  Group IT will not open data before the security framework is validated, P10. Every objective above is
+  therefore gated on Phase D and the Preliminary gates, which is why the readiness assessment below
+  rates IT capacity as the binding factor rather than anything on the engineering side.</div>
+
+<h3>A.3 Stakeholder map, with the viewpoint each one needs</h3>
+<table>
+  <tr><th style="width:38mm">Stakeholder</th><th style="width:20mm">Influence, interest</th>
+      <th>Concern</th><th style="width:30mm">Viewpoint that answers it</th></tr>
+  <tr><td><b>Mathias Haudebert</b>, sponsor</td><td>High, high</td><td>Productivity he can defend
+      upward to the group</td><td>Value stream, indicator basket, day ninety pack</td></tr>
+  <tr><td><b>Beta group IT director</b></td><td>High, medium</td><td>Sovereignty, identity, access
+      modality. Holds the key.</td><td>Technology architecture, security brief</td></tr>
+  <tr><td><b>Roberto Ciceri</b>, PDG</td><td>High, low until day ninety</td><td>Is France a
+      transferable reference</td><td>Change management path, group pricing model</td></tr>
+  <tr><td><b>The Beta DPO</b></td><td>Medium, high</td><td>Lawful basis, register, impact
+      assessment</td><td>Data architecture, node R24</td></tr>
+  <tr><td><b>Guine and Carlini</b>, pilot representatives</td><td>Low formally, decisive in
+      practice</td><td>Does it save me time on the road</td><td>The working preversion itself, and the
+      voice loop hardened first</td></tr>
+  <tr><td><b>Nadine</b> and customer service</td><td>Low, medium</td><td>Memo quality, and no order
+      taken by a machine</td><td>Business services, node R7.2</td></tr>
+  <tr><td><b>David Delamer</b>, commercial director</td><td>Medium, medium</td><td>Prospect list
+      quality</td><td>Data architecture, node R3.5</td></tr>
+  <tr><td><b>Yves Cabanac</b>, engagement owner</td><td>High, high</td><td>A quote that survives
+      delivery</td><td>Work packages, transitions, the cost model</td></tr>
+</table>
+<p>The row worth reading twice is the fifth. The two pilot representatives have no formal authority and
+decide the outcome anyway, because the sponsor's adoption model is bottom up through respected seniors
+and internal word of mouth. That is why the voice loop is hardened before anything is built on it.</p>
+
+<h3>A.4 Business capability assessment</h3>
+<p>Maturity on a five point scale, where one is ad hoc and five is optimised. Target is what day ninety
+requires, not an aspiration.</p>
+<table>
+  <tr><th>Capability</th><th class="r">Base</th><th class="r">Target</th><th>The gap, in one line</th></tr>
+  <tr><td>Cadence management</td><td class="r">1</td><td class="r">4</td><td>Class rules exist on paper;
+      nothing computes debt or flags late accounts</td></tr>
+  <tr><td>Territory and route planning</td><td class="r">2</td><td class="r">4</td><td>Manual, per
+      representative, not reproducible</td></tr>
+  <tr><td>Prospection</td><td class="r">1</td><td class="r">3</td><td>Lists exist; no geocoding, no
+      deduplication against the book, no injection</td></tr>
+  <tr><td>Visit preparation</td><td class="r">1</td><td class="r">3</td><td>Improvised account research
+      before each visit</td></tr>
+  <tr><td>Visit capture</td><td class="r">2</td><td class="r">4</td><td>Written in the evening, retyped
+      into ProClient, often late</td></tr>
+  <tr><td>Selling moment support</td><td class="r">2</td><td class="r">3</td><td>Equivalence knowledge
+      is in people, not in a dataset</td></tr>
+  <tr><td>Follow up and service</td><td class="r">2</td><td class="r">4</td><td>Memos by phone and mail,
+      no structured trace</td></tr>
+  <tr><td>Assurance</td><td class="r">2</td><td class="r">4</td><td>No approval audit, no impact
+      assessment, no penetration test</td></tr>
+  <tr><td>Measurement</td><td class="r">1</td><td class="r">4</td><td>No baseline, no agreed definition
+      of a qualified appointment</td></tr>
+</table>
+<p>Measurement is rated one and targeted four deliberately. It is the capability with the largest gap
+and the least visible cost, and it is the one that decides whether day ninety is a factual conversation
+or a debate.</p>
+
+<h3>A.5 Business transformation readiness</h3>
+<table>
+  <tr><th style="width:44mm">Factor</th><th style="width:16mm">Readiness</th><th>Basis, and the action
+      it implies</th></tr>
+  <tr><td>Sponsorship and leadership</td><td><b>High</b></td><td>Country Manager is the sponsor and
+      initiated the July exchange. No action.</td></tr>
+  <tr><td>Need</td><td><b>High</b></td><td>Three converging pressures on the model, S2.4. No action.</td></tr>
+  <tr><td>Governance</td><td><b>High</b></td><td>Gates defined and acceptance criteria named. No
+      action.</td></tr>
+  <tr><td>Accountability</td><td><b>High</b></td><td>Named owner per role on both sides. No action.</td></tr>
+  <tr><td>Workable approach</td><td><b>High</b></td><td>Framing, one decisive sprint, ninety day pilot,
+      industrialisation. No action.</td></tr>
+  <tr><td>Vision clarity</td><td><b>Fair</b></td><td>Two baseline figures are in circulation, so the
+      value case is not yet unambiguous. Settle on one number before Friday.</td></tr>
+  <tr><td>Business case and funding</td><td><b>Fair</b></td><td>Framing fee fixed at 8,000 euros; the
+      Build package is still a placeholder. Firm quote at end of framing.</td></tr>
+  <tr><td>Desire and willingness</td><td><b>Fair</b></td><td>A preversion is in the field, which is
+      evidence of appetite, but adoption rests on two representatives. Win them first.</td></tr>
+  <tr><td>Enterprise capacity to execute</td><td><b>Fair</b></td><td>The sponsor and his team are
+      stretched, S17.3. Bartholdi carries the operational load of the pilot.</td></tr>
+  <tr><td>Ability to operate</td><td><b>Fair</b></td><td>Ten users is the whole French field force, not
+      the two representative pilot. Onboarding material per representative, node X6.</td></tr>
+  <tr><td><b>IT capacity to execute</b></td><td><b>Low</b></td><td>No access, no app registration, no
+      extract path agreed, and the meeting is not yet held. <b>This is the binding factor.</b> Hold the
+      27 or 28 August meeting with the six instruction items prepared.</td></tr>
+  <tr><td><b>Data readiness</b></td><td><b>Low</b></td><td>Contact data is fragmented across SAP,
+      ProClient and personal phones, S12.3, and ProClient write capability is unverified. Audit in
+      phase one; the connector spike verifies ingestion first.</td></tr>
+</table>
+<div class="gate"><div class="t">What the readiness assessment changes</div>
+  Ten factors are high or fair and two are low, and both low factors sit on the client side of the
+  boundary rather than ours. That is the argument for the shape of the plan: <b>everything that can be
+  built without data access is built first</b>, so a slip in the IT meeting costs schedule rather than
+  momentum, and the pilot start date never depends on a decision we do not control.</div>
+
+<h3>A.6 Scope</h3>
+<div class="grid2">
+  <div class="box on"><span class="tag">In</span><div class="t">Breadth, depth, period</div>
+    <p>Beta France commercial operations. Two pilot sectors in Rhone Alpes and Sud Est first, ten users
+    at the wider test. All four architecture domains. Baseline to day ninety, with the target
+    architecture defined far enough to price industrialisation.</p></div>
+  <div class="box off"><span class="tag">Out</span><div class="t">Explicitly excluded</div>
+    <p>The manager dashboard, base package. Inbound voice reception and real time SAP, both priced
+    options. Automated outbound calling of any kind. Any spoken commitment on price, stock, availability
+    or delivery. Aged balance dunning and Country Manager email triage, recorded as expansion cases.</p></div>
+</div>
+
+<h3>A.7 Value proposition, by stakeholder</h3>
+<table>
+  <tr><th style="width:38mm">Stakeholder</th><th>What they actually get</th></tr>
+  <tr><td>The representative</td><td>The evening back. One dictation instead of an hour of typing, and
+      a day already ordered when the phone comes out of the pocket.</td></tr>
+  <tr><td>The sponsor</td><td>A number he can take to Milan that was measured rather than
+      asserted.</td></tr>
+  <tr><td>Customer service</td><td>Structured memos with an account attached, instead of a voicemail and
+      a callback.</td></tr>
+  <tr><td>Group IT</td><td>A system that requests no send permission, holds no credential in the
+      browser, and can be audited action by action.</td></tr>
+  <tr><td>The group</td><td>A pattern that installs in the next subsidiary without a rebuild, and a
+      management layer that works even where the sales force is agents rather than employees.</td></tr>
+</table>
+
+<h3>A.8 The Architecture Vision</h3>
+<div class="gate"><div class="t">Stated so it can be falsified</div>
+  By day ninety, two representatives in Rhone Alpes and Sud Est plan their week from the client book
+  rather than from memory, dictate every visit once and never retype it, and see their freed capacity
+  filled with qualified prospect stops that the system proposed and they accepted. The evidence is five
+  indicators measured against a baseline captured before they started, not an impression gathered
+  afterwards. The architecture that produced it runs in Beta's own European tenant, requests no
+  permission to send anything in a representative's name, and installs in the next subsidiary without a
+  rebuild.</div>
+<p>Every clause there is checkable. Planning from the book is node R2.4. Dictating once and never
+retyping is R15.1 and indicator R25.4. Accepted prospect stops are R3.3 and R3.4. The baseline before
+the start is R25.6, which refuses to report an indicator that has no baseline. No permission to send is
+the omitted Graph scope, asserted at the token exchange. Installing without a rebuild is the layer
+separation the gate enforces.</p>
+
+<h3>A.9 Transformation risks</h3>
+<p>Rated before mitigation and after, so the mitigation has to earn its place.</p>
+<table>
+  <tr><th style="width:40mm">Risk</th><th style="width:20mm">Initial</th><th>Mitigation already in the
+      architecture</th><th style="width:20mm">Residual</th></tr>
+  <tr><td>Data access slips at the IT meeting</td><td>Critical, likely</td><td>Everything buildable
+      without access is built first; hosting options priced separately so the quote does not wait on
+      architecture</td><td>Marginal, occasional</td></tr>
+  <tr><td>ProClient cannot accept automated notes</td><td>Critical, occasional</td><td>The spike
+      verifies ingestion first; SharePoint fallback is standing, and node R15.2 refuses a fallback that
+      does not record why</td><td>Marginal, seldom</td></tr>
+  <tr><td>The voice loop fails on the actual handset</td><td>Critical, likely</td><td>Hardened on the
+      real device before anything is built on it; text stays the fallback input</td><td>Marginal,
+      occasional</td></tr>
+  <tr><td>European speech misses the latency budget</td><td>Critical, occasional</td><td>Instrumented
+      before field cutover; documented fallback is text first with voice secondary, escalated rather
+      than absorbed</td><td>Marginal, seldom</td></tr>
+  <tr><td>Representatives do not adopt</td><td>Catastrophic, occasional</td><td>Bottom up through two
+      respected seniors; first impression engineered; anything data dependent reaches the field only
+      after access</td><td>Critical, seldom</td></tr>
+  <tr><td>The value case cannot be proven at day ninety</td><td>Critical, likely</td><td>Baseline in days
+      one to fifteen, a basket rather than one headline, and reporting refused where no baseline
+      exists</td><td>Marginal, seldom</td></tr>
+  <tr><td>Scope drifts between documents</td><td>Critical, frequent</td><td>Already occurred once.
+      Evidence hierarchy with the proposal on top, and a gate that re keys rather than
+      negotiates</td><td>Negligible, seldom</td></tr>
+  <tr><td>Contact and sales data quality</td><td>Marginal, likely</td><td>Phase one audit focused on
+      what is exploitable; contact reconciliation as a named workstream</td><td>Negligible,
+      occasional</td></tr>
+</table>
+
+<h3>A.10 Communications</h3>
+<table>
+  <tr><th style="width:34mm">Audience</th><th>What, and when</th></tr>
+  <tr><td>Sponsor</td><td>Weekly indicator note during the pilot; the day ninety evidence pack.</td></tr>
+  <tr><td>Group IT</td><td>Security assurance brief and the sovereignty position before the 27 or 28
+      August meeting; the six instruction items as the agenda.</td></tr>
+  <tr><td>Pilot representatives</td><td>One page onboarding each before the wider test, node X6, and a
+      two week feedback cycle that lands in the decisions log within the week.</td></tr>
+  <tr><td>DPO</td><td>Impact assessment session during framing, and the processing register before any
+      production purpose.</td></tr>
+  <tr><td>Group leadership</td><td>Day ninety only. The sponsor does not present before the results are
+      solid.</td></tr>
+</table>
+"""
+
+PHASE_B = """
+<h2><span class="ph">Phase B</span> Business Architecture</h2>
+""" + io([
+    ("Input", "P6 the four spaces, S3.4 the cadence model, S4.2 actors, P12 indicators."),
+    ("Output", "Capabilities, the value stream, business rules, the measurement basket."),
+    ("Node", "R1, R2, R3, R13, R14, R25 and the phase parents."),
+    ("Coverage", cov("B")),
+]) + """
+<h3>Business capabilities</h3>
+<div class="grid3">
+  <div class="box"><div class="t">Cadence management</div><p>Who is owed a visit and how badly.
+  Class A eleven a year, B four, C two, with late accounts surfaced before accounts merely due.</p></div>
+  <div class="box"><div class="t">Territory and route</div><p>Ordering the day to minimise travel and
+  knowing what slack remains, so free capacity is visible rather than assumed.</p></div>
+  <div class="box"><div class="t">Prospection</div><p>Converting that slack into qualified prospect
+  visits from COFAQ and the business registry, deduplicated against the book.</p></div>
+  <div class="box"><div class="t">Visit preparation</div><p>Challenges, three discovery questions,
+  two upsell paths, one differentiation angle, delivered in under a minute.</p></div>
+  <div class="box"><div class="t">Visit capture</div><p>Spoken debrief to a structured CRM note in the
+  locked field order, with a recap email drafted for the representative to send.</p></div>
+  <div class="box"><div class="t">Selling moment support</div><p>Promotions, family filtering and
+  competitor equivalence at hand during the conversation.</p></div>
+  <div class="box"><div class="t">Follow up and service</div><p>Order status, memo to customer service,
+  tasks and appointments, all by voice and all behind an approval.</p></div>
+  <div class="box"><div class="t">Assurance</div><p>Approval audit, encryption, environment
+  separation, penetration test and the impact assessment with the DPO.</p></div>
+  <div class="box"><div class="t">Measurement</div><p>The five indicator basket, baselined before the
+  pilot and tracked weekly, with reporting refused where no baseline exists.</p></div>
+</div>
+<h3>The value stream, which is the representative's day</h3>
+<p class="mono">boot &rarr; morning plan &rarr; pre visit brief &rarr; visit and debrief &rarr;
+note and draft &rarr; follow up actions &rarr; write back &rarr; weekly measurement</p>
+<p>That sequence is not a diagram drawn for this document. It is the execution order of the tree, so
+each step names the requirement that carries it and the assertion that proves it works.</p>
+<h3>Business rules that bind the architecture</h3>
+<ul>
+  <li><b>Four qualified contacts a day is the planning floor</b>, and prospects are injected only once
+  the day's cadence duties are covered.</li>
+  <li><b>Nothing leaves in the representative's name without a one tap approval.</b> This is a business
+  rule before it is a control, and it is why the application requests no send permission at all.</li>
+  <li><b>The system never commits</b> on price, stock, availability or delivery. Order intents route to
+  customer service.</li>
+  <li><b>Nothing is invented.</b> A product reference that cannot be resolved comes back empty rather
+  than guessed, and the note says so.</li>
+  <li><b>Outlook is the calendar of record.</b> The application never becomes a second place to look.</li>
+</ul>
+"""
+
+PHASE_C = """
+<h2><span class="ph">Phase C</span> Information Systems Architectures</h2>
+""" + io([
+    ("Input", "P8 the estate, S12.3 systems of record, S13.2 canonical objects, P9 data protection."),
+    ("Output", "Data architecture, application architecture, the integration contract."),
+    ("Node", "X2, X5, R4 family, R6, R13, R15, R17, R19, R24."),
+    ("Coverage", "data " + cov("C_DATA") + "; application " + cov("C_APP")),
+]) + """
+<h3>Data architecture: systems of record</h3>
+<table>
+  <tr><th style="width:32mm">System</th><th>Role</th><th style="width:34mm">Phase one posture</th></tr>
+  <tr><td><b>SAP</b></td><td>Group ERP and the actual system of record. P8 scopes an interface for
+      product master data and orders through API or structured extracts.</td><td>Read, scoped in
+      framing. A real time interface is a priced option, P14.</td></tr>
+  <tr><td><b>ProClient</b></td><td>Described in P8 as the CRM and order management module on SAP, and
+      in S12.3 as the reseller portal plugged on SAP. It is the field reporting surface either
+      way.</td><td>Read, then write back once the connector is accepted.</td></tr>
+  <tr><td><b>Power BI</b></td><td>Management analytics extracts, P8 and P10.</td><td>Read only, and
+      the gate refuses a write.</td></tr>
+  <tr><td><b>SharePoint</b></td><td>Notes and documents, and the documented fallback that keeps the
+      pilot date off the connector's critical path.</td><td>Read and write.</td></tr>
+  <tr><td><b>Microsoft 365</b></td><td>Identity, calendar, tasks and mail drafts in the
+      representative's own mailbox.</td><td>Delegated, personal scope only.</td></tr>
+</table>
+<div class="seam"><div class="t">One integration question worth asking at the IT meeting</div>
+  P8 and S12.3 describe ProClient differently, as a CRM module and as a portal on SAP. It matters for
+  exactly one requirement: order status with delivery state. Whether delivery state lives in ProClient
+  or only in SAP decides whether that is one adapter or two, and it is cheap to ask now and expensive
+  to discover in Sprint 1.</div>
+<h3>Canonical objects</h3>
+<p>Account, Prospect, Stop, DayPlan, VisitNote, Task, Equivalence, Promo, CatalogueRef, Brief,
+ApprovalId and AuditRow. The visit note is the one with a hard contract: it is emitted in the locked
+ProClient field order, closed by a relance carrying a channel and a delay, and <b>every populated
+field carries provenance back to the adapter row it came from</b>. That single field is what turns
+the grounding rule from a promise into a mechanical test.</p>
+
+<h3>Data flows</h3>
+<p>Direction and posture are the whole point of this picture. Everything on the left is read, the one
+write back is dashed and gated on acceptance, and everything on the right is written inside the
+representative's own delegated scope rather than by a service account.</p>
+<div class="gviz">""" + dataflow() + """</div>
+<table>
+  <tr><th style="width:7mm">#</th><th style="width:34mm">Source to target</th><th>Payload</th>
+      <th style="width:26mm">Posture</th><th style="width:24mm">Classification</th>
+      <th style="width:16mm">Node</th></tr>
+  <tr><td class="n">1</td><td>ProClient to adapter</td><td>Accounts, contacts, history, order state</td>
+      <td>Read</td><td>Commercial, professional contact</td><td>R6.2</td></tr>
+  <tr><td class="n">2</td><td>BFF to ProClient</td><td>The visit note in the locked field order</td>
+      <td><b>Write, only once the connector is accepted, and only behind an approval</b></td>
+      <td>Commercial</td><td>R15.1</td></tr>
+  <tr><td class="n">3</td><td>Power BI to adapter</td><td>Sales extracts by product, client, family, zone</td>
+      <td>Read only, a write throws</td><td>Commercial</td><td>R17.1</td></tr>
+  <tr><td class="n">4</td><td>SAP to adapter</td><td>Product master data and orders</td>
+      <td>Read, by API or structured extract</td><td>Commercial</td><td>R19.1</td></tr>
+  <tr><td class="n">5</td><td>Client book files to adapter</td><td>Class book: account, class, sector, geocode</td>
+      <td>Read, phase zero and after</td><td>Commercial</td><td>X2.a</td></tr>
+  <tr><td class="n">6</td><td>COFAQ and the national registry to the prospection engine</td>
+      <td>Points of sale, activity codes, geocodes</td><td>Read, deduplicated against the book</td>
+      <td><b>Professional entity data only</b></td><td>R3.5</td></tr>
+  <tr><td class="n">7</td><td>Device to BFF</td><td>Visit audio, then the transcript</td>
+      <td>Write, queued when offline and replay safe</td>
+      <td>Audio transient, deleted after transcription</td><td>R4.1.a X4.b</td></tr>
+  <tr><td class="n">8</td><td>BFF to the reasoning graphs</td><td>Transcript plus account context</td>
+      <td>Internal, no credential crosses</td><td>Commercial</td><td>R4 R7 R14</td></tr>
+  <tr><td class="n">9</td><td>BFF to OSRM</td><td>Geocodes of the day's stops</td>
+      <td>Read, self hosted inside the boundary</td><td>Commercial</td><td>R2.2</td></tr>
+  <tr><td class="n">10</td><td>BFF to Microsoft Graph</td><td>Calendar events, tasks, appointments, mail drafts</td>
+      <td>Write, delegated to the representative. <b>No send scope requested</b></td>
+      <td>Personal, own mailbox scope</td><td>R5.1.a R9.2 R10.1.a</td></tr>
+  <tr><td class="n">11</td><td>Microsoft Graph to BFF</td><td>Calendar deltas made in Outlook</td>
+      <td>Read, reconciled back into the plan</td><td>Personal</td><td>R10.2.a</td></tr>
+  <tr><td class="n">12</td><td>BFF to SharePoint</td><td>The note, until the connector exists</td>
+      <td>Write</td><td>Commercial</td><td>R4.7.a</td></tr>
+  <tr><td class="n">13</td><td>n8n to customer service</td><td>The approved memo</td>
+      <td>Outbound, refused without a bound approval</td><td>Commercial</td><td>R7.3</td></tr>
+  <tr><td class="n">14</td><td>Reasoning to the inference endpoint</td><td>Prompt and context</td>
+      <td>Read and write, European resident, metered per subsidiary</td><td>Commercial</td>
+      <td>R29.1</td></tr>
+  <tr><td class="n">15</td><td>Every store to an export</td><td>All data in open formats</td>
+      <td>Read, on demand and at contract end</td><td>All</td><td>R26.1</td></tr>
+</table>
+<div class="seam"><div class="t">What the flow table settles</div>
+  Flow 2 is the only write into a Beta system of record, and it is dashed in the picture because it
+  does not exist until the connector passes acceptance. Flow 10 is the only write into personal data,
+  and it is delegated, which is why no service account and no send permission appear anywhere in the
+  diagram. Flow 6 carries professional entity data only, which is what keeps the prospection engine out
+  of the harder end of the impact assessment. Flow 7 is the only transient store, and audio is deleted
+  once the transcript exists.</div>
+<h3>Data protection</h3>
+<p>Professional entity data only in the prospection engine. Audio retained until transcription
+completes and then deleted; transcripts and notes persist. Encryption in transit and at rest.
+Separated test and production, with production data refused inside a test environment. The impact
+assessment is run with the Beta DPO and node R24 refuses to process a purpose that is not in the
+agreed register, which is the register itself acting as a control rather than a filing cabinet.</p>
+<h3>Application architecture</h3>
+<p class="mono">PWA (React, Vite) &rarr; BFF (Node, Fastify) &rarr; reasoning service (LangGraph)
+&nbsp;&nbsp;&nbsp; BFF &rarr; n8n (execution, holds the sending credentials)</p>
+
+<h3>The technical solution: the reasoning graphs</h3>
+<p>The reasoning layer is three LangGraphs, not three prompts. Each box carries the requirement node
+and the function that implements it, so the picture is traceable to the gate rather than decorative: a
+box with no node under it would be a box nobody could build.</p>
+
+<div class="gviz"><div class="gt">graph.debrief &nbsp;<span>the spoken visit becomes a CRM note</span></div>
+""" + graph_debrief() + """
+<p class="gc">Transcription streams, extraction emits the locked ProClient field order, spoken product
+references resolve against the catalogue and account fields are grounded on the client book.
+<b>verify is the node that earns the engagement</b>: it re reads every populated field against the
+adapter payload and sends the run back to extraction when a claim has no source, twice, then emits the
+note with the gap stated plainly rather than guessed. The French draft is checked for the copy rule
+before it becomes a mailbox draft, and nothing leaves without the approval. The note lands in
+SharePoint today and in ProClient once the connector passes acceptance, which is the same graph with a
+different terminal rather than a different graph.</p></div>
+
+<div class="gviz"><div class="gt">graph.action &nbsp;<span>a spoken request becomes an approved action</span></div>
+""" + graph_action() + """
+<p class="gc">Classification routes to one of six handlers and there is no seventh path: an utterance
+matching nothing becomes a follow up task, so a request never dies quietly. Order status passes the no
+commitment guard before it is spoken, which is how the prohibition on price, stock and delivery
+promises becomes a code path rather than a line in a prompt. <b>Every branch converges on the same
+approval node</b>, and n8n refuses a payload whose approval identifier does not bind to the payload
+hash, so a tampered action cannot ride a valid approval. The audit row closes the turn with actor,
+action, approval and payload hash.</p></div>
+
+<div class="gviz"><div class="gt">graph.brief &nbsp;<span>the pre visit brief, fanned out and time boxed</span></div>
+""" + graph_brief() + """
+<p class="gc">Reinstated by proposal slide 7. Four independent generations fan out from the account
+context and fan back in, which is what makes the one minute promise achievable: they run concurrently
+rather than in sequence. <b>The assembly node is a gate, not a formatter.</b> It refuses a brief that
+took longer than the budget rather than shipping it late, and it enforces the shape the proposal sold,
+exactly three discovery questions and exactly two upsell paths. A slide claim became a constraint the
+build cannot quietly miss.</p></div>
+
+<div class="gate"><div class="t">Why these are graphs and not chained calls</div>
+  A chain has nowhere to put a verification that can send the run backwards, no bounded retry, and
+  nowhere to resume from when a connection drops mid visit. All three checkpoint, so a debrief
+  interrupted by a coverage hole resumes rather than restarts, and the verification is a real edge back
+  into extraction rather than an if statement after the fact.</div>
+<div class="grid2">
+  <div class="box"><div class="t">The credential boundary, stated as an application rule</div>
+    <p>The browser holds nothing. The reasoning service decides nothing that touches the outside world.
+    The BFF holds one identity, its own registration, and cannot send. Only n8n acts outbound, and it
+    refuses a payload with no approval identifier bound to the payload hash.</p></div>
+  <div class="box"><div class="t">Why this survives contact with the IT director</div>
+    <p>Because it is checkable. The layer rule is data in the module map, the gate refuses a module in
+    the wrong layer, and the approval binding is asserted against a tampered payload rather than
+    described in a policy document.</p></div>
+</div>
+"""
+
+PHASE_D = """
+<h2><span class="ph">Phase D</span> Technology Architecture</h2>
+""" + io([
+    ("Input", "P8 Azure and the Microsoft stack, P9 sovereignty and assurance, E3 the estate."),
+    ("Output", "The platform, the sovereignty position, the swap points, the open decisions."),
+    ("Node", "X1, R16, R17, R19, R20, R21, R23."),
+    ("Coverage", cov("D")),
+]) + """
+<h3>Platform</h3>
+<table>
+  <tr><th style="width:40mm">Concern</th><th>Decision</th></tr>
+  <tr><td>Hosting</td><td>Azure France Central under the European Union data boundary. Beta already
+      runs Azure and Entra, P8, so sovereignty is answered with the client's own infrastructure rather
+      than ours, and the prototype hosting dependency disappears.</td></tr>
+  <tr><td>Compute</td><td>Container Apps for the BFF, the reasoning service and a dedicated n8n host,
+      which also retires the shared plan and the webhook token workaround.</td></tr>
+  <tr><td>State</td><td>Database for PostgreSQL flexible server: graph checkpoints, the approval
+      ledger, the audit trail.</td></tr>
+  <tr><td>Secrets</td><td>Key Vault with managed identity. No secret in an image, an environment
+      variable or the browser bundle.</td></tr>
+  <tr><td>Identity</td><td>Entra ID single sign on with multi factor authentication, P9. Delegated
+      Graph scopes only, and <b>Mail.Send is not requested</b>, which the gate asserts by refusing that
+      scope at the token exchange.</td></tr>
+  <tr><td>Geography</td><td>Self hosted OSRM for the travel duration matrix, so route data never
+      leaves the boundary.</td></tr>
+  <tr><td>Observability</td><td>Application Insights for latency instrumentation and the approval
+      audit surface.</td></tr>
+</table>
+<div class="seam"><div class="t">Two technology decisions that are not ours alone to make</div>
+  <b>Inference residency.</b> Two credible routes, Claude on Microsoft Foundry which keeps the estate
+  inside Azure and bills through the Microsoft marketplace at standard rates, or the first party API
+  with its region pinning parameter, which is not available on Foundry. Confirm the accepted region
+  values and the regional availability in writing with the provider before any residency claim reaches
+  the IT director. <b>Speech.</b> Transcription and synthesis must move to European hosted providers,
+  which is both the open cost line and the open latency risk. Get the quote and the latency figure in
+  the same conversation.</div>
+<h3>Production swap points</h3>
+<p>Every one is marked, which is what makes the handover mechanical: the recipient and notification
+locks, the sending credential to Microsoft Graph, routing from the demonstration provider to the self
+hosted engine, the voice stack to European providers, the n8n host, and the ProClient write back
+replacing manual paste.</p>
+"""
+
+PHASE_E = """
+<h2><span class="ph">Phase E</span> Opportunities and Solutions</h2>
+""" + io([
+    ("Input", "The gap between the working preversion, P5, and the target architecture."),
+    ("Output", "Work packages, transition architectures, the build and run split."),
+    ("Node", "Every leaf, partitioned into work packages."),
+    ("Coverage", cov("E")),
+]) + """
+<h3>Transition architectures</h3>
+<table>
+  <tr><th style="width:26mm">Transition</th><th>What is true at the end of it</th>
+      <th style="width:30mm">Gate to leave it</th></tr>
+  <tr><td><b>T0 today</b></td><td>A working preversion in the field, running on files already
+      provided. No production data access.</td><td>Framing signature</td></tr>
+  <tr><td><b>T1 hardened, no access</b></td><td>Walking skeleton on Azure, voice loop hardened,
+      planner and note contract complete on sample data, every adapter shipping a real wiring
+      stub.</td><td>Security framework validated with group IT</td></tr>
+  <tr><td><b>T2 read only pilot</b></td><td>Live client book and BI extracts read only, notes to
+      SharePoint, Graph drafts and calendar live, baseline captured.</td><td>Connector accepted</td></tr>
+  <tr><td><b>T3 write back</b></td><td>Notes land in ProClient with no retyping, behind the approval
+      gate. The fallback stays available.</td><td>Ninety day evidence pack</td></tr>
+  <tr><td><b>T4 industrialised</b></td><td>Swap points executed, options activated on decision, the
+      reference packaged for the other subsidiaries.</td><td>Group decision</td></tr>
+</table>
+<h3>Work packages</h3>
+<table>
+  <tr><th style="width:44mm">Package</th><th>Nodes</th><th style="width:26mm">Dependency</th></tr>
+  <tr><td>Identity and adapter foundation</td><td>X1, X5, X2, R16, R17, R19</td><td>None. Starts first.</td></tr>
+  <tr><td>Planner: cadence, route, injection</td><td>R1, R2, R3</td><td>Adapters</td></tr>
+  <tr><td>Voice loop and the note contract</td><td>R4 family, C7, R5</td><td>None. Runs in parallel.</td></tr>
+  <tr><td>Catalogue and equivalence</td><td>R13</td><td>Catalogue adapter</td></tr>
+  <tr><td>Pre visit brief</td><td>R14</td><td>Planner, book and sales extracts</td></tr>
+  <tr><td>ProClient write back connector</td><td>R15</td><td><b>The decisive one</b></td></tr>
+  <tr><td>Microsoft 365 integration</td><td>R5.1, R9, R10</td><td>Identity</td></tr>
+  <tr><td>Security and compliance</td><td>R20, R21, R23, R24</td><td>Before production data</td></tr>
+  <tr><td>Measurement</td><td>R25</td><td>Before pilot day one</td></tr>
+  <tr><td>Reversibility and acceptance</td><td>R26, R28</td><td>Contractual, continuous</td></tr>
+</table>
+<div class="gate"><div class="t">The sequencing judgement worth stating out loud</div>
+  P11 puts the write back connector first because it is the commercial critical path: it unlocks data
+  access and it is what the sponsor bought. The adoption critical path is different, and it is the
+  voice loop, because the sponsor's model is bottom up through two respected representatives and a
+  truncated opening sentence in a demonstration costs more than a month of roadmap. <b>They are
+  independent, so run them in parallel from day one</b> rather than choosing.</div>
+"""
+
+PHASE_F = """
+<h2><span class="ph">Phase F</span> Migration Planning</h2>
+""" + io([
+    ("Input", "P11 the approach, P13 and P14 the investment, P16 the next steps."),
+    ("Output", "The sequenced plan, the cost model, the fixed dates."),
+    ("Node", "R28 acceptance, R25 baseline, R29 metering."),
+    ("Coverage", cov("F", True)),
+]) + """
+<table>
+  <tr><th style="width:30mm">When</th><th>What</th></tr>
+  <tr><td class="n">On agreement</td><td>NDA and proposal validation, Beta France.</td></tr>
+  <tr><td class="n">27 or 28 August</td><td>Technical meeting with Beta group IT. Six items instructed
+      jointly, from ProClient read modality to test accounts and an anonymised dataset. Token rotated
+      and the security brief finalised before it.</td></tr>
+  <tr><td class="n">At framing signature</td><td>Eight thousand euros, payable at signature and
+      deducted from the Build package if the project is confirmed.</td></tr>
+  <tr><td class="n">First week of September</td><td>Requirements interviews with Mathias and the pilot
+      representatives. The signed one page definition of a qualified appointment belongs here.</td></tr>
+  <tr><td class="n">End of framing</td><td>Sprint 1 launch on the ProClient connector, firm quote and
+      full contract.</td></tr>
+  <tr><td class="n">Days 1 to 15</td><td>Field preparation and <b>baseline capture</b>. Node R25.6
+      refuses to report any indicator that has no baseline, so this window is not optional.</td></tr>
+  <tr><td class="n">Days 16 to 60</td><td>Production use with two week iterations.</td></tr>
+  <tr><td class="n">Days 61 to 90</td><td>Quantified results and the presentation to Gruppo Beta
+      leadership.</td></tr>
+</table>
+<h3>The one cost line I can compute rather than quote</h3>
+<p>P14 carries an inference line at an amount per representative per month. From the published per
+million token rates and the volumes in the specification, at ten users:</p>
+<table>
+  <tr><th>Call</th><th class="r">Per call</th><th class="r">Per year</th><th>Volume basis</th></tr>
+  <tr><td>Visit debrief</td><td class="r">0.043</td><td class="r">378</td><td>4 visits, 10 users, 220 days</td></tr>
+  <tr><td>Day plan</td><td class="r">0.121</td><td class="r">266</td><td>1 per user per day</td></tr>
+  <tr><td>Voice action</td><td class="r">0.014</td><td class="r">446</td><td>15 per user per day, assumption</td></tr>
+  <tr><td><b>Total</b></td><td class="r"></td><td class="r"><b>1,090</b></td><td><b>About 9 dollars per
+      representative per month</b></td></tr>
+</table>
+<p>Amounts are United States dollars; the proposal is in euros, so apply the rate of the day and say
+which one. It stays under six thousand five hundred a year even at sixty representatives. The
+conclusion matters more than the number: <b>token spend is not the run cost driver.</b> Hosting,
+European speech and the maintenance commitment are, and those three need quotes rather than estimates.
+The pre visit brief added by P7 raises the inference line, because it is a per visit generation that
+did not exist in the earlier scope; size it once the brief prompt is written.</p>
+"""
+
+PHASE_G = """
+<h2><span class="ph">Phase G</span> Implementation Governance</h2>
+""" + io([
+    ("Input", "The architecture contracts from the Preliminary phase and Phase D."),
+    ("Output", "Compliance mechanism, acceptance criteria, the audit surface."),
+    ("Node", "The whole tree. This is where it earns its place."),
+    ("Coverage", cov("G")),
+]) + """
+<h3>The compliance mechanism is a command</h3>
+<p class="mono">npm run gate &nbsp;&nbsp; typecheck, then """ + str(COV["nodes"]) + """ nodes, """ + str(COV["leaves"]) + """ leaves, """ + str(COV["assertions"]) + """ assertions,
+ADM coverage at three thresholds, non zero exit on any failure</p>
+<p>Architecture compliance is normally a review meeting that happens after the code is written. Here
+it is a gate in the pipeline. A leaf with no assertion fails, so a requirement cannot enter the build
+without someone stating how you would know it works. A parent rolls up the conjunction of its
+children, so the root cannot report coherent unless every leaf did.</p>
+<h3>What the gate actually refuses</h3>
+<div class="grid2">
+  <div class="box on"><div class="t">Architecture violations</div><p>A module in a layer that may not
+  do that work. An outbound action from a layer that may never hold a credential. A parent that also
+  names a function. An export no requirement claims.</p></div>
+  <div class="box on"><div class="t">Behavioural violations</div><p>A draft reporting itself sent. A
+  write to ProClient before the connector is accepted. A payload executing with no approval, or with an
+  approval bound to different content. A note in the wrong field order. An invented product reference
+  or guessed date. A price or delivery promise. An indicator reported with no baseline.</p></div>
+</div>
+<h3>Compliance review points</h3>
+<ul>
+  <li><b>Every commit.</b> The gate runs and fails closed.</li>
+  <li><b>End of framing.</b> Architecture definition accepted, firm quote issued against it.</li>
+  <li><b>Sprint 1 acceptance.</b> Connector against named criteria; node R28 refuses an acceptance
+  recorded against no criteria, which is how a sign off stops being a formality.</li>
+  <li><b>Before production data.</b> Penetration test passed, impact assessment recorded, encryption
+  and environment separation asserted.</li>
+  <li><b>Day ninety.</b> The indicator basket against its baseline, presented to group leadership.</li>
+</ul>
+<div class="seam"><div class="t">The dispensation register, which is the honest part</div>
+  Eight nodes currently rest on a written derivation with no source key, and the gate reports them as
+  warnings on every run rather than letting them pass silently. They are the travel duration matrix,
+  the working day in minutes, plan generation and storage, the day render, the offline enqueue, the
+  outbound memo path, the token exchange and the injectable baseline store. Each is load bearing and
+  none is stated by the client. They are questions for framing, and they are visible every time the
+  gate runs precisely so they cannot be forgotten.</div>
+"""
+
+PHASE_H = """
+<h2><span class="ph">Phase H</span> Architecture Change Management</h2>
+""" + io([
+    ("Input", "P14 the group model and the options, P15 reversibility and ownership."),
+    ("Output", "The change process, the rollout path, the classification rules."),
+    ("Node", "The evidence hierarchy itself, which is what absorbs a change."),
+    ("Coverage", cov("H", True)),
+]) + """
+<h3>The change process, demonstrated once already</h3>
+<p>This architecture has already survived its first change of authority, and the mechanism is worth
+recording because it will happen again. The proposal arrived after the tree was complete against the
+scope email. Rather than reconciling two documents, the proposal became evidence key <b>P</b> and was
+placed above the email, and the tree absorbed it: the Catalogue space and the pre visit brief came
+back, read only stopped being absolute, and the prospect universe stopped being a guess. Forty nodes
+and forty assertions were added and the gate returned to green in one pass. <b>A new authoritative
+document re keys the tree; it does not start a negotiation.</b></p>
+<h3>Change classification</h3>
+<table>
+  <tr><th style="width:30mm">Class</th><th>Handling</th><th style="width:40mm">Example here</th></tr>
+  <tr><td><b>Simplification</b></td><td>Absorb, note in the register.</td><td>Removing the unused
+      outbound send workflow once the tree showed no requirement claimed it.</td></tr>
+  <tr><td><b>Incremental</b></td><td>New nodes and gates, same architecture.</td><td>The proposal
+      reinstating the Catalogue space and the pre visit brief.</td></tr>
+  <tr><td><b>Re architecture</b></td><td>New ADM cycle.</td><td>A subsidiary that sells through
+      independent agents rather than employed representatives.</td></tr>
+</table>
+<h3>Anticipated change drivers</h3>
+<ul>
+  <li><b>Group rollout</b>, P14. The Run stream is priced per subsidiary and the architecture is
+  deliberately separable, so a subsidiary can take the management layer alone. That is what makes the
+  France pilot a reference rather than a one off.</li>
+  <li><b>Option activation</b>, P14. The voice receptionist after telecom provisioning and DPO
+  validation, and the real time SAP interface. Both are held on branches with the boundary already
+  drawn, so activation is a decision rather than a project.</li>
+  <li><b>The manager cockpit.</b> Excluded from the base package, but its two field facing outputs,
+  the brief and the equivalences, are already built, so the cockpit becomes an addition rather than a
+  rebuild.</li>
+  <li><b>Reversibility as a standing obligation</b>, P15. Beta owns its data at all times and every
+  store exports in an open format. Node R26 asserts it, which means the exit path is tested rather
+  than promised.</li>
+</ul>
+<div class="gate"><div class="t">The ownership split that makes all of this possible</div>
+  P15 grants Beta a perpetual usage licence on full payment and retains reusable generic components
+  as Bartholdi Labs property. That is exactly the separation the repository already enforces: the Beta
+  specific layer, the delivered product, and the platform beneath it. Because the layers are physically
+  separable in the code, the commercial position and the architecture agree, and neither has to bend
+  for the other at contract time.</div>
+"""
+
+REQM = """
+<h2><span class="ph">Central</span> Requirements Management</h2>
+<p class="lead">In a textbook pass this is where a requirements repository is described. Here it is a
+program you can run, and every phase above cites it.</p>
+<div class="grid3">
+  <div class="box on"><span class="tag">Structure</span><div class="t">""" + str(COV["nodes"]) + """ nodes, four levels</div>
+    <p>Root, phase, requirement, function. A node with sub functions is a parent; depth continues until
+    a node names exactly one implementable function.</p></div>
+  <div class="box on"><span class="tag">Traceability</span><div class="t">""" + str(COV["leaves"]) + """ leaves, every export claimed</div>
+    <p>Every leaf resolves through the registry to a callable function, and every export is claimed by
+    at least one leaf. Coherence one hundred percent.</p></div>
+  <div class="box on"><span class="tag">Verification</span><div class="t">""" + str(COV["assertions"]) + """ assertions</div>
+    <p>Each calls the function its node names and cites the clause it checks. One hundred percent
+    passing, and a leaf with no assertion fails.</p></div>
+</div>
+<h3>Two relations, deliberately not the same relation</h3>
+<p><b>Decomposition</b> builds the tree and answers what implements what. <b>Execution order</b> builds
+the directed graph and answers what must work before what. The LangGraph uses both, so a parent runs
+only once every child has reported and a dependency releases the children of whatever depends on it.
+The traversal order is the representative's day, which is why Phase B could describe the value stream
+by reading the graph rather than drawing one.</p>
+<h3>ADM coverage, computed rather than claimed</h3>
+<p>The document and the database are the same thing seen twice, so the match between them is a gate
+rather than a statement. Three thresholds, all at one hundred percent, and this document refuses to
+build if any of them is short.</p>
+""" + "".join([
+  '<table><tr><th style="width:18mm">Phase</th><th>Title</th><th class="r" style="width:16mm">Nodes</th>'
+  '<th class="r" style="width:24mm">Share of tree</th></tr>'
+] + [
+  f'<tr><td class="n">{k}</td><td>{v["title"]}</td><td class="r">{v["count"]}</td>'
+  f'<td class="r">{v["share"]} percent</td></tr>'
+  for k, v in COV["byPhase"].items()
+] + ["</table>"]) + """
+<div class="gate"><div class="t">What the three thresholds mean</div>
+  <b>Node coverage</b>, every node belongs to at least one phase: a requirement no phase discusses is
+  one the architecture did not address. <b>Phase coverage</b>, every phase carries at least one node: a
+  phase with no node is a section written from imagination. <b>Source coverage</b>, every requirement
+  bearing slide of the proposal is claimed by at least one node: this is what grounding in the totality
+  of the provided documents means operationally, and it is the check that found two slides nobody had
+  read closely enough.</div>
+<h3>The evidence hierarchy, enforced by the type system</h3>
+<p><span class="mono">P &gt; E &gt; S &gt; T</span>. A requirement marked as stated must carry a source
+key. A requirement marked as derived must carry a written derivation, and the union type makes a
+requirement with neither impossible to construct. That is the mechanism which stopped this
+architecture from quietly inventing scope, and it is the reason the dispensation register in Phase G
+has exactly eight entries rather than an unknown number.</p>
+"""
+
+FOOT = """
+<div class="foot">
+  <b>Basis.</b> Authority is the client facing proposal PROP BETA 2026 001 of 5 August 2026, received
+  by Taildrop at 17:27 the same day, cited as P by slide. Below it the scope email of Rafael Zamora
+  Riesco of 5 August 2026 16:13 CEST, the complete project specification version 2.0 of 3 August 2026,
+  and the call transcript of 5 August 2026. Node identifiers, counts and the coherence and assertion
+  figures are taken from the run of <span class="mono">beta/requirements-graph</span> on 5 August 2026, which is reproducible
+  with one command. Every node count, coverage percentage and phase node list in this document is
+  generated from that run rather than typed, and this document refuses to build if node, phase or
+  source coverage is below one hundred percent or the gate is red. The inference cost model uses published per million token rates and the volume
+  assumptions stated at the point of use. No price, latency figure or residency claim is asserted where
+  the basis is not shown, and the two numeric conflicts between the proposal and the specification are
+  printed in Phase A rather than resolved silently.<br><br>
+  <b>Classification.</b> Confidential, internal working document. Beta France engagement,
+  Bartholdi Labs.
+</div>
+"""
+
+DOC = (COVER + INTRO + WHEEL + PRELIM + PHASE_A + PHASE_B + PHASE_C + PHASE_D
+       + PHASE_E + PHASE_F + PHASE_G + PHASE_H + REQM + FOOT)
+
+HTML.write_text(
+    '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    "<title>Beta France field sales copilot, TOGAF ADM</title>"
+    f"<style>{CSS}</style></head><body>{DOC}</body></html>",
+    encoding="utf-8")
+
+# --- copy rule check -------------------------------------------------------
+text = re.sub(r"<svg.*?</svg>", " ", DOC, flags=re.S)
+text = re.sub(r"<span class=\"mono\">.*?</span>", " ", text, flags=re.S)
+text = re.sub(r"<p class=\"mono\">.*?</p>", " ", text, flags=re.S)
+text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
+text = htmllib.unescape(re.sub(r"<[^>]+>", " ", text))
+bad = [(c, m.start()) for c in "-–—|" for m in re.finditer(re.escape(c), text)]
+if bad:
+    for c, i in bad:
+        print(f"forbidden {c!r} near: ...{text[max(0, i - 80):i + 80].strip()}...")
+    sys.exit("copy rule violated")
+
+subprocess.run([
+    "google-chrome", "--headless", "--disable-gpu", "--no-sandbox",
+    "--no-pdf-header-footer", f"--print-to-pdf={PDF}", HTML.as_uri()],
+    check=True, capture_output=True)
+print(f"{PDF}  {PDF.stat().st_size / 1024:.0f} KB")

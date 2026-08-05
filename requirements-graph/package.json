@@ -1,0 +1,22 @@
+{
+  "name": "beta-requirements-graph",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LangGraph whose nodes are the Beta V1 software requirements, decomposed into a tree, executed in runtime order, with a quality gate of executable assertions on every leaf.",
+  "scripts": {
+    "verify": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "gate": "npm run typecheck && npm run verify",
+    "dot": "tsx src/index.ts --dot"
+  },
+  "dependencies": {
+    "@langchain/langgraph": "^1.4.9",
+    "@langchain/core": "^1.0.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "@types/node": "^22.10.2"
+  }
+}
