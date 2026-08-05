@@ -38,6 +38,7 @@ wrong or the citation is, and both are defects.
 from __future__ import annotations
 
 import json
+import math
 import pathlib
 import re
 import sys
@@ -285,12 +286,67 @@ USERS, DAYS = 10, 220                                # E1 ten users, S3.4 workin
 YEARLY = {k: round(call_cost(*v[:3]) * v[3] * USERS * DAYS) for k, v in CALLS.items()}
 TOTAL_SPEND = sum(YEARLY.values())
 
+# ---------------------------------- the effort model, parsed from its structures
+# These were the weakest entries in the register: fourteen derivations compared
+# the token to a hand written copy of itself, so "121 to 178" proved only that
+# 121 equals 121. Now that the packages and the role allocation are data in the
+# build, every one of them is recomputed from that data.
+_PKGS = re.compile(r"^(PACKAGES|DEFERRED_PACKAGES)\s*=\s*\[(.*?)^\]", re.S | re.M)
+_TITLE_DAYS = re.compile(r'\(\s*"([^"]+)"\s*,\s*\[[^\]]*\]\s*,\s*"(\d+) to (\d+)"', re.S)
+_ROLES = re.compile(r"^ROLES\s*=\s*\[(.*?)^\]", re.S | re.M)
+_ROLE_ENTRY = re.compile(r'\(\s*"([^"]+)"\s*,\s*\[([^\]]*)\]', re.S)
+WINDOW_DAYS = 60
+
+
+def _blocks() -> dict[str, dict[str, tuple[int, int]]]:
+    out = {}
+    for name, body in _PKGS.findall(DOC):
+        out[name] = {t: (int(a), int(b)) for t, a, b in _TITLE_DAYS.findall(body)}
+    return out
+
+
+PKG_DAYS = _blocks().get("PACKAGES", {})
+DEF_DAYS = _blocks().get("DEFERRED_PACKAGES", {})
+
+
+def _sum(d: dict) -> tuple[int, int]:
+    return sum(v[0] for v in d.values()), sum(v[1] for v in d.values())
+
+
+ROLE_DAYS: dict[str, tuple[int, int]] = {}
+_rm = _ROLES.search(DOC)
+if _rm:
+    for _role, _pkgs in _ROLE_ENTRY.findall(_rm.group(1)):
+        lo = hi = 0
+        for _n in re.findall(r'"([^"]+)"', _pkgs):
+            a, b = PKG_DAYS.get(_n, (0, 0))
+            lo, hi = lo + a, hi + b
+        ROLE_DAYS[_role] = (lo, hi)
+
+
+def _half_up(x: float) -> float:
+    return math.floor(x * 10 + 0.5) / 10
+
+
+def _share(role: str) -> tuple[float, float]:
+    lo, hi = ROLE_DAYS[role]
+    return _half_up(lo / WINDOW_DAYS), _half_up(hi / WINDOW_DAYS)
+
+
+_FE = "Front end, React and the PWA"
+_BE = "Back end and integration"
+_RE = "Reasoning, LangGraph"
+_SEC = "Security and compliance"
+_DEL = "Delivery and governance"
+_SHARE_TOTAL = (round(sum(_share(r)[0] for r in ROLE_DAYS), 1),
+                round(sum(_share(r)[1] for r in ROLE_DAYS), 1))
+
 DERIVATIONS: dict[str, tuple[str, object]] = {
     "ten to fifteen": ("S16.4 two to three weeks x five working days", (10, 15)),
     "forty five": ("P11 day sixty minus day fifteen", 45),
     "twelve": ("P11 days 1 to 90 is roughly twelve working weeks", 12),
     "180 to 240": ("three to four people x twelve weeks x five days, "
-                   "team size is our assumption, not a source figure", (180, 240)),
+                   "team size is our assumption, not a source figure", (3*12*5, 4*12*5)),
     "one hundred": ("ten times the ten user acceptance bar of E1", 100),
 
     # the run cost lines, each recomputed rather than remembered
@@ -307,19 +363,19 @@ DERIVATIONS: dict[str, tuple[str, object]] = {
               round(TOTAL_SPEND * 6 / 500) * 500),
 
     # the resource profile, an allocation of the same packages
-    "20 to 30": ("the voice loop package", (20, 30)),
-    "40 to 59": ("foundation 18 to 26, connector 10 to 15, Microsoft 12 to 18", (40, 59)),
-    "15 to 22": ("the planner package", (15, 22)),
-    "36 to 53": ("delivery 22 to 33, measurement 10 to 14, reversibility 4 to 6", (36, 53)),
-    "121 to 178": ("the nine version one packages added", (121, 178)),
-    "18 to 27": ("catalogue 10 to 15 and brief 8 to 12", (18, 27)),
-    "2.1 to 3.0": ("121 and 178 person days over sixty working days", (2.1, 3.0)),
-    "10 to 14": ("the security and compliance package", (10, 14)),
-    "0.3 to 0.5": ("20 and 30 days over the sixty working days", (0.3, 0.5)),
-    "0.7 to 1.0": ("40 and 59 days over sixty", (0.7, 1.0)),
-    "0.3 to 0.4": ("15 and 22 days over sixty", (0.3, 0.4)),
-    "0.6 to 0.9": ("36 and 53 days over sixty", (0.6, 0.9)),
-    "0.2": ("10 to 14 days over sixty", 0.2),
+    "20 to 30": ("the front end role, re added from the packages it owns", ROLE_DAYS[_FE]),
+    "40 to 59": ("the back end role, re added from the packages it owns", ROLE_DAYS[_BE]),
+    "15 to 22": ("the reasoning role, re added from the packages it owns", ROLE_DAYS[_RE]),
+    "36 to 53": ("the delivery role, re added from the packages it owns", ROLE_DAYS[_DEL]),
+    "121 to 178": ("every version one package added", _sum(PKG_DAYS)),
+    "18 to 27": ("every deferred package added", _sum(DEF_DAYS)),
+    "2.1 to 3.0": ("the five role shares added, each rounded to a tenth", _SHARE_TOTAL),
+    "10 to 14": ("the security role, re added from the package it owns", ROLE_DAYS[_SEC]),
+    "0.3 to 0.5": ("the front end days over the sixty working days", _share(_FE)),
+    "0.7 to 1.0": ("the back end days over sixty", _share(_BE)),
+    "0.3 to 0.4": ("the reasoning days over sixty", _share(_RE)),
+    "0.6 to 0.9": ("the delivery days over sixty", _share(_DEL)),
+    "0.2": ("the security days over sixty, both ends landing on the same tenth", _share(_SEC)[0]),
     "four times": ("stated assumption, the hardening multiplier on the two day slice, "
                    "to validate on the first package", 4),
 
@@ -424,6 +480,38 @@ def _package_rows() -> dict[str, list[tuple[int, int]]]:
     return out
 
 
+# The role view is an allocation of the same packages, so re add it from the
+# allocation rather than from the rendered table: parse which packages each role
+# claims, look their days up in PACKAGES, and check the two views land together.
+PKG_TITLE_DAYS = re.compile(r'\(\s*"([^"]+)"\s*,\s*\[[^\]]*\]\s*,\s*"(\d+) to (\d+)"', re.S)
+ROLE_LITERAL = re.compile(r"^ROLES\s*=\s*\[(.*?)^\]", re.S | re.M)
+ROLE_ENTRY = re.compile(r'\(\s*"([^"]+)"\s*,\s*\[([^\]]*)\]', re.S)
+
+
+def _role_totals() -> tuple[tuple[int, int] | None, list[str]]:
+    m = PKG_LITERAL.search(DOC)
+    if not m:
+        return None, ["the PACKAGES structure could not be parsed"]
+    days = {t: (int(a), int(b)) for t, a, b in PKG_TITLE_DAYS.findall(m.group(2))}
+    rm = ROLE_LITERAL.search(DOC)
+    if not rm:
+        return None, ["the ROLES structure could not be parsed"]
+    problems, seen, lo, hi = [], [], 0, 0
+    for _role, pkgs in ROLE_ENTRY.findall(rm.group(1)):
+        for name in re.findall(r'"([^"]+)"', pkgs):
+            if name not in days:
+                problems.append(f"a role allocates '{name}', which is not a work package")
+                continue
+            if name in seen:
+                problems.append(f"'{name}' is allocated to more than one role")
+            seen.append(name)
+            lo, hi = lo + days[name][0], hi + days[name][1]
+    for name in days:
+        if name not in seen:
+            problems.append(f"'{name}' is allocated to no role")
+    return (lo, hi), problems
+
+
 def _sum_table(html: str) -> tuple[tuple[int, int], tuple[int, int] | None]:
     """Add the person day column, and read the total row if the table has one."""
     lo = hi = 0
@@ -465,17 +553,14 @@ def check_effort() -> list[str]:
             out.append(f"{names[key]}: the {len(got)} rows add to {lo} to {hi}, "
                        f"the document prints {want[0]} to {want[1]}")
 
-    for label, word in (("resource profile", "Role"),):
-        for html in _tables_with(word):
-            (lo, hi), printed = _sum_table(html)
-            if printed is None:
-                continue
-            name = label if word == "Role" else (
-                "deferred packages" if lo < 40 else "version one packages")
-            seen[name] = printed
-            if (lo, hi) != printed:
-                out.append(f"{name}: the rows add to {lo} to {hi}, "
-                           f"the document prints {printed[0]} to {printed[1]}")
+    role_total, role_problems = _role_totals()
+    out += role_problems
+    if role_total:
+        seen["resource profile"] = role_total
+        if role_total != printed_totals["PACKAGES"]:
+            out.append(f"the role view totals {role_total[0]} to {role_total[1]} but the package "
+                       f"view prints {printed_totals['PACKAGES'][0]} to "
+                       f"{printed_totals['PACKAGES'][1]}")
     if "version one packages" in seen and "resource profile" in seen:
         if seen["version one packages"] != seen["resource profile"]:
             out.append(f"the role view totals {seen['resource profile']} but the "

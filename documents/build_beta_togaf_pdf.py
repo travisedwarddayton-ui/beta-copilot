@@ -126,18 +126,18 @@ def _descend(ref: str) -> set:
 # none, including the whole supporting voice action family that E1 scopes into
 # version one. No effort figure was changed when they were reconciled.
 PACKAGES = [
-    ("Identity and adapter foundation", ["X1", "X5", "X2", "X3", "R16", "R17", "R19"], "18 to 26",
+    ("Identity and adapter foundation", ["X1", "X5", "X2", "R16", "R17", "R19"], "18 to 26",
      "None, starts first. Entra with MFA, on behalf of exchange, and the adapters this package owns, "
      "each with sample data and a real wiring stub: the client book, the business registry, Power BI "
      "and the SAP extract study. ProClient, OSRM, the catalogue and the equivalence set are built "
-     "inside the packages that need them and are costed there. Carries the French locale."),
+     "inside the packages that need them and are costed there."),
     ("Planner: cadence, route, injection", ["R1", "R2", "R3"], "15 to 22",
      "Adapters. Cadence debt and ranking, exact tour ordering, a self hosted OSRM instance, slack, "
      "injection with both guards, the deterministic plan key and its store."),
-    ("Voice loop and the note contract", ["R4", "C7", "R5.2", "R5.3", "X4"], "20 to 30",
+    ("Voice loop and the note contract", ["R4", "C7", "R5.2", "R5.3", "X3", "X4"], "20 to 30",
      "None, runs in parallel from day one. <b>The widest range in the table</b>, because the turn "
      "machine on the representatives' actual handset is the largest technical unknown. Carries the "
-     "approval gate, the French copy rule and the offline cache and queue."),
+     "approval gate, the French copy rule, the French locale and the offline cache and queue."),
     ("ProClient write back connector", ["R15", "R6.3"], "10 to 15",
      "<b>The decisive one, and the anchored one.</b> Timeboxed against the SharePoint fallback so the "
      "pilot date is never hostage to it. Owns the read only guard until the connector is accepted."),
@@ -201,6 +201,83 @@ def _reconcile():
 
 
 PKG_OWNER = _reconcile()
+
+
+# The same work seen by role. Every version one package belongs to exactly one
+# role, so this table is an allocation and not a second estimate, and the check
+# below is what makes that sentence true rather than merely written down.
+ROLES = [
+    ("Front end, React and the PWA", ["Voice loop and the note contract"],
+     "The turn machine outside render state, offline cache and queue, the French interface and "
+     "locale."),
+    ("Back end and integration",
+     ["Identity and adapter foundation", "ProClient write back connector",
+      "Microsoft 365 and the voice actions"],
+     "The BFF, adapters, Graph, the connector, n8n, the voice actions, the approval ledger and "
+     "audit."),
+    ("Reasoning, LangGraph", ["Planner: cadence, route, injection"],
+     "The two graphs that carry version one, grounding verification, the French date and copy rules."),
+    ("Security and compliance", ["Security and compliance"],
+     "Encryption posture, environment separation, the assessment with the DPO, the IT meeting."),
+    ("Delivery and governance",
+     ["Delivery, governance, training", "Measurement and Run obligations",
+      "Reversibility and acceptance"],
+     "Committees, acceptance, training, documentation, the weekly indicator note."),
+]
+
+WINDOW_DAYS = 60  # the days 16 to 60 production window of P11, the shape the plan supports
+
+
+def _half_up(x: float) -> float:
+    """0.25 of a person reads as 0.3, not 0.2. Bankers rounding hides a third."""
+    return math.floor(x * 10 + 0.5) / 10
+
+
+def _role_rows():
+    days = {t: d for t, _, d, _ in PACKAGES}
+    claimed: dict = {}
+    rows = []
+    for role, pkgs, note in ROLES:
+        lo = hi = 0
+        for name in pkgs:
+            if name not in days:
+                sys.exit(f"role '{role}' allocates '{name}', which is not a work package")
+            claimed.setdefault(name, []).append(role)
+            a, b = (int(x) for x in days[name].split(" to "))
+            lo, hi = lo + a, hi + b
+        rows.append((role, pkgs, lo, hi, _half_up(lo / WINDOW_DAYS),
+                     _half_up(hi / WINDOW_DAYS), note))
+    twice = {k: v for k, v in claimed.items() if len(v) > 1}
+    if twice:
+        sys.exit(f"packages allocated to more than one role: {twice}")
+    unclaimed = [t for t, _, _, _ in PACKAGES if t not in claimed]
+    if unclaimed:
+        sys.exit(f"work packages allocated to no role: {unclaimed}")
+    tl, th = sum(r[2] for r in rows), sum(r[3] for r in rows)
+    pl = sum(int(d.split(" to ")[0]) for _, _, d, _ in PACKAGES)
+    ph = sum(int(d.split(" to ")[1]) for _, _, d, _ in PACKAGES)
+    if (tl, th) != (pl, ph):
+        sys.exit(f"the role view totals {tl} to {th}, the package view totals {pl} to {ph}")
+    return rows, (tl, th)
+
+
+def role_table():
+    rows, (tl, th) = _role_rows()
+    out = ['<table><tr><th style="width:38mm">Role</th><th style="width:44mm">Packages allocated</th>'
+           '<th class="r" style="width:20mm">Person days</th>'
+           '<th class="r" style="width:16mm">Share</th><th>What sits with them</th></tr>']
+    sl = sh = 0.0
+    for role, pkgs, lo, hi, a, b, note in rows:
+        sl, sh = sl + a, sh + b
+        share = f"{a:.1f}" if a == b else f"{a:.1f} to {b:.1f}"
+        out.append(f'<tr><td>{role}</td><td>{", ".join(pkgs)}</td>'
+                   f'<td class="r">{lo} to {hi}</td><td class="r">{share}</td>'
+                   f"<td>{note}</td></tr>")
+    out.append(f'<tr><td><b>Version one total</b></td><td></td>'
+               f'<td class="r"><b>{tl} to {th}</b></td>'
+               f'<td class="r"><b>{sl:.1f} to {sh:.1f}</b></td>'
+               "<td><b>The same total as the package table, re added by role.</b></td></tr></table>")
+    return "".join(out)
 
 
 def pkg_table(packages, total_label=None, total_days=None, total_note=""):
@@ -1773,30 +1850,7 @@ tables cannot drift apart: the column adds to the version one total by construct
 spans roles, it is placed with the role that carries its risk, which is why the planner sits with
 reasoning and the voice loop sits with the front end. <b>This is an allocation of the same work, not a
 second estimate</b>, and it is a team shape rather than five job descriptions.</p>
-<table>
-  <tr><th style="width:38mm">Role</th><th style="width:44mm">Packages allocated</th>
-      <th class="r" style="width:20mm">Person days</th>
-      <th class="r" style="width:16mm">Share</th><th>What sits with them</th></tr>
-  <tr><td>Front end, React and the PWA</td><td>Voice loop and the note contract</td>
-      <td class="r">20 to 30</td><td class="r">0.3 to 0.5</td>
-      <td>The turn machine outside render state, offline cache and queue, French interface.</td></tr>
-  <tr><td>Back end and integration</td><td>Identity and adapter foundation, ProClient connector,
-      Microsoft 365</td><td class="r">40 to 59</td><td class="r">0.7 to 1.0</td>
-      <td>The BFF, adapters, Graph, the connector, n8n, the approval ledger and audit.</td></tr>
-  <tr><td>Reasoning, LangGraph</td><td>Planner: cadence, route, injection</td>
-      <td class="r">15 to 22</td><td class="r">0.3 to 0.4</td>
-      <td>The two graphs that carry version one, grounding verification, the French date and copy
-      rules.</td></tr>
-  <tr><td>Security and compliance</td><td>Security and compliance</td>
-      <td class="r">10 to 14</td><td class="r">0.2</td>
-      <td>Encryption posture, environment separation, the assessment with the DPO, the IT meeting.</td></tr>
-  <tr><td>Delivery and governance</td><td>Delivery and training, Measurement and Run, Reversibility
-      and acceptance</td><td class="r">36 to 53</td><td class="r">0.6 to 0.9</td>
-      <td>Committees, acceptance, training, documentation, the weekly indicator note.</td></tr>
-  <tr><td><b>Version one total</b></td><td></td><td class="r"><b>121 to 178</b></td>
-      <td class="r"><b>2.1 to 3.0</b></td><td><b>The same total as the package table, re added by
-      role.</b></td></tr>
-</table>
+""" + role_table() + """
 <p>Two to three people over roughly twelve working weeks. The share column is person days divided by the
 sixty working days in that window, so it reads as a fraction of one person rather than as a headcount.
 The envelope of three to four people the proposal's own plan supports is therefore not tight: it absorbs
