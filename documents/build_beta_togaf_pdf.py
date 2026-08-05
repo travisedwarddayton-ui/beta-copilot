@@ -535,16 +535,25 @@ the gatekeeper for anything touching data is the Beta group IT director.</p>
 PHASE_A = """
 <h2><span class="ph">Phase A</span> Architecture Vision</h2>
 <div class="gate"><div class="t">The vision</div>
-  <b>By day ninety, two representatives in Rhone Alpes and Sud Est plan their week from the client book
-  rather than from memory, dictate every visit once and never retype it, and see their freed capacity
-  filled with qualified prospect stops that the system proposed and they accepted.</b> The evidence is
-  five indicators measured against a baseline captured before they started, not an impression gathered
-  afterwards. The architecture that produced it runs in Beta's own European tenant, requests no
-  permission to send anything in a representative's name, and installs in the next subsidiary without a
-  rebuild.</div>
+  <b>By day ninety of the pilot, two representatives in Rhone Alpes and Sud Est plan their week from the
+  client book rather than from memory, dictate every visit once and never retype it, and see their freed
+  capacity filled with qualified prospect stops that the system proposed and they accepted.</b> The
+  evidence is five indicators measured against a baseline captured before they started, not an
+  impression gathered afterwards. The architecture that produced it runs in Beta's own European tenant,
+  requests no permission to send anything in a representative's name, and installs in the next
+  subsidiary without a rebuild.</div>
 <p class="lead">Every clause of that is checkable, and section A.8 binds each one to the node that
 proves it. The rest of this phase fixes the scope, the stakeholders, the capability gaps and the risks
 that decide whether it is achievable, and ends at the informed go or no go at the close of framing.</p>
+<div class="seam"><div class="t">Which day ninety, and counted from what</div>
+  The ninety days are the proposal's own, P11, three windows of fifteen, forty five and thirty days, and
+  P12 makes the review at the end of them a factual conversation rather than an opinion. <b>The datum is
+  data access, not signature and not today.</b> S16.3 is explicit: phase one is the ninety day pilot
+  <b>after access</b>. Access is gated on the IT architecture meeting and the jointly validated security
+  framework, P10, which are the two readiness factors rated low in A.5 and the top risk in A.9. So this
+  vision carries a conditional date, and the proposal should say so rather than let a reader count
+  ninety days from the signature and arrive at a number nobody committed to. The one date that is fixed
+  today is the meeting window of 27 and 28 August; everything after it moves with that meeting.</div>
 """ + io([
     ("Input", "Proposal PROP BETA 2026 001; S2 client and market; S3 the productivity thesis; the call of 5 August."),
     ("Output", "Statement of Architecture Work, goals traced to objectives, stakeholder map, capability and readiness assessments, risk register, scope, the vision itself."),
@@ -779,9 +788,11 @@ rather than whether anyone feels the pilot went well.</p>
 <table>
   <tr><th style="width:40mm">Risk</th><th style="width:20mm">Initial</th><th>Mitigation already in the
       architecture</th><th style="width:20mm">Residual</th></tr>
-  <tr><td>Data access slips at the IT meeting</td><td>Critical, likely</td><td>Everything buildable
-      without access is built first; hosting options priced separately so the quote does not wait on
-      architecture</td><td>Marginal, occasional</td></tr>
+  <tr><td>Data access slips at the IT meeting, <b>and with it day ninety, because the pilot clock
+      starts at access</b></td><td>Critical, likely</td><td>Everything buildable without access is built
+      first; hosting options priced separately so the quote does not wait on architecture; the vision
+      states its datum so a slip moves a known date rather than breaking a promised one</td>
+      <td>Marginal, occasional</td></tr>
   <tr><td>ProClient cannot accept automated notes</td><td>Critical, occasional</td><td>The spike
       verifies ingestion first; SharePoint fallback is standing, and node R15.2 refuses a fallback that
       does not record why</td><td>Marginal, seldom</td></tr>
