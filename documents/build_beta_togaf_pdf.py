@@ -468,12 +468,19 @@ COVER = """
 """
 
 INTRO = """
-<p class="lead">The method is used here for the reason it exists: this engagement has a sponsor who
-wants field productivity, a group IT function that gates data access, a subsidiary rollout waiting
-behind the pilot, and a proposal already with the client. Those four pull in different directions,
-and the ADM is what keeps one architecture answering all of them. <b>Requirements Management sits at
-the centre, and for once it is not a document.</b> It is an executable requirement tree of """ + str(COV["nodes"]) + """ nodes
-and """ + str(COV["assertions"]) + """ assertions that fails closed, so every phase below cites nodes rather than intentions.</p>
+<p class="lead">This is the architecture for the Beta France field sales copilot, taken once through
+the full Architecture Development Method. It exists to answer what the client asked for in writing on
+5 August: <b>what the first version costs to build and to run, who owns the intellectual property, how
+it is secured, and how Beta's data stays inside Europe.</b></p>
+<p>Every phase draws on the same requirement database, so the tables are generated rather than typed,
+and every figure, date and name in the prose resolves to the proposal, the specification, the scope
+email or the call. Where those four sources disagree, and on two points they do, the disagreement is
+printed rather than settled quietly.</p>
+<p><b>Settled here:</b> the scope, the application and technology architecture, the security and
+sovereignty position, and the build effort in person days. <b>Still open:</b> a day rate, three vendor
+quotes, and whether Beta's condition on cloud is about where the data sits or about who can be
+compelled to produce it. Each is named at the point it bites rather than collected into a caveat at
+the end.</p>
 """
 
 WHEEL = f"""
@@ -534,6 +541,44 @@ the gatekeeper for anything touching data is the Beta group IT director.</p>
   <tr><td><b>Service boundaries</b></td><td>Four independently deployable processes with explicit
       contracts, and layer rules that the gate refuses to let a module violate.</td></tr>
 </table>
+<h3>The principle that carries the most weight here, stated in full</h3>
+<p>The eight above are compressed to one line each because most of them are ordinary good practice.
+<b>Modularity is not ordinary here.</b> It is the principle three commercial promises rest on, so it is
+written out properly rather than left as a row.</p>
+<table>
+  <tr><th style="width:26mm">Element</th><th>Modularity</th></tr>
+  <tr><td><b>Statement</b></td><td>Every external system is reached through an adapter that isolates it,
+      every concern has exactly one owner in the codebase, and no component may be replaced by
+      rewriting another.</td></tr>
+  <tr><td><b>Rationale</b></td><td>Three things the proposal already promises are only deliverable if
+      this holds. <b>Reversibility</b>, P9 and P15: any component can be replaced without a rebuild and
+      Beta's data comes back in open formats, which is what lets the client walk away and therefore what
+      makes them willing to start. <b>Group rollout</b>, P14: the Run stream is priced per subsidiary
+      and the next market installs without a rebuild, including the shape where a subsidiary sells
+      through agents and takes the management layer alone. <b>Demonstrability</b>, S11.5: each adapter
+      ships sample data beside a real wiring stub, which is the only reason this product could be shown
+      in the field for a month while data access is still gated.</td></tr>
+  <tr><td><b>Implications</b></td><td>One adapter per source, never a shared client. One schema
+      generating the TypeScript, the Python and the JSON, so the note contract cannot drift between
+      three services. The locked ProClient field order owned in exactly one file. Layers that name what
+      they may do, so the browser holds no credential and only the execution substrate acts outbound.
+      Every production swap point marked in advance rather than discovered at cutover. <b>And no client
+      specific fork:</b> Beta configuration is data, not a branch, because a branch per subsidiary is
+      the rebuild P14 says will not happen.</td></tr>
+  <tr><td><b>How it is enforced</b></td><td>Not by review. The gate refuses a module whose layer may not
+      do the work it is assigned, refuses an exported function no requirement claims, and refuses a
+      requirement naming a function that does not exist. Node R26 asserts the open format export, so the
+      exit path is tested rather than promised, and node R31 asserts per subsidiary sizing including the
+      cockpit only case.</td></tr>
+</table>
+<div class="seam"><div class="t">The commercial consequence, said plainly</div>
+  P15 keeps reusable generic components as Bartholdi Labs property while granting Beta a perpetual
+  licence on the delivered product. <b>That split is only honest if the two layers are physically
+  separable in the repository</b>, and it is only valuable if the generic layer really does install
+  elsewhere without a rebuild. Modularity is therefore not a preference about code tidiness. It is the
+  engineering precondition for the ownership position the proposal has already taken with the
+  client.</div>
+
 <div class="gate"><div class="t">Governance gates established here</div>
   No production data access before the security framework is jointly validated, P10. Framing signature
   before build. Formal acceptance against named criteria closes each milestone, P15, and the gate

@@ -243,6 +243,7 @@ COMMON_CAPS = {
     "System", "Technology", "United", "Architecture", "Modularity", "Reasoning",
     "Asked", "Answered", "Key", "Scope", "Features", "Target", "Simple",
     "Hypothesis", "Falsified", "Window", "Missing", "Activation", "Retention",
+    "Statement", "Rationale", "Implications", "Element", "Dimension", "Extent",
     "Qualitative", "Problem", "Core",
     "Encryption", "Identity", "Geography", "Secrets", "Compute", "Hosting",
     "Observability", "Transition", "Change", "Option", "Manager", "Product",
