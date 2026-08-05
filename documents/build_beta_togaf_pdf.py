@@ -166,7 +166,7 @@ body{font-family:var(--sans);color:var(--ink);font-size:9.9px;line-height:1.5;
   -webkit-font-smoothing:antialiased}
 p{margin:0 0 5px}
 
-.cover{border-bottom:2.5px solid var(--bronze);padding-bottom:8px;margin-bottom:10px}
+.cover{border-bottom:2.5px solid var(--bronze);padding-bottom:10px;margin-bottom:12px}
 .kick{font-size:7.4px;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze);
   font-weight:700;margin:0}
 h1{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.03;
@@ -464,10 +464,6 @@ COVER = """
 <div class="cover">
   <p class="kick">Bartholdi Labs, enterprise architecture</p>
   <h1>Beta France field sales copilot</h1>
-  <p class="sub">One pass through the TOGAF Architecture Development Method, tailored to this
-  engagement rather than recited. Client Beta France, a subsidiary of Beta Utensili. Sponsor
-  Mathias Haudebert. Engagement owner Yves Cabanac. Architecture owner Travis Dayton, group CTO.<br>
-  Issued 5 August 2026, against proposal PROP BETA 2026 001 of the same day.</p>
 </div>
 """
 
