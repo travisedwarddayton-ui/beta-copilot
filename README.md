@@ -144,6 +144,19 @@ read. These prove what the document says they prove:
 Every source reference inside an assertion clause resolves: 35 distinct refs
 across the suite, plus both ADR references present in the design document.
 
+Two fixtures were found rewriting or narrowing their own input, which is how a
+test passes while proving something else. `R3.5` is above. `R9.1` was named
+"dans trois jours" while the fixture replaced `trois` with `3` before the call,
+so the spelled out form the voice loop will actually produce was never tested;
+the assertion is renamed and the gap is recorded in Phase C. A mechanical sweep
+of every remaining fixture found no third case.
+
+Checked mechanically, and clean:
+
+- **All 80 leaf assertion blocks call the function their node names.** None tests a neighbour.
+- **Four assertions carry no explicit check.** They are the correct negative of a `throws` test: the runner counts a thrown error as failure, so `assertReadOnly("write", "accepted")` passes only by not throwing.
+- **One assertion compares a function to itself**, `R1.2`, and it is the strongest test in the file rather than the weakest: two accounts tied on class and last visit, ranked once forward and once reversed, so an ordering that depended on input order would fail.
+
 ## Open items carried in the code
 
 Nine nodes rest on a written derivation with no source key and are reported as
