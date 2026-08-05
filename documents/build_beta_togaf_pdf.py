@@ -168,7 +168,9 @@ DEFERRED_PACKAGES = [
      "report that names its gaps. Excluded by the scope email, sold at P6 and P7."),
     ("Pre visit brief", ["R14"], "8 to 12",
      "Four generators fanned out, assembled under the one minute budget. Excluded by the scope email "
-     "inside the cockpit bullet, sold at P7, and approved out loud on the call at 13:23."),
+     "inside the cockpit bullet and sold at P7. Named on the call at 13:23 as something the sponsor "
+     "would like, and described there as delivered out loud while the representative drives, which is "
+     "a wish recorded rather than an approval given."),
 ]
 
 
@@ -1954,9 +1956,12 @@ two businesses with opposite economics, and the proposal already says so.</b></p
     range, because at cost means an overrun is absorbed rather than billed.</p></div>
   <div class="box off"><span class="tag">Run</span><div class="t">Where the economics actually live</div>
     <p>Recurring, per subsidiary, and the stream that compounds when the reference converts, P14. It is
-    also the stream the sponsor has already accepted in principle: ownership of the product and an
-    ongoing recurring cost are not in conflict, which was settled on the call at T:33. Price the Run on
-    its three real drivers and pass the fourth through.</p></div>
+    also the stream that carries an argument we have made but not yet sold: that ownership of the
+    product and an ongoing recurring cost are not in conflict. It was put and accepted on the call at
+    T:33, <b>between Bartholdi people rather than with the client.</b> The sponsor was not on that call,
+    his name is not spoken once in it, and he has not been asked. Treat it as a position we hold and
+    still have to win, not as a point already conceded. Price the Run on its three real drivers and
+    pass the fourth through.</p></div>
 </div>
 <table>
   <tr><th style="width:34mm">Run line, P14</th><th style="width:22mm">State</th>
