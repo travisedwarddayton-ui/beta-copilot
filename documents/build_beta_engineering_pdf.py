@@ -656,9 +656,14 @@ CRITICAL = """
   NDA in exchange for local business development support, run covering tokens, infrastructure and
   maintenance with options per subsidiary size. It is due to the sponsor inside the agreed window
   and it precedes the IT meeting. Rafael needs the in house engineering cost for Friday because Yves
-  also holds a quote from New Now, and the direction stated on 31 July is to stop subcontracting
-  delivery and take the margin internally. The engineering estimate is therefore a commercial
-  instrument this week, not a planning artifact.</div>
+  also holds a quote from New Now to benchmark against, and asked on the same call what the same work
+  costs if we deal with it in house. Both of those are on the record, at T:15 and T:19. <b>An earlier
+  draft of this paragraph also cited a direction of 31 July to stop subcontracting delivery and take
+  the margin internally. Nothing in the engagement corpus carries that date or that decision.</b> The
+  call does discuss leaving a subcontractor, at T:193 and T:213, but that passage is about Mailflare
+  on the Qytos side rather than Beta delivery, so it was the wrong evidence for the claim. The
+  benchmark and the in house comparison stand on their own and need no help from it. The engineering
+  estimate is therefore a commercial instrument this week, not a planning artifact.</div>
 <h2>Dates that are already fixed</h2>
 <table>
   <tr><th style="width:34mm">When</th><th>What</th></tr>
