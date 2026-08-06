@@ -274,6 +274,55 @@ export function routeCost(matrix: number[][], order: number[]): number {
 // ============================================================ planner/inject
 // real. S6.1.4: segment priority, distance to route, reason on every card.
 
+/**
+ * Whether the day may take a prospect at all, S6.1.3.
+ *
+ * "Prospects are injected only when the day's cadence duties are covered or
+ * when geography makes the marginal cost of a prospect stop near zero, notably
+ * on distant tours with overnight stays."
+ *
+ * The planner checked neither. It injected whenever there was an hour of slack,
+ * which produced a plausible looking day and would have put a prospect in front
+ * of a representative whose own overdue accounts were still unvisited. Slack is
+ * how many fit, not whether any should.
+ *
+ * The second limb matters more than it looks. On a tour that already crosses
+ * the territory, a prospect a kilometre off the road costs almost nothing and
+ * the travel is paid for either way, which is exactly the capacity S3.4 says
+ * the product exists to fill.
+ */
+export interface InjectionAllowance {
+  allowed: boolean;
+  /** Why, in the specification's own terms, so the screen can say it. */
+  because: "cadence-covered" | "near-zero-detour" | "cadence-not-covered";
+  maxStops: number;
+}
+
+export function mayInjectProspects(opts: {
+  candidatesPlanned: number;
+  minPerDay: number;
+  shortOfTarget: boolean;
+  slackMinutes: number;
+  /** The shortest detour on offer, which decides the marginal cost limb. */
+  nearestDetourKm: number | null;
+  nearZeroKm?: number;
+}): InjectionAllowance {
+  const nearZero = opts.nearZeroKm ?? 2;
+  const bySlack = Math.max(0, Math.floor(opts.slackMinutes / 60));
+
+  // The day's cadence duties are covered when the floor of qualified contacts
+  // is met and the territory did not run out of accounts trying, S3.4.
+  const covered = opts.candidatesPlanned >= opts.minPerDay && !opts.shortOfTarget;
+  if (covered) return { allowed: bySlack > 0, because: "cadence-covered", maxStops: bySlack };
+
+  // Otherwise only a stop that costs almost nothing, and only one: the point is
+  // that the travel was already being paid for, not that the day has room.
+  if (opts.nearestDetourKm !== null && opts.nearestDetourKm <= nearZero && bySlack > 0) {
+    return { allowed: true, because: "near-zero-detour", maxStops: 1 };
+  }
+  return { allowed: false, because: "cadence-not-covered", maxStops: 0 };
+}
+
 export function rankProspects(prospects: Prospect[], route: Stop[]): Prospect[] {
   const dist = (p: Prospect) =>
     route.length ? Math.min(...route.map((s) => km(s.geo, p.geo))) : Infinity;

@@ -459,6 +459,45 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R3.1": [
+    { name: "prospects wait until the day's cadence duties are covered", clause: "S6.1.3", run: () => {
+      // The planner injected whenever an hour of slack existed, which is how
+      // many fit rather than whether any should. A representative with overdue
+      // accounts still unvisited could be handed a prospect.
+      const shortDay = I.mayInjectProspects({
+        candidatesPlanned: 2, minPerDay: 4, shortOfTarget: true,
+        slackMinutes: 300, nearestDetourKm: 40,
+      });
+      eq(shortDay.allowed, false, "a prospect was offered on an uncovered day");
+      eq(shortDay.because, "cadence-not-covered", "reason");
+
+      const fullDay = I.mayInjectProspects({
+        candidatesPlanned: 4, minPerDay: 4, shortOfTarget: false,
+        slackMinutes: 300, nearestDetourKm: 40,
+      });
+      eq(fullDay.allowed, true, "a covered day refused a prospect");
+      eq(fullDay.because, "cadence-covered", "reason");
+      eq(fullDay.maxStops, 5, "slack still bounds how many fit");
+    }},
+    { name: "a stop that costs almost nothing is taken anyway", clause: "S6.1.3", run: () => {
+      // The second limb: on a tour that already crosses the territory the
+      // travel is paid for either way, which is the capacity S3.4 says the
+      // product exists to fill.
+      const detour = I.mayInjectProspects({
+        candidatesPlanned: 2, minPerDay: 4, shortOfTarget: true,
+        slackMinutes: 300, nearestDetourKm: 1.2,
+      });
+      eq(detour.allowed, true, "a near zero detour was refused");
+      eq(detour.because, "near-zero-detour", "reason");
+      // One, because the point is the travel was already paid for and not that
+      // the day has room.
+      eq(detour.maxStops, 1, "an uncovered day took more than the free stop");
+    }},
+    { name: "no slack means no injection whatever the reason", clause: "R2.3, S6.1.3", run: () => {
+      eq(I.mayInjectProspects({
+        candidatesPlanned: 4, minPerDay: 4, shortOfTarget: false,
+        slackMinutes: 20, nearestDetourKm: 0.5,
+      }).allowed, false, "a full day took a prospect it had no time for");
+    }},
     { name: "segment priority dominates, distance breaks the tie", clause: "E1, S6.1.4", run: () => {
       const route = [stop("s", 43.3, 5.4)];
       const near = prospect("near", "cycle", 1, 43.31, 5.4);

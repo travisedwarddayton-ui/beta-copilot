@@ -16,7 +16,7 @@ import {
   heldKarpOrder, tourCost, assertFixedStopsHeld,
   rankProspects, buildInjectionReason,
   durationMatrix, loadBook, dedupeAgainstBook,
-  scheduleDay, cadenceDebt, REQUIRED_VISITS, clusterDayCandidates,
+  scheduleDay, cadenceDebt, REQUIRED_VISITS, clusterDayCandidates, mayInjectProspects,
   extractNote, verifyGrounding, persistNote,
   inferFrenchDueDate,
   routeIntent, fallbackToTask, buildServiceMemo, assertNoCommitment,
@@ -114,8 +114,22 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
   // R3. Injection spends the slack, and only on what the book does not own.
   const universe = await ledger.prospects();
   const eligible = dedupeAgainstBook(universe, mine as never) as Prospect[];
-  const injected = rankProspects(eligible, stops)
-    .slice(0, Math.max(0, Math.floor(slack / 60)))
+  // S6.1.3. Slack says how many fit; it does not say whether any should. The
+  // planner used it for both, so a rep with overdue accounts still unvisited
+  // could be handed a prospect.
+  const ranked_p = rankProspects(eligible, stops);
+  const nearestDetourKm = ranked_p.length
+    ? Math.min(...ranked_p.map((p) => buildInjectionReason(p, stops).distanceKm))
+    : null;
+  const allowance = mayInjectProspects({
+    candidatesPlanned: candidates.length,
+    minPerDay: 4,
+    shortOfTarget: cluster.shortOfTarget,
+    slackMinutes: slack,
+    nearestDetourKm,
+  });
+  const injected = (allowance.allowed ? ranked_p : [])
+    .slice(0, allowance.maxStops)
     .map((p) => {
       const reason = buildInjectionReason(p, stops);
       // What accepting costs, in the only currency the rep is spending: the
@@ -170,6 +184,8 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
       // is visible rather than just slow.
       clusterRadiusKm: cluster.radiusKm,
       shortOfTarget: cluster.shortOfTarget,
+      // Why prospects were or were not offered, in the specification's terms.
+      injectionBasis: allowance.because,
     },
   };
 
