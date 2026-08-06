@@ -1668,7 +1668,7 @@ representative's own delegated scope rather than by a service account.</p>
   <tr><td class="n">15</td><td>Every store to an export</td><td>All data in open formats</td>
       <td>Read, on demand and at contract end</td><td>All</td><td>R26.1</td></tr>
 </table>
-<div class="seam"><div class="t">What the flow table settles</div>
+<div class="gate"><div class="t">What the flow table settles</div>
   Flow 2 is the only write into a Beta system of record, and it is dashed in the picture because it
   does not exist until the connector passes acceptance. Flow 10 is the only write into personal data,
   and it is delegated, which is why no service account and no send permission appear anywhere in the
@@ -2153,7 +2153,7 @@ with a range on each, which is what makes it checkable rather than rhetorical.</
   <tr><td><b>Version one, as scoped</b></td><td class="r"><b>80 to 115</b></td><td></td>
       <td><b>The number the counter check must use.</b></td></tr>
 </table>
-<div class="gate"><div class="t">The finding to settle before a value number goes beside a price</div>
+<div class="seam"><div class="t">The finding to settle before a value number goes beside a price</div>
   <b>Version one does not deliver the two hours.</b> On the specification's own central estimates it
   delivers 97.5 minutes against the 120 minute target of K1, which is about eighty one percent of it,
   and the missing 22.5 minutes sit precisely in the two packages the written scope excludes. This is not
