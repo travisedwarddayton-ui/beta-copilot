@@ -1,5 +1,9 @@
 # Audit: how a representative records a visit
 
+> Superseded in part by AUDIT_audio_flow.md, which corrects a misreading of
+> S14.3 in an earlier version of this document and audits the audio path in its
+> own right.
+
 Date: 2026-08-06. Method: the specified sequence taken from the client
 specification, each step traced to the code that implements it, then exercised
 against the running container rather than read. Evidence is quoted from the run.

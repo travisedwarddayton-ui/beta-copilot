@@ -72,6 +72,10 @@ function App() {
   const [result, setResult] = useState<DebriefResult | null>(null);
   const [pending, setPending] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  // S6.2.1. After the visit by default: the safer of the two, and the one that
+  // needs nobody else's permission.
+  const [basis, setBasis] = useState<"after-visit" | "during-with-consent">("after-visit");
+  const [consentGivenBy, setConsentGivenBy] = useState("");
   const recorder = useRef<RecorderHandle | null>(null);
 
   /**
@@ -95,6 +99,10 @@ function App() {
       // A failure is told to the rep in French and the typed path stays open,
       // which is the same fallback R37.1 opens for a noisy workshop.
       onFailure: (_kind, message) => setVoiceNote(message),
+    }, {
+      visitId: account ? `${account.id}:${new Date().toISOString().slice(0, 10)}` : "unassigned",
+      basis,
+      ...(basis === "during-with-consent" ? { consentGivenBy: consentGivenBy.trim() } : {}),
     }, headers?.["authorization"]);
     if (handle) { recorder.current = handle; setTurn((t) => reduceTurn(t, "TAP")); }
   }
@@ -109,6 +117,8 @@ function App() {
         method: "POST", headers,
         body: JSON.stringify({
           accountId: account.id, accountName: account.name, transcript: partial,
+          captureBasis: basis,
+          ...(basis === "during-with-consent" ? { consentGivenBy: consentGivenBy.trim() } : {}),
         }),
       }))
       .then((r) => r.json())
@@ -201,6 +211,10 @@ function App() {
             pending={pending}
             voiceNote={voiceNote}
             canRecord={canRecord()}
+            basis={basis}
+            consentGivenBy={consentGivenBy}
+            onBasis={setBasis}
+            onConsentGivenBy={setConsentGivenBy}
             onTap={() => { setResult(null); void toggleDictation(); }}
             onText={setPartial}
             onSubmit={submitDebrief}

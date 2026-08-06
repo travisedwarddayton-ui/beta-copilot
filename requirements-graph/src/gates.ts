@@ -506,12 +506,41 @@ export const GATES: Record<string, Assertion[]> = {
 
   // ----------------------------------------------------------------- visit
   "R4.1.a": [
-    { name: "a capture belongs to a visit", clause: "S6.2.1", run: () => {
-      eq(I.startCapture("v1", "after").visitId, "v1", "visit binding");
-      throws(() => I.startCapture("", "after"), "a capture with no visit was allowed");
+    { name: "recording during a visit without consent is refused", clause: "S6.2.1", run: () => {
+      // The counterpart's voice is captured, so their consent is the lawful
+      // basis. The argument existed on this function and nothing passed it.
+      throws(() => I.startCapture("v1", "during-without-consent"),
+        "a capture during a visit proceeded without consent");
+      throws(() => I.startCapture("v1", "during-with-consent"),
+        "a consent with nobody named was accepted");
+      throws(() => I.startCapture("v1", "during-with-consent", "   "),
+        "a blank consent name was accepted");
     }},
-    { name: "recording during the visit records the consent flag", clause: "S6.2.1", run: () => {
-      eq(I.startCapture("v1", "during-with-consent").consent, "during-with-consent", "consent");
+    { name: "consent is recorded with who gave it", clause: "S6.2.1", run: () => {
+      const g = I.startCapture("v1", "during-with-consent", " M. Bernard, chef d atelier ");
+      eq(g.basis, "during-with-consent", "basis");
+      eq(g.consentGivenBy, "M. Bernard, chef d atelier", "consent must name who gave it");
+    }},
+    { name: "dictating alone after the visit needs nobody's consent", clause: "S6.2.1", run: () => {
+      // Only the representative's own voice is captured, so no counterpart
+      // consent arises. Requiring one here would push reps to lie.
+      const g = I.startCapture("v1", "after-visit");
+      eq(g.basis, "after-visit", "basis");
+      eq(g.consentGivenBy, undefined, "a consent was recorded where none was needed");
+    }},
+    { name: "the telephony channel records no audio whatever the caller agrees", clause: "S10.2, S14.3", run: () => {
+      I.assertInboundRecordingOff(
+        { transcription: true, audioRecording: false, disclosedInFirstSentence: true });
+      throws(() => I.assertInboundRecordingOff(
+        { transcription: true, audioRecording: true, disclosedInFirstSentence: true }),
+        "inbound capture recorded audio");
+      throws(() => I.assertInboundRecordingOff(
+        { transcription: true, audioRecording: false, disclosedInFirstSentence: false }),
+        "inbound capture did not disclose that it is automated");
+    }},
+    { name: "a capture belongs to a visit", clause: "S6.2.1", run: () => {
+      eq(I.startCapture("v1", "after-visit").visitId, "v1", "visit binding");
+      throws(() => I.startCapture("", "after-visit"), "a capture with no visit was allowed");
     }},
   ],
   "C7.a": [

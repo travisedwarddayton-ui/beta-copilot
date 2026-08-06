@@ -837,9 +837,81 @@ export function installFrenchLocale(): FrenchLocale {
 
 // =============================================== voice capture and transcript
 
-export function startCapture(visitId: string, consent: "after" | "during-with-consent") {
+/**
+ * When the microphone may open, and on whose authority.
+ *
+ * Three cases, and they are not the same question.
+ *
+ * After the visit the representative is dictating alone. The only voice
+ * captured is their own, they are the data subject and their employer has the
+ * basis, so no counterpart consent arises.
+ *
+ * During the visit the counterpart is in the room and their voice will be
+ * captured. S6.2.1 permits this only "with the counterpart's consent", so the
+ * consent is the lawful basis and without it the capture must not start.
+ *
+ * The inbound telephony channel of section 10 is a different matter again:
+ * transcription on, audio recording off, with disclosure in the first sentence.
+ * That channel does not use this function.
+ *
+ * A blanket "never record" reading of S14.3 would make S6.2.1's consent clause
+ * meaningless, which is why the rule is scoped rather than absolute. That item
+ * follows "disclosure to the caller in the first sentence for inbound capture"
+ * and inherits its scope, and S10.2 states it plainly for that channel.
+ *
+ * Specification: S6.2.1, S10.2, S14.3.
+ */
+export type CaptureBasis =
+  | "after-visit"            // the representative alone; their own voice only
+  | "during-with-consent"    // the counterpart is present and has consented
+  | "during-without-consent"; // must refuse
+
+export interface CaptureGrant {
+  visitId: string;
+  basis: CaptureBasis;
+  /** Who consented, when the basis is consent. Evidence, not decoration. */
+  consentGivenBy?: string;
+  state: TurnState;
+}
+
+export function startCapture(
+  visitId: string, basis: CaptureBasis, consentGivenBy?: string,
+): CaptureGrant {
   if (!visitId) throw new Error("a capture must belong to a visit");
-  return { visitId, consent, state: "listening" as TurnState };
+  if (basis === "during-without-consent") {
+    throw new Error(
+      "recording during a visit requires the counterpart's consent, S6.2.1. " +
+      "Dictate after the visit instead.",
+    );
+  }
+  if (basis === "during-with-consent" && !consentGivenBy?.trim()) {
+    throw new Error(
+      "consent must record who gave it: a consent nobody can name is not evidence of consent",
+    );
+  }
+  if (basis !== "after-visit" && basis !== "during-with-consent") {
+    throw new Error(`unknown capture basis: ${String(basis)}`);
+  }
+  return {
+    visitId, basis, state: "listening" as TurnState,
+    ...(consentGivenBy?.trim() ? { consentGivenBy: consentGivenBy.trim() } : {}),
+  };
+}
+
+/** The telephony channel records nothing, whatever the caller agrees to, S10.2. */
+export function assertInboundRecordingOff(
+  channel: { transcription: boolean; audioRecording: boolean; disclosedInFirstSentence: boolean },
+): true {
+  if (channel.audioRecording) {
+    throw new Error("inbound capture records no audio: transcription on, audio recording off, S10.2");
+  }
+  if (!channel.disclosedInFirstSentence) {
+    throw new Error("inbound capture discloses that it is automated in its first sentence, S14.3");
+  }
+  if (!channel.transcription) {
+    throw new Error("inbound capture without transcription produces nothing, S10.2");
+  }
+  return true;
 }
 
 /**

@@ -13,13 +13,15 @@
  *
  * Specification: R4.1.a, R4.2.a, X4.b. Evidence: S6.4.2, S14.3.
  */
-import { assertNoServerSideAudio } from "../../../../packages/core/src/domain.js";
+import { assertNoServerSideAudio, startCapture, type CaptureBasis } from "../../../../packages/core/src/domain.js";
 
 export interface TranscriptResult {
   text: string;
   engine: string;
   /** Milliseconds the recogniser took, so R38's latency budget can be checked. */
   elapsedMs: number;
+  /** The basis the audio was captured under, carried so it can be recorded. */
+  basis: CaptureBasis;
 }
 
 export class NoRecogniserConfigured extends Error {
@@ -43,10 +45,27 @@ export const asrUrl = (): string | undefined => process.env["ASR_URL"]?.trim() |
  */
 export async function transcribe(
   audio: Uint8Array, mime: string, startedAt: number, now: () => number,
+  capture?: { visitId: string; basis: CaptureBasis; consentGivenBy?: string },
 ): Promise<TranscriptResult> {
+  // The lawful basis is checked before the audio is looked at, let alone sent.
+  // A consent gate the handset applies and the server does not is a gate any
+  // caller can skip by not being the handset.
+  if (!capture) {
+    throw new Error("audio arrived with no capture basis: S6.2.1 requires one before the microphone opens");
+  }
+  startCapture(capture.visitId, capture.basis, capture.consentGivenBy);
+
   const url = asrUrl();
   if (!url) throw new NoRecogniserConfigured();
   if (audio.byteLength === 0) throw new Error("no audio received");
+
+  // S12.2 forbids reliance on United States hosted clouds for Beta data, and
+  // permits a prototype recogniser only for demonstrations on sample or
+  // consented data. Neither can be checked from a hostname, but the transport
+  // can: audio in clear over http is a breach whoever hosts it.
+  if (!/^https:/i.test(url) && !/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(url)) {
+    throw new Error("the recogniser must be reached over https: audio must not cross a network in clear");
+  }
 
   assertNoServerSideAudio({
     streamedToTranscription: true,
@@ -69,5 +88,8 @@ export async function transcribe(
   // same thing and says it in the same words.
   if (!text) throw new Error("transcription returned nothing; simulated transcript is not allowed");
 
-  return { text, engine: url.replace(/^https?:\/\//, "").split("/")[0]!, elapsedMs: now() - startedAt };
+  return {
+    text, engine: url.replace(/^https?:\/\//, "").split("/")[0]!, elapsedMs: now() - startedAt,
+    basis: capture.basis,
+  };
 }

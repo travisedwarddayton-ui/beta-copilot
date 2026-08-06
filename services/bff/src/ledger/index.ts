@@ -135,17 +135,23 @@ export class Ledger {
     id: string; repId: string; accountId: string;
     note: Record<string, unknown>; provenance: Record<string, string>;
     approvalId?: string; payloadHash: string;
+    captureBasis?: string; consentGivenBy?: string;
   }): Promise<{ id: string; auditHash: string }> {
     return this.tx(async (c) => {
       await c.query(
-        `INSERT INTO visit_note (id, tenant_id, rep_id, account_id, note, provenance)
-         VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
+        `INSERT INTO visit_note
+           (id, tenant_id, rep_id, account_id, note, provenance, capture_basis, consent_given_by)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING`,
         [args.id, this.tenantId, args.repId, args.accountId,
-         JSON.stringify(args.note), JSON.stringify(args.provenance)],
+         JSON.stringify(args.note), JSON.stringify(args.provenance),
+         args.captureBasis ?? null, args.consentGivenBy ?? null],
       );
       const auditHash = await this.appendAudit(c, {
         actor: args.repId, action: "note.persist", approvalId: args.approvalId ?? null,
-        payloadHash: args.payloadHash, outcome: "stored",
+        payloadHash: args.payloadHash,
+        // The basis is in the chained outcome, so a later edit to the note row
+        // cannot quietly change what it was recorded under.
+        outcome: args.captureBasis ? `stored:${args.captureBasis}` : "stored",
       });
       return { id: args.id, auditHash };
     });

@@ -475,3 +475,20 @@ h1 {
 }
 .empty h2 { margin: 0; font-size: 1.05rem; font-weight: 650; }
 .empty p { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.9rem; }
+
+/* The lawful basis, asked before the microphone opens rather than assumed. */
+.basis { border: 1px solid var(--line); border-radius: var(--radius);
+  padding: .85rem .95rem; margin: 1rem 0 0; }
+.basis legend { padding: 0 .35rem; font-size: .85rem; font-weight: 650; color: var(--ink-soft); }
+.basis label { display: flex; gap: .6rem; align-items: flex-start;
+  min-height: 44px; padding: .45rem 0; cursor: pointer; }
+.basis label span { display: flex; flex-direction: column; }
+.basis label strong { font-weight: 600; font-size: .95rem; }
+.basis label em { font-style: normal; font-size: .8rem; color: var(--ink-faint); }
+.basis label.on strong { color: var(--brand); }
+.basis input[type="radio"] { margin-top: .35rem; width: 20px; height: 20px; }
+.consent { margin-top: .5rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.consent label { display: block; font-size: .8rem; color: var(--ink-soft); min-height: 0; }
+.consent input { width: 100%; margin-top: .3rem; padding: .6rem;
+  font: inherit; border: 1px solid var(--line); border-radius: 8px; }
+.consent-ok { margin: .45rem 0 0; font-size: .8rem; color: var(--ok); }

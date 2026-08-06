@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS visit_note (
   account_id  text NOT NULL,
   note        jsonb NOT NULL,
   provenance  jsonb NOT NULL,
+  -- The lawful basis the audio was captured under, S6.2.1. GDPR requires that
+  -- consent can be demonstrated, not merely claimed, so it is stored beside the
+  -- note it produced rather than inferred later from a log.
+  capture_basis     text,
+  consent_given_by  text,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS visit_note_rep ON visit_note (tenant_id, rep_id, created_at DESC);
@@ -222,4 +227,9 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO beta_app;
 REVOKE UPDATE, DELETE ON audit_row FROM beta_app;
 REVOKE DELETE ON visit_note, approval, injection_decision, day_plan FROM beta_app;
 
-INSERT INTO schema_version (version) VALUES (2) ON CONFLICT DO NOTHING;
+INSERT INTO schema_version (version) VALUES (3) ON CONFLICT DO NOTHING;
+
+-- Added at version 3, so an existing install gains the columns rather than
+-- needing the table rebuilt.
+ALTER TABLE visit_note ADD COLUMN IF NOT EXISTS capture_basis text;
+ALTER TABLE visit_note ADD COLUMN IF NOT EXISTS consent_given_by text;

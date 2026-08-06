@@ -14,10 +14,21 @@
  * Specification: R4.1.a, R4.2.a, R37.1, X4.b. Evidence: S6.4.2, S11.3, S14.3.
  */
 
+/** Why the microphone may open. S6.2.1: during a visit needs the counterpart. */
+export type CaptureBasis = "after-visit" | "during-with-consent";
+
+export interface CaptureContext {
+  visitId: string;
+  basis: CaptureBasis;
+  /** Who gave consent, when the basis is consent. Recorded as evidence. */
+  consentGivenBy?: string;
+}
+
 export type RecorderFailure =
   | "unsupported"       // the browser has no recorder, so voice was never on offer
   | "denied"            // the rep declined the microphone
   | "no-recogniser"     // the deployment has no transcription engine
+  | "no-consent"        // recording during a visit without the counterpart's consent
   | "failed";           // the engine was reached and did not return text
 
 export interface RecorderHandle {
@@ -50,10 +61,16 @@ function pickMime(): string {
  * come back or a failure has been reported, so the caller can await the turn.
  */
 export async function startRecording(
-  apiBase: string, cb: RecorderCallbacks, authHeader?: string,
+  apiBase: string, cb: RecorderCallbacks, capture: CaptureContext, authHeader?: string,
 ): Promise<RecorderHandle | null> {
   if (!canRecord()) {
     cb.onFailure("unsupported", "Ce navigateur ne permet pas la dictée.");
+    return null;
+  }
+  // Refused here as well as at the edge. Asking for the microphone before the
+  // basis is settled is the part that cannot be undone afterwards.
+  if (capture.basis === "during-with-consent" && !capture.consentGivenBy?.trim()) {
+    cb.onFailure("no-consent", "Indiquez qui a donné son accord avant d'enregistrer pendant la visite.");
     return null;
   }
 
@@ -87,9 +104,13 @@ export async function startRecording(
           }
           const res = await fetch(`${apiBase}/transcribe`, {
             method: "POST", body: blob,
-            headers: authHeader
-              ? { "content-type": mime, authorization: authHeader }
-              : { "content-type": mime },
+            headers: {
+              "content-type": mime,
+              "x-visit-id": capture.visitId,
+              "x-capture-basis": capture.basis,
+              ...(capture.consentGivenBy ? { "x-consent-given-by": capture.consentGivenBy } : {}),
+              ...(authHeader ? { authorization: authHeader } : {}),
+            },
           });
           if (res.status === 401) {
             cb.onFailure("failed", "Session expirée, reconnectez vous.");

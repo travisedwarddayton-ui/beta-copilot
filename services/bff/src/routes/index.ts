@@ -182,6 +182,9 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
 }
 
 export interface DebriefRequest {
+  /** How the audio behind this text was captured, S6.2.1. */
+  captureBasis?: "after-visit" | "during-with-consent";
+  consentGivenBy?: string;
   accountId: string;
   accountName: string;
   transcript: string;
@@ -234,6 +237,8 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
       actionKind: "client_email", payloadHash: sha(note),
     });
     persisted = await ledger.saveNote({
+      ...(req.captureBasis ? { captureBasis: req.captureBasis } : {}),
+      ...(req.consentGivenBy ? { consentGivenBy: req.consentGivenBy } : {}),
       id: (stored as { id: string }).id, repId: repId, accountId: req.accountId,
       note: note as unknown as Record<string, unknown>,
       provenance: note.provenance as Record<string, string>,

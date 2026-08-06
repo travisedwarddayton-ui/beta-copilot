@@ -45,6 +45,10 @@ export interface VisitProps {
   /** Why dictation is unavailable, when it is. Shown, never swallowed. */
   voiceNote: string | null;
   canRecord: boolean;
+  basis: "after-visit" | "during-with-consent";
+  consentGivenBy: string;
+  onBasis: (b: "after-visit" | "during-with-consent") => void;
+  onConsentGivenBy: (who: string) => void;
   onTap: () => void;
   onText: (t: string) => void;
   onSubmit: () => void;
@@ -104,7 +108,8 @@ function Verdict({ result }: { result: DebriefResult }): ReactElement {
 }
 
 export function Visit(
-  { state, partial, inputMode, account, result, pending, voiceNote, canRecord, onTap, onText, onSubmit }: VisitProps,
+  { state, partial, inputMode, account, result, pending, voiceNote, canRecord,
+    basis, consentGivenBy, onBasis, onConsentGivenBy, onTap, onText, onSubmit }: VisitProps,
 ): ReactElement {
   const heading = account ? t.visitTitleFor(account.name) : t.visitTitle;
 
@@ -127,8 +132,38 @@ export function Visit(
   return (
     <main className="visit">
       <h1>{heading}</h1>
+      {/* S6.2.1. Dictating after the visit captures only the representative.
+          Dictating during it captures the counterpart, and their consent is the
+          lawful basis for that, so it is asked before the microphone opens and
+          not offered as a setting buried somewhere. */}
+      <fieldset className="basis">
+        <legend>{t.whenRecording}</legend>
+        <label className={basis === "after-visit" ? "on" : ""}>
+          <input type="radio" name="basis" checked={basis === "after-visit"}
+            onChange={() => onBasis("after-visit")} />
+          <span><strong>{t.afterVisit}</strong><em>{t.afterVisitHint}</em></span>
+        </label>
+        <label className={basis === "during-with-consent" ? "on" : ""}>
+          <input type="radio" name="basis" checked={basis === "during-with-consent"}
+            onChange={() => onBasis("during-with-consent")} />
+          <span><strong>{t.duringVisit}</strong><em>{t.duringVisitHint}</em></span>
+        </label>
+        {basis === "during-with-consent" ? (
+          <div className="consent">
+            <label htmlFor="consent-who">{t.consentWho}</label>
+            <input id="consent-who" type="text" value={consentGivenBy}
+              placeholder={t.consentPlaceholder}
+              onChange={(e) => onConsentGivenBy(e.target.value)} />
+            {consentGivenBy.trim()
+              ? <p className="consent-ok">{t.consentRecorded(consentGivenBy.trim())}</p> : null}
+          </div>
+        ) : null}
+      </fieldset>
+
       <button className={`talk ${state}`} onClick={onTap} aria-live="polite"
-        disabled={!canRecord}>{state === "listening" ? t.tapToFinish : LABEL[state]}</button>
+        disabled={!canRecord || (basis === "during-with-consent" && !consentGivenBy.trim())}>
+        {state === "listening" ? t.tapToFinish : LABEL[state]}
+      </button>
       {voiceNote ? <p className="voice-note">{voiceNote}</p> : null}
       <textarea className="partial-edit" rows={4} value={partial}
         placeholder={t.dictatePlaceholder}

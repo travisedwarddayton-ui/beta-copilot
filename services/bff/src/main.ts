@@ -212,8 +212,16 @@ export function createServer() {
             // an open door to whatever the recogniser costs per minute.
             await verifyToken(bearerFrom(req.headers));
             const audio = new Uint8Array(Buffer.concat(chunks));
+            // The basis travels in headers because the body is the audio.
+            const basis = String(req.headers["x-capture-basis"] ?? "");
             const out = await transcribe(
               audio, req.headers["content-type"] ?? "audio/webm", startedAt, () => Date.now(),
+              {
+                visitId: String(req.headers["x-visit-id"] ?? ""),
+                basis: basis as never,
+                ...(req.headers["x-consent-given-by"]
+                  ? { consentGivenBy: String(req.headers["x-consent-given-by"]) } : {}),
+              },
             );
             res.statusCode = 200;
             res.end(JSON.stringify(out));

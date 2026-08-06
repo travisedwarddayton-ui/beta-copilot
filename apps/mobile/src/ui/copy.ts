@@ -48,6 +48,14 @@ export interface Copy {
   emptyNoData: string;
   emptyNoDataHint: string;
   emptyNothingDue: string;
+  whenRecording: string;
+  afterVisit: string;
+  afterVisitHint: string;
+  duringVisit: string;
+  duringVisitHint: string;
+  consentWho: string;
+  consentPlaceholder: string;
+  consentRecorded: (who: string) => string;
 
   visitTitle: string;
   visitTitleFor: (name: string) => string;
@@ -109,6 +117,14 @@ const fr: Copy = {
   emptyNoData: "Votre portefeuille n'a pas encore été chargé",
   emptyNoDataHint: "Aucun compte n'est enregistré pour vous. Contactez votre administrateur.",
   emptyNothingDue: "Aucune visite due aujourd'hui.",
+  whenRecording: "Quand dictez vous ?",
+  afterVisit: "Après la visite",
+  afterVisitHint: "Vous êtes seul, seule votre voix est captée.",
+  duringVisit: "Pendant la visite",
+  duringVisitHint: "La voix de votre interlocuteur est captée. Son accord est obligatoire.",
+  consentWho: "Qui a donné son accord",
+  consentPlaceholder: "Nom et fonction de la personne",
+  consentRecorded: (who) => `Accord de ${who}, enregistré avec le compte rendu.`,
 
   visitTitle: "Compte rendu",
   visitTitleFor: (n) => `Compte rendu, ${n}`,
@@ -170,6 +186,14 @@ const en: Copy = {
   emptyNoData: "Your book has not been loaded yet",
   emptyNoDataHint: "No accounts are on record for you. Ask your administrator.",
   emptyNothingDue: "Nothing is due today.",
+  whenRecording: "When are you dictating?",
+  afterVisit: "After the visit",
+  afterVisitHint: "You are alone; only your own voice is captured.",
+  duringVisit: "During the visit",
+  duringVisitHint: "Your counterpart's voice is captured. Their consent is required.",
+  consentWho: "Who gave consent",
+  consentPlaceholder: "Name and role of the person",
+  consentRecorded: (who) => `Consent from ${who}, stored with the note.`,
 
   visitTitle: "Visit note",
   visitTitleFor: (n) => `Visit note, ${n}`,

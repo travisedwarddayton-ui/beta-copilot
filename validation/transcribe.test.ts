@@ -50,11 +50,28 @@ const listen = (s: http.Server) => new Promise<number>((r) =>
 async function main() {
   const audio = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02, 0x03]);
   const clock = (() => { let t = 1000; return () => (t += 250); })();
+  const after = { visitId: "v1", basis: "after-visit" as const };
+
+  // S6.2.1. The basis is checked before the audio is looked at, let alone sent,
+  // so a caller that is not the handset cannot skip the gate by not asking.
+  process.env["ASR_URL"] = "https://recogniser.invalid";
+  await refuses("audio with no capture basis is refused",
+    () => transcribe(audio, "audio/webm", 0, () => 1), "no capture basis");
+  await refuses("recording during a visit without consent is refused at the edge",
+    () => transcribe(audio, "audio/webm", 0, () => 1,
+      { visitId: "v1", basis: "during-without-consent" as never }), "requires the counterpart's consent");
+  await refuses("consent with nobody named is refused at the edge",
+    () => transcribe(audio, "audio/webm", 0, () => 1,
+      { visitId: "v1", basis: "during-with-consent" }), "consent must record who gave it");
+  // S12.2. Audio must not cross a network in clear, whoever hosts the engine.
+  process.env["ASR_URL"] = "http://recogniser.example.com";
+  await refuses("a recogniser reached over plain http is refused",
+    () => transcribe(audio, "audio/webm", 0, () => 1, after), "must not cross a network in clear");
 
   delete process.env["ASR_URL"];
   await refuses("no recogniser configured refuses rather than returning empty text",
-    () => transcribe(audio, "audio/webm", 0, () => 0), "Aucun moteur de transcription");
-  try { await transcribe(audio, "audio/webm", 0, () => 0); }
+    () => transcribe(audio, "audio/webm", 0, () => 0, after), "Aucun moteur de transcription");
+  try { await transcribe(audio, "audio/webm", 0, () => 0, after); }
   catch (e) { check("the refusal is its own type, so the route can answer 501",
     e instanceof NoRecogniserConfigured, true); }
 
@@ -62,11 +79,12 @@ async function main() {
   const ok = double({ text: "Visite chez Technic Pieces Auto, gamme freinage." });
   const p1 = await listen(ok.server);
   process.env["ASR_URL"] = `http://127.0.0.1:${p1}`;
-  const r = await transcribe(audio, "audio/webm", 1000, clock);
+  const r = await transcribe(audio, "audio/webm", 1000, clock, after);
   check("the recognised text is returned unchanged", r.text, "Visite chez Technic Pieces Auto, gamme freinage.");
   check("the audio actually reached the recogniser", ok.seen().bytes > audio.byteLength, true);
   check("French is requested, not guessed at", ok.seen().lang, "fr");
   check("the elapsed time is measured, for R38's budget", r.elapsedMs > 0, true);
+  check("the basis travels with the result, so it can be stored as evidence", r.basis, "after-visit");
   ok.server.close();
 
   // Nothing back is a failure, never an empty note.
@@ -74,7 +92,7 @@ async function main() {
   const p2 = await listen(empty.server);
   process.env["ASR_URL"] = `http://127.0.0.1:${p2}`;
   await refuses("an empty result is a failure, not an empty note",
-    () => transcribe(audio, "audio/webm", 0, () => 1), "simulated transcript is not allowed");
+    () => transcribe(audio, "audio/webm", 0, () => 1, after), "simulated transcript is not allowed");
   empty.server.close();
 
   // An unhappy recogniser is surfaced, not swallowed.
@@ -82,11 +100,11 @@ async function main() {
   const p3 = await listen(bad.server);
   process.env["ASR_URL"] = `http://127.0.0.1:${p3}`;
   await refuses("a recogniser error reaches the caller with its status",
-    () => transcribe(audio, "audio/webm", 0, () => 1), "503");
+    () => transcribe(audio, "audio/webm", 0, () => 1, after), "503");
   bad.server.close();
 
   await refuses("empty audio is refused before the network is touched",
-    () => transcribe(new Uint8Array(), "audio/webm", 0, () => 1), "no audio received");
+    () => transcribe(new Uint8Array(), "audio/webm", 0, () => 1, after), "no audio received");
 
   delete process.env["ASR_URL"];
   console.log(`\nTRANSCRIPTION  ${passed} passed, ${failed} failed, ${passed + failed} checks`);
