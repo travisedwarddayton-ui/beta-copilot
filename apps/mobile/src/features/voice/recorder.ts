@@ -14,6 +14,8 @@
  * Specification: R4.1.a, R4.2.a, R37.1, X4.b. Evidence: S6.4.2, S11.3, S14.3.
  */
 
+import { SILENCE_COMPLETE_MS, SILENCE_INCOMPLETE_MS } from "../../../../../packages/core/src/domain.js";
+
 /** Why the microphone may open. S6.2.1: during a visit needs the counterpart. */
 export type CaptureBasis = "after-visit" | "during-with-consent";
 
@@ -38,6 +40,11 @@ export interface RecorderHandle {
 export interface RecorderCallbacks {
   onText: (text: string) => void;
   onFailure: (kind: RecorderFailure, message: string) => void;
+  /** S6.4.2. The turn machine drives the screen, so it must be driven by the
+   *  capture rather than by the button that started it. */
+  onTurn?: (event: "TAP" | "SILENCE" | "INTENT_OK" | "CANCEL") => void;
+  /** Latency, instrumented end to end, S6.4.2. */
+  onLatency?: (ms: number, phase: "transcription") => void;
 }
 
 /** True when this browser can capture at all. Checked before voice is offered. */
@@ -90,11 +97,31 @@ export async function startRecording(
   const chunks: BlobPart[] = [];
   rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
 
+  /**
+   * S6.4.2. Adaptive end of speech, shortening from one and a half seconds to
+   * eight tenths on a complete phrase.
+   *
+   * The domain held these numbers and the gate asserted them while the recorder
+   * stopped on a second tap and consulted neither, so the specified behaviour
+   * existed only in the tests. A rep dictating in a car should not have to find
+   * the button again with their hands on the wheel.
+   *
+   * Completeness is judged on how the speech ended: a falling, sustained pause
+   * after a run of speech reads as a finished phrase, so it waits the shorter
+   * time. A pause that arrives after very little speech is more likely to be
+   * hesitation, so it waits the longer one.
+   */
+  let stopForSilence: (() => void) | null = null;
+  const silence = watchForSilence(stream, {
+    onSilence: () => { cb.onTurn?.("SILENCE"); stopForSilence?.(); },
+  });
+
   const finished = new Promise<void>((resolve) => {
     rec.onstop = () => {
       void (async () => {
         // Release the microphone before the network call: holding it through a
         // slow request is what leaves the recording indicator on afterwards.
+        silence.stop();
         for (const t of stream.getTracks()) t.stop();
         try {
           const blob = new Blob(chunks, { type: mime });
@@ -126,6 +153,8 @@ export async function startRecording(
             return;
           }
           cb.onText(body.text as string);
+          if (typeof body.elapsedMs === "number") cb.onLatency?.(body.elapsedMs, "transcription");
+          cb.onTurn?.("INTENT_OK");
         } finally {
           resolve();
         }
@@ -134,10 +163,77 @@ export async function startRecording(
   });
 
   rec.start();
-  return {
+  cb.onTurn?.("TAP");
+  const handle = {
     stop: async () => {
+      silence.stop();
       if (rec.state !== "inactive") rec.stop();
       await finished;
+    },
+  };
+  stopForSilence = () => { void handle.stop(); };
+  return handle;
+}
+
+
+/**
+ * Watch the microphone and report when speech has stopped.
+ *
+ * Root mean square over the time domain rather than a peak, because a peak
+ * meter trips on a door closing in a workshop and a rep would lose the sentence
+ * they were halfway through.
+ *
+ * The threshold is deliberately low. Getting it wrong in one direction cuts a
+ * representative off mid sentence; getting it wrong in the other leaves the
+ * microphone open a second longer than necessary. Only one of those loses work.
+ */
+export function watchForSilence(
+  stream: MediaStream,
+  cb: { onSilence: () => void },
+  opts: { thresholdRms?: number; minSpeechMs?: number } = {},
+): { stop: () => void } {
+  const AudioCtx = (globalThis as { AudioContext?: typeof AudioContext }).AudioContext;
+  if (!AudioCtx) return { stop: () => undefined };
+
+  const ctx = new AudioCtx();
+  const source = ctx.createMediaStreamSource(stream);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 2048;
+  source.connect(analyser);
+
+  const buf = new Float32Array(analyser.fftSize);
+  const threshold = opts.thresholdRms ?? 0.012;
+  const minSpeech = opts.minSpeechMs ?? 700;
+
+  let speechMs = 0;
+  let quietMs = 0;
+  let done = false;
+  const TICK = 100;
+
+  const timer = setInterval(() => {
+    if (done) return;
+    analyser.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (const v of buf) sum += v * v;
+    const rms = Math.sqrt(sum / buf.length);
+
+    if (rms >= threshold) { speechMs += TICK; quietMs = 0; return; }
+    // Silence before anybody has spoken is not the end of a phrase.
+    if (speechMs === 0) return;
+    quietMs += TICK;
+
+    // A pause after a decent run of speech reads as a finished phrase and takes
+    // the shorter wait; a pause after very little reads as hesitation.
+    const wait = speechMs >= minSpeech ? SILENCE_COMPLETE_MS : SILENCE_INCOMPLETE_MS;
+    if (quietMs >= wait) { done = true; clearInterval(timer); cb.onSilence(); }
+  }, TICK);
+
+  return {
+    stop: () => {
+      done = true;
+      clearInterval(timer);
+      source.disconnect();
+      void ctx.close().catch(() => undefined);
     },
   };
 }

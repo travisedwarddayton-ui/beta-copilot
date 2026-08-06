@@ -509,3 +509,4 @@ h1 {
 .mailbox.ok { color: var(--ok); }
 .mailbox.off { color: var(--ink-faint); }
 .mailbox a { color: var(--brand); }
+.latency { margin: .4rem 0 0; font-size: .78rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }

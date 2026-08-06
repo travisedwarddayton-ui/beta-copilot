@@ -58,6 +58,8 @@ export interface VisitProps {
   onTap: () => void;
   onText: (t: string) => void;
   onSubmit: () => void;
+  /** S6.4.2, latency instrumented end to end and shown rather than discarded. */
+  latencyMs: number | null;
 }
 
 const LABEL: Record<TurnState, string> = {
@@ -157,7 +159,7 @@ function Verdict({ result }: { result: DebriefResult }): ReactElement {
 
 export function Visit(
   { state, partial, inputMode, account, result, pending, voiceNote, canRecord,
-    basis, consentGivenBy, onBasis, onConsentGivenBy, onTap, onText, onSubmit }: VisitProps,
+    basis, consentGivenBy, latencyMs, onBasis, onConsentGivenBy, onTap, onText, onSubmit }: VisitProps,
 ): ReactElement {
   const heading = account ? t.visitTitleFor(account.name) : t.visitTitle;
 
@@ -213,6 +215,9 @@ export function Visit(
         {state === "listening" ? t.tapToFinish : LABEL[state]}
       </button>
       {voiceNote ? <p className="voice-note">{voiceNote}</p> : null}
+      {/* Shown because R38 sets a latency budget and a budget nobody can see is
+          a budget nobody keeps. */}
+      {latencyMs !== null ? <p className="latency">{t.transcribedIn(latencyMs)}</p> : null}
       <textarea className="partial-edit" rows={4} value={partial}
         placeholder={t.dictatePlaceholder}
         onChange={(e) => onText(e.target.value)} />

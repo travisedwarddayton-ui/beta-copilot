@@ -76,6 +76,7 @@ function App() {
   // needs nobody else's permission.
   const [basis, setBasis] = useState<"after-visit" | "during-with-consent">("after-visit");
   const [consentGivenBy, setConsentGivenBy] = useState("");
+  const [latency, setLatency] = useState<{ ms: number; phase: string } | null>(null);
   const recorder = useRef<RecorderHandle | null>(null);
 
   /**
@@ -87,7 +88,6 @@ function App() {
     if (recorder.current) {
       const r = recorder.current;
       recorder.current = null;
-      setTurn((t) => reduceTurn(t, "TAP"));
       await r.stop();
       setTurn("idle");
       return;
@@ -99,12 +99,20 @@ function App() {
       // A failure is told to the rep in French and the typed path stays open,
       // which is the same fallback R37.1 opens for a noisy workshop.
       onFailure: (_kind, message) => setVoiceNote(message),
+      // S6.4.2. The turn machine is driven by the capture, not by the button.
+      // It drove only the label before, so the screen showed a state the
+      // recorder was not in.
+      onTurn: (event) => setTurn((cur) => reduceTurn(cur, event)),
+      // Latency instrumented end to end. It was measured and discarded.
+      onLatency: (ms, phase) => setLatency({ ms, phase }),
     }, {
       visitId: account ? `${account.id}:${new Date().toISOString().slice(0, 10)}` : "unassigned",
       basis,
       ...(basis === "during-with-consent" ? { consentGivenBy: consentGivenBy.trim() } : {}),
     }, headers?.["authorization"]);
-    if (handle) { recorder.current = handle; setTurn((t) => reduceTurn(t, "TAP")); }
+    // The recorder reports TAP itself once it is actually capturing, so the
+    // screen cannot say "listening" while the microphone is still opening.
+    if (handle) recorder.current = handle;
   }
 
   /** UC2. Extraction, then the grounding gate, then a draft or a refusal. */
@@ -217,6 +225,7 @@ function App() {
             onConsentGivenBy={setConsentGivenBy}
             onTap={() => { setResult(null); void toggleDictation(); }}
             onText={setPartial}
+            latencyMs={latency?.ms ?? null}
             onSubmit={submitDebrief}
           />}
       {/* Two tabs. No fifth bottom tab, S11.3. */}

@@ -53,6 +53,7 @@ export interface Copy {
   copyHint: string;
   draftInMailbox: string;
   draftUnavailable: string;
+  transcribedIn: (ms: number) => string;
   extractedByPatterns: string;
   whenRecording: string;
   afterVisit: string;
@@ -128,6 +129,7 @@ const fr: Copy = {
   copyHint: "En attendant le connecteur, le compte rendu se colle a la main.",
   draftInMailbox: "Brouillon depose dans votre boite mail.",
   draftUnavailable: "Brouillon non depose dans votre boite.",
+  transcribedIn: (ms) => `Transcrit en ${(ms / 1000).toFixed(1)} s`,
   extractedByPatterns: "Extraction simplifiee: verifiez les champs avant de coller.",
   whenRecording: "Quand dictez vous ?",
   afterVisit: "Après la visite",
@@ -203,6 +205,7 @@ const en: Copy = {
   copyHint: "Until the connector lands, the note is pasted by hand.",
   draftInMailbox: "Draft placed in your mailbox.",
   draftUnavailable: "Draft was not placed in your mailbox.",
+  transcribedIn: (ms) => `Transcribed in ${(ms / 1000).toFixed(1)} s`,
   extractedByPatterns: "Simplified extraction: check the fields before pasting.",
   whenRecording: "When are you dictating?",
   afterVisit: "After the visit",

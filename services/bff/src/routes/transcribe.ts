@@ -67,11 +67,10 @@ export async function transcribe(
     throw new Error("the recogniser must be reached over https: audio must not cross a network in clear");
   }
 
-  assertNoServerSideAudio({
-    streamedToTranscription: true,
-    persistedServerSide: false,
-    queuedOnDevice: false,
-  });
+  // Said accurately: the handset buffers the dictation and posts it once, so
+  // this is a whole upload and not a stream. It claimed to stream, which was
+  // not true of the code beneath it.
+  assertNoServerSideAudio({ transport: "whole-upload", persistedServerSide: false });
 
   const form = new FormData();
   form.append("file", new Blob([audio as unknown as BlobPart], { type: mime }), "visit.webm");

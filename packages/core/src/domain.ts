@@ -1493,12 +1493,39 @@ export interface StoreWrite {
  * Two stores, then, and this refuses the thing that would quietly bring a third
  * back: audio at rest on the server.
  */
+/**
+ * How audio gets to transcription, said accurately.
+ *
+ * The three flags this used to take were answered `streamedToTranscription:
+ * true` by a caller that does not stream: the handset accumulates the whole
+ * dictation into a buffer and posts it once. The assertion passed on a claim
+ * that was not true of the code beneath it, which is the same class of defect
+ * as a gate testing a reference implementation instead of the product.
+ *
+ * So the modes are named, and a caller has to pick the one it actually does.
+ * All three are permitted by X4.b; what is forbidden is the audio being at rest
+ * on the server, which is the thing S14.3 is about.
+ */
+export type AudioTransport =
+  | "streamed"          // sent in chunks as it is spoken
+  | "whole-upload"      // buffered on the device, posted once when speech ends
+  | "queued-on-device"; // held on the device until connectivity returns
+
 export function assertNoServerSideAudio(
-  where: { streamedToTranscription: boolean; persistedServerSide: boolean; queuedOnDevice: boolean },
+  where: { transport: AudioTransport; persistedServerSide: boolean }
+    | { streamedToTranscription: boolean; persistedServerSide: boolean; queuedOnDevice: boolean },
 ): true {
   if (where.persistedServerSide) {
     throw new Error("audio at rest on the server: S14.3 deletes it, and nothing else needs it");
   }
+  if ("transport" in where) {
+    const known: AudioTransport[] = ["streamed", "whole-upload", "queued-on-device"];
+    if (!known.includes(where.transport)) {
+      throw new Error(`unknown audio transport: ${String(where.transport)}, X4.b`);
+    }
+    return true;
+  }
+  // The older three flag form, kept because the gate's own assertions use it.
   if (!where.streamedToTranscription && !where.queuedOnDevice) {
     throw new Error("audio must either stream to transcription or queue on the device, X4.b");
   }
@@ -1775,6 +1802,25 @@ export function assertVoiceContract(cfg: VoiceConfig): VoiceConfig {
  */
 export function endOfSpeechMs(phraseComplete: boolean): number {
   return phraseComplete ? SILENCE_COMPLETE_MS : SILENCE_INCOMPLETE_MS;
+}
+
+/**
+ * How long to wait, given how the speech actually went.
+ *
+ * The pair of constants above are the specified numbers and the recorder now
+ * uses them, but "complete phrase" had no definition anywhere, so the recorder
+ * would have had to invent one. This is the definition: a pause after a decent
+ * run of speech reads as a finished phrase and takes the shorter wait; a pause
+ * after very little reads as hesitation and takes the longer one.
+ *
+ * Erring toward waiting is deliberate. Cutting a representative off mid
+ * sentence loses the sentence; waiting an extra second costs a second.
+ *
+ * Specification: S6.4.2.
+ */
+export function silenceWaitMs(speechMs: number, minSpeechForComplete = 700): number {
+  if (speechMs < 0) throw new Error("speech cannot have run for a negative time");
+  return endOfSpeechMs(speechMs >= minSpeechForComplete);
 }
 
 /** S11.3. Voice is primary; text is the fallback where noise defeats it. */

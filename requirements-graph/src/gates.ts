@@ -570,6 +570,24 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "C7.a": [
+    { name: "silence ends the turn, and how long it waits depends on the phrase", clause: "S6.4.2", run: () => {
+      // The specified numbers existed and the recorder consulted neither, so
+      // the microphone only ever closed on a second tap. "Complete phrase" also
+      // had no definition, which is what a recorder would have had to invent.
+      eq(I.silenceWaitMs(1200), I.SILENCE_COMPLETE_MS, "a finished phrase waits the shorter time");
+      eq(I.silenceWaitMs(200), I.SILENCE_INCOMPLETE_MS, "hesitation waits the longer time");
+      eq(I.silenceWaitMs(700), I.SILENCE_COMPLETE_MS, "the boundary counts as complete");
+      eq(I.SILENCE_COMPLETE_MS, 800, "eight tenths of a second on complete phrases");
+      eq(I.SILENCE_INCOMPLETE_MS, 1500, "one and a half seconds otherwise");
+      ok(I.SILENCE_COMPLETE_MS < I.SILENCE_INCOMPLETE_MS, "the adaptive wait does not shorten");
+      throws(() => I.silenceWaitMs(-1), "negative speech was accepted");
+    }},
+    { name: "silence moves the turn machine out of listening", clause: "S6.4.2", run: () => {
+      // The recorder reports SILENCE now, so this transition is on the path a
+      // dictation takes rather than only in this assertion.
+      eq(I.reduceTurn("listening", "SILENCE"), "thinking", "silence did not end listening");
+      eq(I.reduceTurn("idle", "SILENCE"), "idle", "silence started a turn");
+    }},
     { name: "the five states and the happy path", clause: "S6.4.2", run: () => {
       let s: I.TurnState = "idle";
       s = I.reduceTurn(s, "TAP"); eq(s, "listening", "tap");
@@ -1603,6 +1621,24 @@ export const GATES: Record<string, Assertion[]> = {
     { name: "audio that neither streams nor queues is refused", clause: "derived", run: () => {
       throws(() => I.assertNoServerSideAudio({ streamedToTranscription: false,
         persistedServerSide: false, queuedOnDevice: false }), "audio went nowhere");
+    }},
+    { name: "the transport is named accurately, not claimed", clause: "X4.b, S14.3", run: () => {
+      // The route answered "streamed" while the handset buffered the whole
+      // dictation and posted it once. The assertion passed on a claim that was
+      // not true of the code beneath it, which is the failure this whole file
+      // exists to prevent, committed inside it.
+      I.assertNoServerSideAudio({ transport: "whole-upload", persistedServerSide: false });
+      I.assertNoServerSideAudio({ transport: "streamed", persistedServerSide: false });
+      I.assertNoServerSideAudio({ transport: "queued-on-device", persistedServerSide: false });
+      // What is forbidden is the audio being at rest on the server, whatever
+      // carried it there.
+      throws(() => I.assertNoServerSideAudio({ transport: "streamed", persistedServerSide: true }),
+        "streamed audio was landed server side");
+      throws(() => I.assertNoServerSideAudio({ transport: "whole-upload", persistedServerSide: true }),
+        "uploaded audio was landed server side");
+      throws(() => I.assertNoServerSideAudio(
+        { transport: "carrier-pigeon" as never, persistedServerSide: false }),
+        "an unknown transport was accepted");
     }},
     { name: "the live path streams and lands nothing", clause: "derived", run: () => {
       ok(I.assertNoServerSideAudio({ streamedToTranscription: true, persistedServerSide: false,
