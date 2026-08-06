@@ -1461,12 +1461,24 @@ about.</b> The document had the first and not the second.</p>
   <tr><td>European speech misses the latency budget</td><td>Critical, occasional</td><td>Instrumented
       before field cutover; documented fallback is text first with voice secondary, escalated rather
       than absorbed</td><td>Marginal, seldom</td></tr>
-  <tr><td>Representatives do not adopt</td><td>Catastrophic, occasional</td><td>Bottom up through two
-      respected seniors; first impression engineered; anything data dependent reaches the field only
-      after access</td><td>Critical, seldom</td></tr>
-  <tr><td>The value case cannot be proven at day ninety</td><td>Critical, likely</td><td>Baseline in days
-      one to fifteen, a basket rather than one headline, and reporting refused where no baseline
-      exists</td><td>Marginal, seldom</td></tr>
+  <tr><td>Representatives do not adopt</td><td>Catastrophic, occasional</td><td>Bottom up through
+      two respected seniors; first impression engineered; anything data dependent reaches the field
+      only after access. <b>The engineering of that first impression now has three known holes, all
+      of them visible in week one: an injected prospect can be a customer they invoiced last month
+      because deduplication is against the list and not the book, the same prospect arrives with no
+      preparation because the brief is deferred and is account shaped anyway, and a task asked for
+      dans trois jours becomes a task to sort out later because the date parser reads digits.</b>
+      Each is small and each lands on the half of the product that is new to them</td>
+      <td>Critical, seldom once the three are closed; Critical, likely if the pilot starts with
+      them open</td></tr>
+  <tr><td>The value case cannot be proven at day ninety</td><td>Critical, likely</td><td>Baseline in
+      days one to fifteen, a basket rather than one headline, and reporting refused where no
+      baseline exists. <b>Two things the mitigation does not reach.</b> K1 targets minus one
+      hundred and twenty minutes and version one delivers eighty to one hundred and fifteen, so the
+      headline indicator is set up to miss unless the target is restated with the scope. And half
+      the intended benefit is retention, which the basket does not measure and the client does not
+      track</td><td>Marginal on the measured indicators, Critical on the headline until K1 is
+      restated</td></tr>
   <tr><td>Scope drifts between documents</td><td>Critical, frequent</td><td><b>Occurred repeatedly,
       not once.</b> Reading the sources line by line found the fallback sold automated and built
       manual, a warranty and a security commitment in no figure, contact reconciliation scheduled
