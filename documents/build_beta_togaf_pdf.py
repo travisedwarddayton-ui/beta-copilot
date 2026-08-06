@@ -1449,8 +1449,12 @@ about.</b> The document had the first and not the second.</p>
       states its datum so a slip moves a known date rather than breaking a promised one</td>
       <td>Marginal, occasional</td></tr>
   <tr><td>ProClient cannot accept automated notes</td><td>Critical, occasional</td><td>The spike
-      verifies ingestion first; SharePoint fallback is standing, and node R15.2 refuses a fallback that
-      does not record why</td><td>Marginal, seldom</td></tr>
+      verifies ingestion first; SharePoint fallback is standing, and node R15.2 refuses a fallback
+      that does not record why. <b>The residual assumes the fallback is the automated one P8 sells.
+      What is built is the SharePoint half, and S6.2.3 says the interim behaviour is manual paste,
+      so until the Power Automate flow is sized the residual is Critical rather than Marginal and
+      K1 moves the wrong way during any fallback period.</b></td><td>Marginal once the flow is
+      built, Critical until then</td></tr>
   <tr><td>The voice loop fails on the actual handset</td><td>Critical, likely</td><td>Hardened on the
       real device before anything is built on it; text stays the fallback input</td><td>Marginal,
       occasional</td></tr>
@@ -1463,9 +1467,13 @@ about.</b> The document had the first and not the second.</p>
   <tr><td>The value case cannot be proven at day ninety</td><td>Critical, likely</td><td>Baseline in days
       one to fifteen, a basket rather than one headline, and reporting refused where no baseline
       exists</td><td>Marginal, seldom</td></tr>
-  <tr><td>Scope drifts between documents</td><td>Critical, frequent</td><td>Already occurred once.
-      Evidence hierarchy with the proposal on top, and a gate that re keys rather than
-      negotiates</td><td>Negligible, seldom</td></tr>
+  <tr><td>Scope drifts between documents</td><td>Critical, frequent</td><td><b>Occurred repeatedly,
+      not once.</b> Reading the sources line by line found the fallback sold automated and built
+      manual, a warranty and a security commitment in no figure, contact reconciliation scheduled
+      by the specification and priced nowhere, and deduplication against the client book required
+      and not built. Evidence hierarchy with the proposal on top, a gate that re keys rather than
+      negotiates, and the open items table under the introduction so the drift is visible in one
+      place</td><td>Marginal, and only while that table is read</td></tr>
   <tr><td>Contact and sales data quality</td><td>Marginal, likely</td><td>Phase one audit focused on
       what is exploitable; contact reconciliation as a named workstream</td><td>Negligible,
       occasional</td></tr>
