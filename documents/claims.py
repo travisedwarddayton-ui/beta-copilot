@@ -259,6 +259,22 @@ REGISTER: dict[str, str] = {
     "14 to 16": "computed, 104,650 over three years of version one hours returned",
     "16 to 19": "computed, 119,600 over three years of version one hours returned",
 
+    # --- the value figures, from the weekly call, and ours rather than the client's
+    # These entered the prose through the word riding weakness: "hundred" and
+    # "thousand" are whole words of existing keys, so a hundred thousand euros
+    # per representative rode in unchecked. They are the most consequential
+    # numbers in the document, so each is pinned to the line that says it.
+    "a hundred thousand": "WK:254 \"100k a year\", a representative including commission and before "
+                          "bonus, plus the car. Yves's estimate on an internal call, not confirmed by "
+                          "the client",
+    "five to ten percent": "WK:272 \"5 to 10%\", the revenue increase expected from the two hours, "
+                           "flagged by the speaker himself as needing tuning",
+    "seven hundred thousand": "computed, five percent of the fourteen million of S2.1",
+    "one million four hundred thousand": "computed, ten percent of the fourteen million of S2.1",
+    "six to nine": "computed, the five percent uplift over the Build package band of Phase E",
+    "two to three new prospects": "WK:286 \"two to three new prospect of a week\", what K3 counts",
+    "six months": "WK:258, ramp up to full productivity for a new representative",
+
     # --- the amortisation window, ours and marked as ours
     "three year": "our decision, the comparison window for cost per hour returned. No source states a "
                   "term: P14 sells the Run annually with no committed duration",

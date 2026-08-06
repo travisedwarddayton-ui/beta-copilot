@@ -1662,7 +1662,7 @@ different terminal rather than a different graph.</p></div>
 <div class="seam"><div class="t">Which capture mode is the real one, from the ride along</div>
   S6.2.1 permits two modes and node R4.1 implements both: the debrief after the visit, or during it
   with the counterpart's consent, with the consent flag carried on the capture. <b>The field evidence
-  says only one of them will happen.</b> WK:107 is first hand, from a full day in the car with two
+  says only one of them will happen.</b> WK:109 is first hand, from a full day in the car with two
   representatives: in Europe the conversation cannot be recorded, and the clients would not want it
   anyway because what they talk about is family and friends as much as business. WK:113 gives the mode
   that does work, recording everything from the previous visit on the drive to the next one, voice to
@@ -1849,7 +1849,7 @@ the client's favour today and in ours later.</b></p>
 """ + pkg_table(DEFERRED_PACKAGES, "Deferred total", "18 to 27",
     "Add to the version one total only if the proposal's scope is confirmed over the email's. Both figures go to Yves so he can price either.") + """
 <div class="seam"><div class="t">Version one injects prospects and cannot yet tell you who they are</div>
-  WK:158 states the requirement as one thing rather than two: a new prospect means you also have to
+  WK:167 states the requirement as one thing rather than two: a new prospect means you also have to
   prepare it, you need to know what this business is about, so the preparation comes with it. Version
   one delivers the injection and not the preparation. <b>The representative gets a stop at a company
   they know nothing about</b>, on the half of UC1 that is genuinely new to them.<br>
@@ -2132,7 +2132,7 @@ with a range on each, which is what makes it checkable rather than rhetorical.</
   and a date</div>
   Two things from the weekly call change how this table should be read, and both come from the person
   who set the target.<br>
-  <b>The two hours split in half.</b> WK:227 gives the intent: one hour goes back to the representative,
+  <b>The two hours split in half.</b> WK:236 gives the intent: one hour goes back to the representative,
   because attrition is high and the job is punishing, and the other goes to prospection and revenue.
   Half and half, in his words. So the returned time is not all selling capacity. Roughly half of it is
   retention value, which is real money in a role S2.4 says the group has already thinned and where
@@ -2140,9 +2140,9 @@ with a range on each, which is what makes it checkable rather than rhetorical.</
   returned hours as new selling time overstates by about a factor of two</b>, and this document does
   not do that: the hours table above counts hours returned, not hours sold.<br>
   <b>The money measure does not exist yet, and that is on the record rather than an omission.</b> Asked
-  on the same call what two hours a day is worth to Beta in direct cost, the answer at WK:238 is no,
+  on the same call what two hours a day is worth to Beta in direct cost, the answer at WK:242 is no,
   that it is the question Rafael is working, that the indicator basket is being set with him, and that
-  the numbers arrive <b>early September</b>, WK:244. That is the same week P16 puts the requirements
+  the numbers arrive <b>early September</b>, WK:249. That is the same week P16 puts the requirements
   interviews. So the missing input has an owner, a date and a place in the plan, and the honest thing
   is to say so rather than to model it.<br>
   <b>One number to settle in the same conversation.</b> WK:207 says representatives see five to six
@@ -2151,8 +2151,29 @@ with a range on each, which is what makes it checkable rather than rhetorical.</
   appointment are three different things, which is exactly why S3.5 and S19.3 want the definition
   signed before any measurement. Three figures from three sources is a stronger argument for signing it
   than the two the document carried before.</div>
-<p>Converting hours into euros needs Beta's loaded cost per representative hour and its conversion from
-freed time to orders, and neither is in any source we hold, so neither is invented here. <b>The
+<div class="seam"><div class="t">The euro figures exist after all, and they are ours rather than
+  Beta's</div>
+  An earlier draft of this section said the loaded cost and the conversion from freed time to orders
+  were in no source we hold. They are, on the same weekly call, and the correction matters more than
+  the omission did. <b>WK:254 puts a representative at roughly a hundred thousand a year including
+  commission and before bonus, plus the car. WK:258 puts ramp up to full productivity at six months.
+  WK:272 expects the two hours to produce a five to ten percent revenue increase.</b><br>
+  Against S2.1's fourteen million of Beta France revenue that last one is <b>seven hundred thousand to
+  one million four hundred thousand a year</b>, which is six to nine times the whole Build package at
+  the swept rates. That ratio is the answer to what W8 asked for, and <b>it is far too good to put in
+  front of a client without saying whose number it is.</b><br>
+  It is Yves's, on an internal call, and he flags it himself in the next breath: do we have a factor
+  for that, the return needs to be further tuned, can we get rough indicators from the sponsor. The
+  client has not confirmed any of it. The measured version arrives early September from Rafael, WK:242
+  and WK:249. <b>So this belongs in our own pricing conversation as the order of magnitude, and in
+  front of Beta only once the indicator basket carries it.</b> The honest sentence for the proposal is
+  that the value is large enough that the price is not the question, and that we will measure it rather
+  than assert it.<br>
+  Two further figures, both worth having and neither confirmed by the client: attrition is the cost the
+  first hour is aimed at, with six months of ramp behind every departure, and the prospection target is
+  two to three new prospects a week, WK:286, which is what K3 counts.</div>
+<p>Converting hours into euros needs Beta's own loaded cost and its own conversion from freed time to
+orders, confirmed by the client rather than estimated by us, and that is what is missing. <b>The
 comparison that needs no such input is cost per hour returned.</b> Taking the version one hours above,
 the central effort of 149.5 person days at each rate in the Phase E band, and a three year amortisation
 window. <b>No source states a term.</b> P14 sells the Run annually with no committed duration, so three

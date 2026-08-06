@@ -260,6 +260,7 @@ WORKING_DAYS = 220                            # S3.4, pending the 214 alignment 
 EFFORT_LO, EFFORT_HI = 121, 178               # the version one packages of Phase E
 EFFORT_MID = (EFFORT_LO + EFFORT_HI) / 2
 HORIZON = 3                                   # years, the Run stream horizon
+BETA_FR_REVENUE = 14_000_000                  # S2.1, Beta France revenue in euros
 FORCE_LO, FORCE_HI = 6, 7                     # S2.1, the Beta France field representatives
 
 LEVER_LO = sum(v[0] for v in LEVERS.values())
@@ -442,6 +443,13 @@ DERIVATIONS: dict[str, tuple[str, object]] = {
     "12 to 14": ("89,700 over three years of version one hours", per_hour(EFFORT_MID * 600)),
     "14 to 16": ("104,650 over three years of version one hours", per_hour(EFFORT_MID * 700)),
     "16 to 19": ("119,600 over three years of version one hours", per_hour(EFFORT_MID * 800)),
+
+    # the value figures, recomputed from the revenue of S2.1 and the Phase E band
+    "seven hundred thousand": ("five percent of the fourteen million of S2.1", BETA_FR_REVENUE * 0.05),
+    "one million four hundred thousand": ("ten percent of the same", BETA_FR_REVENUE * 0.10),
+    "six to nine": ("the five percent uplift over the Build package band",
+                    (round(BETA_FR_REVENUE * 0.05 / (EFFORT_MID * 800)),
+                     round(BETA_FR_REVENUE * 0.05 / (EFFORT_MID * 500)))),
 
     # the run maintenance sizing
     "22 to 44": ("a tenth and a fifth of a person over 220 working days",
