@@ -14,7 +14,7 @@ import { assertImageStillPortable } from "../../../ops/stores/discipline.js";
 import * as http from "node:http";
 
 import { readiness } from "../../../ops/packaging/image.js";
-import { planDay, debrief, voiceAction, decideInjection, editPlan } from "./routes/index.js";
+import { planDay, debrief, voiceAction, decideInjection, editPlan, syncPlanToCalendar } from "./routes/index.js";
 import { transcribe, asrUrl, NoRecogniserConfigured } from "./routes/transcribe.js";
 import { openLedger } from "./ledger/index.js";
 import {
@@ -137,7 +137,10 @@ function serveStatic(pathname: string, res: http.ServerResponse): boolean {
   res.setHeader("content-type", MIME[ext] ?? "application/octet-stream");
   // Hashed asset names may be cached hard; the shell never may, or a release
   // leaves handsets running the previous interface against the new routes.
-  res.setHeader("cache-control", ext === ".html" ? "no-cache" : "public, max-age=31536000, immutable");
+  // The shell and the worker are never cached hard: a release that cannot
+  // replace its own service worker is a release that cannot be rolled back.
+  const volatile = ext === ".html" || file.endsWith("sw.js") || ext === ".webmanifest";
+  res.setHeader("cache-control", volatile ? "no-cache" : "public, max-age=31536000, immutable");
   res.end(readFileSync(file));
   return true;
 }
@@ -240,7 +243,7 @@ export function createServer() {
     // The two use cases. Every handler refuses what the layer refuses, and the
     // refusal reaches the caller as a 4xx with the reason rather than a 500,
     // because a refused action is a correct outcome and not a fault.
-    if (req.method === "POST" && ["/plan", "/plan/edit", "/debrief", "/voice", "/injection"].includes(url.pathname)) {
+    if (req.method === "POST" && ["/plan", "/plan/edit", "/plan/sync", "/debrief", "/voice", "/injection"].includes(url.pathname)) {
       let body = "";
       req.on("data", (c) => { body += c; });
       req.on("end", () => {
@@ -256,6 +259,7 @@ export function createServer() {
           const out = await (
             url.pathname === "/plan" ? planDay(who, input) :
             url.pathname === "/plan/edit" ? editPlan(who, input) :
+            url.pathname === "/plan/sync" ? syncPlanToCalendar(who, input) :
             url.pathname === "/debrief" ? debrief(who, input) :
             // R3.4. Accepted or declined, the decision is recorded. The
             // injection ratio is how adoption is measured, and a decision that
@@ -294,7 +298,7 @@ export function createServer() {
     res.statusCode = 404;
     res.end(JSON.stringify({ error: "not found",
       available: ["GET /health", "POST /plan", "POST /debrief", "POST /voice",
-        "POST /injection", "POST /transcribe", "POST /plan/edit"] }));
+        "POST /injection", "POST /transcribe", "POST /plan/edit", "POST /plan/sync"] }));
   });
 }
 

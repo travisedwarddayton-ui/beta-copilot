@@ -60,6 +60,8 @@ export interface VisitProps {
   onSubmit: () => void;
   /** S6.4.2, latency instrumented end to end and shown rather than discarded. */
   latencyMs: number | null;
+  /** R37.1. The measured level, so the screen can say why it switched. */
+  noiseDb: number;
 }
 
 const LABEL: Record<TurnState, string> = {
@@ -159,7 +161,7 @@ function Verdict({ result }: { result: DebriefResult }): ReactElement {
 
 export function Visit(
   { state, partial, inputMode, account, result, pending, voiceNote, canRecord,
-    basis, consentGivenBy, latencyMs, onBasis, onConsentGivenBy, onTap, onText, onSubmit }: VisitProps,
+    basis, consentGivenBy, latencyMs, noiseDb, onBasis, onConsentGivenBy, onTap, onText, onSubmit }: VisitProps,
 ): ReactElement {
   const heading = account ? t.visitTitleFor(account.name) : t.visitTitle;
 
@@ -170,6 +172,7 @@ export function Visit(
       <main className="visit">
         <h1>{heading}</h1>
         <p className="sub">{t.tooNoisy}</p>
+        <p className="latency">{t.noisyRoom(noiseDb)}</p>
         <textarea className="fallback" rows={8} value={partial}
           onChange={(e) => onText(e.target.value)} />
         <button className="tap accept" disabled={pending || !partial.trim()} onClick={onSubmit}>

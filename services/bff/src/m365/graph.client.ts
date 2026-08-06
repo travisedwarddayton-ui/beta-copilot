@@ -166,3 +166,156 @@ export function recapDraft(accountName: string, noteText: string): {
       "Ce brouillon a ete prepare automatiquement. Relisez le avant envoi.",
   };
 }
+
+/**
+ * The calendar, R10.2 and S6.1.2.
+ *
+ * "The representative's calendar of record is Outlook, not the app." That is a
+ * contract, not a preference: it was demonstrated to the sponsor on 30 July and
+ * it decides who wins when the two disagree. Outlook does.
+ *
+ * So the plan is written out as events the rep owns, and what they change in
+ * Outlook is read back and wins over what the app proposed. syncCalendar in the
+ * domain counted stops and called that a sync; nothing reached a calendar.
+ */
+export interface CalendarStop {
+  id: string;
+  name: string;
+  arriveMinutes: number;
+  departMinutes: number;
+  geo?: { lat: number; lon: number };
+}
+
+export interface SyncedEvent {
+  stopId: string;
+  eventId: string;
+  startsAt: string;
+  endsAt: string;
+}
+
+const iso = (day: Date, minutes: number): string => {
+  const d = new Date(day);
+  d.setHours(Math.floor(minutes / 60), Math.round(minutes % 60), 0, 0);
+  return d.toISOString();
+};
+
+/**
+ * Write the accepted day into the representative's own calendar.
+ *
+ * Events carry the stop id in a single value extended property so the same day
+ * written twice updates rather than duplicates. A rep who reloads their plan
+ * must not find the morning twice in Outlook.
+ */
+export async function writeDayToCalendar(
+  userToken: string, day: Date, stops: CalendarStop[],
+  cfg: GraphConfig | null = graphConfig(),
+): Promise<SyncedEvent[]> {
+  if (!cfg) throw new NoGraphConfigured();
+  const token = await exchangeForGraphToken(userToken, PHASE_ONE_SCOPES, cfg);
+  const existing = await readDayFromCalendar(userToken, day, cfg, token);
+  const byStop = new Map(existing.map((e) => [e.stopId, e]));
+
+  const out: SyncedEvent[] = [];
+  for (const stop of stops) {
+    const body = {
+      subject: `Visite ${stop.name}`,
+      start: { dateTime: iso(day, stop.arriveMinutes), timeZone: "Europe/Paris" },
+      end: { dateTime: iso(day, stop.departMinutes), timeZone: "Europe/Paris" },
+      ...(stop.geo ? { location: { displayName: stop.name } } : {}),
+      singleValueExtendedProperties: [
+        { id: "String {a1b2c3d4-0000-0000-0000-000000000001} Name BetaStopId", value: stop.id },
+      ],
+    };
+    const found = byStop.get(stop.id);
+    const res = await fetch(
+      found ? `${cfg.base}/me/events/${found.eventId}` : `${cfg.base}/me/events`,
+      {
+        method: found ? "PATCH" : "POST",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    if (!res.ok) throw new Error(`Graph a repondu ${res.status} en ecrivant le calendrier`);
+    const json = (await res.json()) as { id?: string };
+    out.push({
+      stopId: stop.id, eventId: json.id ?? found?.eventId ?? "",
+      startsAt: iso(day, stop.arriveMinutes), endsAt: iso(day, stop.departMinutes),
+    });
+  }
+  return out;
+}
+
+/**
+ * Read the day back, so a change made in Outlook wins.
+ *
+ * This is the half that makes Outlook the record rather than a copy. Without
+ * it the app would overwrite a rep who moved a meeting in the calendar they
+ * actually live in, which is the fastest way to make them stop using either.
+ */
+export async function readDayFromCalendar(
+  userToken: string, day: Date,
+  cfg: GraphConfig | null = graphConfig(),
+  reuseToken?: string,
+): Promise<SyncedEvent[]> {
+  if (!cfg) throw new NoGraphConfigured();
+  const token = reuseToken ?? await exchangeForGraphToken(userToken, PHASE_ONE_SCOPES, cfg);
+  const start = new Date(day); start.setHours(0, 0, 0, 0);
+  const end = new Date(day); end.setHours(23, 59, 59, 0);
+  const url = `${cfg.base}/me/calendarView`
+    + `?startDateTime=${start.toISOString()}&endDateTime=${end.toISOString()}`
+    + `&$expand=singleValueExtendedProperties($filter=id eq 'String {a1b2c3d4-0000-0000-0000-000000000001} Name BetaStopId')`;
+  const res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error(`Graph a repondu ${res.status} en lisant le calendrier`);
+  const json = (await res.json()) as {
+    value?: {
+      id: string; start?: { dateTime?: string }; end?: { dateTime?: string };
+      singleValueExtendedProperties?: { value?: string }[];
+    }[];
+  };
+  return (json.value ?? [])
+    .map((e) => ({
+      stopId: e.singleValueExtendedProperties?.[0]?.value ?? "",
+      eventId: e.id,
+      startsAt: e.start?.dateTime ?? "",
+      endsAt: e.end?.dateTime ?? "",
+    }))
+    .filter((e) => e.stopId !== "");
+}
+
+/**
+ * Reconcile: Outlook wins on timing, the plan wins on membership.
+ *
+ * A rep who moved a visit in Outlook meant it. A visit deleted from Outlook is
+ * a visit they dropped. But a stop the plan added that is not in Outlook yet is
+ * not a deletion, it is something not written out, so it survives.
+ */
+export function reconcile(
+  planned: CalendarStop[], inOutlook: SyncedEvent[], writtenOut?: string[],
+): { stops: CalendarStop[]; movedInOutlook: string[]; droppedInOutlook: string[] } {
+  const seen = new Map(inOutlook.map((e) => [e.stopId, e]));
+  // What was written out is what a deletion can be inferred from. Without it,
+  // a stop that has simply never reached the calendar is indistinguishable from
+  // one the representative deleted, and the first version treated it as
+  // deleted, which silently dropped every newly added visit.
+  const written = new Set(writtenOut ?? inOutlook.map((e) => e.stopId));
+  const moved: string[] = [];
+  const dropped: string[] = [];
+
+  const stops = planned.filter((s) => {
+    const e = seen.get(s.id);
+    if (!e) {
+      if (written.has(s.id)) { dropped.push(s.id); return false; }
+      return true;   // never written out, so its absence says nothing
+    }
+    const at = new Date(e.startsAt);
+    const startMin = at.getHours() * 60 + at.getMinutes();
+    if (Math.abs(startMin - s.arriveMinutes) > 1) {
+      moved.push(s.id);
+      const length = s.departMinutes - s.arriveMinutes;
+      s.arriveMinutes = startMin;
+      s.departMinutes = startMin + length;
+    }
+    return true;
+  }).sort((a, b) => a.arriveMinutes - b.arriveMinutes);
+
+  return { stops, movedInOutlook: moved, droppedInOutlook: dropped };
+}

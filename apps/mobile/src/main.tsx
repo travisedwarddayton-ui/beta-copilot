@@ -11,10 +11,17 @@ import { createRoot } from "react-dom/client";
 import { Plan, type DayPlan } from "./ui/Plan.js";
 import { Visit, type DebriefResult } from "./ui/Visit.js";
 import { installFrenchLocale } from "./platform/i18n/index.js";
-import { reduceTurn, type TurnState } from "./features/voice/turnMachine.js";
+import type { TurnState } from "./features/voice/turnMachine.js";
 import { selectInputMode } from "./features/voice/capture.js";
 import { startRecording, canRecord, type RecorderHandle } from "./features/voice/recorder.js";
 import { currentPosition, type Geo } from "./features/plan/navigation.js";
+import {
+  cacheDay, cachedDay, enqueueCapture, drainQueue, online, queuedCaptures,
+} from "./platform/offline/store.js";
+import {
+  turnState, dispatchTurn, resetTurn, subscribeTurn,
+  measureAmbientNoise, ambientNoiseDb,
+} from "./features/voice/turnStore.js";
 import { t } from "./ui/copy.js";
 import { useRef } from "react";
 import "./ui/styles.css";
@@ -63,9 +70,17 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState<Geo | null>(null);
   const [busy, setBusy] = useState(false);
-  const [turn, setTurn] = useState<TurnState>("idle");
+  // C7. The machine lives outside React and the component subscribes, because
+  // a re render must not be able to lose a turn already in progress.
+  const [turn, setTurn] = useState<TurnState>(turnState());
+  useEffect(() => subscribeTurn(setTurn), []);
   const [partial, setPartial] = useState("");
-  const [noiseDb] = useState(45);
+  // R37.1. Measured, not assumed. It was a hardcoded 45 dB, so the one
+  // requirement that exists because reps work in noisy places could never fire.
+  const [noiseDb, setNoiseDb] = useState(ambientNoiseDb());
+  const [offline, setOffline] = useState(!online());
+  const [queued, setQueued] = useState(0);
+  const [stale, setStale] = useState<number | null>(null);
   // The visit is always a visit to somebody. Selecting a stop on the plan is
   // what sets it, so the account on the note comes from the book rather than
   // from whatever the transcript happened to contain, R4.6.
@@ -90,7 +105,7 @@ function App() {
       const r = recorder.current;
       recorder.current = null;
       await r.stop();
-      setTurn("idle");
+      resetTurn();
       return;
     }
     setVoiceNote(null);
@@ -103,7 +118,7 @@ function App() {
       // S6.4.2. The turn machine is driven by the capture, not by the button.
       // It drove only the label before, so the screen showed a state the
       // recorder was not in.
-      onTurn: (event) => setTurn((cur) => reduceTurn(cur, event)),
+      onTurn: (event) => dispatchTurn(event),
       // Latency instrumented end to end. It was measured and discarded.
       onLatency: (ms, phase) => setLatency({ ms, phase }),
     }, {
@@ -120,7 +135,20 @@ function App() {
   function submitDebrief() {
     if (!account || !partial.trim()) return;
     setPending(true); setResult(null);
-    setTurn((t) => reduceTurn(t, "TAP"));
+    if (!online()) {
+      // X4.b. Nothing is lost. The note is queued under a key derived from its
+      // content, so replaying it cannot create a second note.
+      void enqueueCapture("/debrief", {
+        accountId: account.id, accountName: account.name, transcript: partial,
+        captureBasis: basis,
+        ...(basis === "during-with-consent" ? { consentGivenBy: consentGivenBy.trim() } : {}),
+      }).then(async () => {
+        setQueued((await queuedCaptures()).length);
+        setPending(false);
+        setVoiceNote(t.queuedOffline);
+      });
+      return;
+    }
     authorised()
       .then((headers) => fetch(`${API}/debrief`, {
         method: "POST", headers,
@@ -133,10 +161,41 @@ function App() {
       .then((r) => r.json())
       .then((d) => setResult(d?.refused ? null : d))
       .catch(() => setResult(null))
-      .finally(() => { setPending(false); setTurn("idle"); });
+      .finally(() => { setPending(false); resetTurn(); });
   }
 
   useEffect(() => { installFrenchLocale(); }, []);
+
+  // X4.a. Without this the day is cached and the application that would show it
+  // cannot load, so a reload in a coverage hole gives the browser's error page.
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+  }, []);
+
+  // R37.1. Measure once at start up so the input mode is decided on the room
+  // the representative is actually in.
+  useEffect(() => { void measureAmbientNoise().then((db) => { if (db !== null) setNoiseDb(db); }); }, []);
+
+  // X4. Reconnection is the event that drains the queue, so it is listened for
+  // rather than polled.
+  useEffect(() => {
+    // Reconnecting drains the queue and asks for the day again, because the
+    // banner said the plan was from an hour ago and it stayed saying that.
+    const back = () => {
+      setOffline(false);
+      void drainNow().then(() => requestPlan(origin));
+    };
+    const gone = () => setOffline(true);
+    window.addEventListener("online", back);
+    window.addEventListener("offline", gone);
+    void queuedCaptures().then((q) => setQueued(q.length));
+    return () => {
+      window.removeEventListener("online", back);
+      window.removeEventListener("offline", gone);
+    };
+  }, [origin]);
 
   useEffect(() => {
     // The client asks for its own day and nothing more. It carried a literal
@@ -173,6 +232,35 @@ function App() {
       applyPlan(await r.json());
     } catch { setError(t.planUnavailable); }
     finally { setBusy(false); }
+  }
+
+  /**
+   * X4.a. Cache the day as it arrives, and drain whatever was queued while
+   * there was no signal. The cache is written on every successful plan so the
+   * newest good day is the one available in a coverage hole.
+   */
+  async function afterPlan(d: Record<string, unknown>) {
+    applyPlan(d);
+    setStale(null);
+    await cacheDay(isoWeekOf(new Date()), d);
+    await drainNow();
+  }
+
+  async function drainNow() {
+    if (!online()) return;
+    const headers = await authorised().catch(() => null);
+    if (!headers) return;
+    const report = await drainQueue(async (item) => {
+      const r = await fetch(`${API}${item.path}`, {
+        method: "POST", headers, body: JSON.stringify(item.body),
+      }).catch(() => null);
+      if (!r) return { ok: false, permanent: false };
+      // A refusal on the merits is dropped: retrying it forever would block
+      // every capture queued behind it.
+      return { ok: r.ok, permanent: r.status >= 400 && r.status < 500 && r.status !== 429 };
+    });
+    void report;
+    setQueued((await queuedCaptures()).length);
   }
 
   function applyPlan(d: Record<string, unknown>) {
@@ -212,8 +300,17 @@ function App() {
       // The same mapping as an edit uses. Two copies of it drifted, and the
       // list of accounts a rep can add reached the screen from one and not the
       // other, so the add affordance vanished after the first load.
-      applyPlan(await r.json());
+      await afterPlan(await r.json());
     } catch (e) {
+      // X4.a. No connection is not no plan: yesterday's route is still a route,
+      // and the screen says how old it is so the rep can judge it.
+      const cached = await cachedDay(isoWeekOf(new Date()));
+      if (cached) {
+        applyPlan(cached.plan as Record<string, unknown>);
+        setStale(cached.cachedAt);
+        setError(null);
+        return;
+      }
       setError((e as { refused?: string })?.refused ?? t.planUnavailable);
       setPlan(null);
     }
@@ -222,6 +319,18 @@ function App() {
 
   return (
     <>
+      {/* X4. Offline is a state the representative can see, and what is waiting
+          to send is counted, because a note that says nothing is a note the rep
+          assumes was delivered. */}
+      {offline || queued > 0 || stale !== null ? (
+        <div className={`net${offline ? " off" : ""}`}>
+          {offline ? <span>{t.offline}</span> : null}
+          {stale !== null
+            ? <span>{t.showingCached(new Date(stale).toLocaleTimeString())}</span> : null}
+          {queued > 0 ? <span>{t.queuedCount(queued)}</span> : null}
+        </div>
+      ) : null}
+
       {tab === "plan"
         ? plan
           ? <Plan
@@ -253,7 +362,8 @@ function App() {
         : <Visit
             state={turn}
             partial={partial}
-            inputMode={selectInputMode(noiseDb, true)}
+            inputMode={selectInputMode(noiseDb, canRecord())}
+            noiseDb={noiseDb}
             account={account}
             result={result}
             pending={pending}

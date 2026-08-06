@@ -1,0 +1,11 @@
+{
+  "name": "Beta copilote terrain",
+  "short_name": "Beta",
+  "description": "Le plan de la journee et le compte rendu de visite.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d2233",
+  "lang": "fr",
+  "orientation": "portrait"
+}

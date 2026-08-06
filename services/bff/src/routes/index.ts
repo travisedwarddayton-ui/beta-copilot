@@ -29,7 +29,10 @@ import {
 } from "../../../../packages/core/src/domain.js";
 import { openLedger } from "../ledger/index.js";
 import { extractNoteByReasoning, reasoningUrl } from "../../../reasoning/src/extract.js";
-import { createMailDraftInMailbox, recapDraft, graphConfig, NoGraphConfigured } from "../m365/graph.client.js";
+import {
+  createMailDraftInMailbox, recapDraft, graphConfig, NoGraphConfigured,
+  writeDayToCalendar, readDayFromCalendar, reconcile,
+} from "../m365/graph.client.js";
 
 export interface DayRequest {
   isoWeek: string;
@@ -405,6 +408,54 @@ export async function editPlan(who: RepIdentity, req: PlanEditRequest) {
     .map((a) => ({ id: a.id, name: a.name, klass: a.klass,
                    visitsBehind: Math.round(cadenceDebt(a, new Date())) }));
   return { ...rebuilt, available };
+}
+
+/**
+ * R10.2 and S6.1.2. Outlook is the calendar of record, and changes flow both
+ * ways. syncCalendar counted stops and called that a sync; nothing reached a
+ * calendar and nothing was ever read back.
+ *
+ * Outlook wins on timing, because a rep who moved a visit in the calendar they
+ * live in meant it. The plan wins on membership, because a stop it added that
+ * has not been written out yet is not a deletion.
+ */
+export async function syncPlanToCalendar(who: RepIdentity, req: { isoWeek: string }) {
+  const repId = who.repId;
+  assertActive(repId);
+  const ledger = openLedger();
+  if (!ledger) throw new Error("no ledger configured: there is no plan to synchronise");
+  const stored = await ledger.loadPlan(repId, req.isoWeek);
+  if (!stored) throw new Error("no plan for that week to synchronise");
+
+  const stops = (stored.stops as {
+    id: string; name: string; arriveMinutes: number; departMinutes: number;
+  }[]).map((x) => ({
+    id: x.id, name: x.name, arriveMinutes: x.arriveMinutes, departMinutes: x.departMinutes,
+  }));
+
+  if (!graphConfig() || !who.token) {
+    // Fails closed and says so, like every other external integration here.
+    return { synced: false, reason: "Microsoft 365 non configure", stops };
+  }
+  const day = new Date();
+  const written = await writeDayToCalendar(who.token, day, stops);
+  const back = await readDayFromCalendar(who.token, day);
+  const merged = reconcile(stops, back, written.map((w) => w.stopId));
+
+  // What the rep changed in Outlook becomes the plan, because Outlook is the
+  // record. Writing our version back over theirs is how a rep stops using both.
+  if (merged.movedInOutlook.length || merged.droppedInOutlook.length) {
+    const rebuilt = { ...(stored as object), stops: merged.stops };
+    await ledger.savePlan({
+      planKey: sha(rebuilt), repId, isoWeek: req.isoWeek, plan: rebuilt, replace: true,
+    });
+  }
+  return {
+    synced: true, events: written.length,
+    movedInOutlook: merged.movedInOutlook,
+    droppedInOutlook: merged.droppedInOutlook,
+    stops: merged.stops,
+  };
 }
 
 export interface DebriefRequest {

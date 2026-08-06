@@ -64,6 +64,11 @@ export interface Copy {
   skip: string;
   confirmDecline: string;
   planEdited: string;
+  offline: string;
+  queuedOffline: string;
+  queuedCount: (n: number) => string;
+  showingCached: (when: string) => string;
+  noisyRoom: (db: number) => string;
   extractedByPatterns: string;
   whenRecording: string;
   afterVisit: string;
@@ -150,6 +155,11 @@ const fr: Copy = {
   skip: "Sans preciser",
   confirmDecline: "Decliner",
   planEdited: "Journee modifiee. L'ordre que vous avez choisi est conserve.",
+  offline: "Hors connexion",
+  queuedOffline: "Compte rendu enregistre sur le telephone. Il partira au retour du reseau.",
+  queuedCount: (n) => `${n} en attente d'envoi`,
+  showingCached: (when) => `Journee enregistree a ${when}. Sans reseau.`,
+  noisyRoom: (db) => `Environnement bruyant, ${db} dB. Saisie au clavier.`,
   extractedByPatterns: "Extraction simplifiee: verifiez les champs avant de coller.",
   whenRecording: "Quand dictez vous ?",
   afterVisit: "Après la visite",
@@ -236,6 +246,11 @@ const en: Copy = {
   skip: "Without saying",
   confirmDecline: "Decline",
   planEdited: "Day changed. The order you chose is kept.",
+  offline: "Offline",
+  queuedOffline: "Note saved on the handset. It will go when the network returns.",
+  queuedCount: (n) => `${n} waiting to send`,
+  showingCached: (when) => `Day saved at ${when}. No network.`,
+  noisyRoom: (db) => `Noisy environment, ${db} dB. Typed entry.`,
   extractedByPatterns: "Simplified extraction: check the fields before pasting.",
   whenRecording: "When are you dictating?",
   afterVisit: "After the visit",
