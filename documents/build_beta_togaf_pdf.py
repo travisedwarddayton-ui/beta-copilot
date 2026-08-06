@@ -1848,6 +1848,20 @@ kept out of the version one total <b>because a quote that silently includes defe
 the client's favour today and in ours later.</b></p>
 """ + pkg_table(DEFERRED_PACKAGES, "Deferred total", "18 to 27",
     "Add to the version one total only if the proposal's scope is confirmed over the email's. Both figures go to Yves so he can price either.") + """
+<div class="seam"><div class="t">Version one injects prospects and cannot yet tell you who they are</div>
+  WK:158 states the requirement as one thing rather than two: a new prospect means you also have to
+  prepare it, you need to know what this business is about, so the preparation comes with it. Version
+  one delivers the injection and not the preparation. <b>The representative gets a stop at a company
+  they know nothing about</b>, on the half of UC1 that is genuinely new to them.<br>
+  What they do get is the injection reason, node R3.2, rendered on the card by R3.6: the segment, the
+  distance to the route, the network affiliation and any known relationship. That is real and it is
+  thin. <b>Reinstating the deferred brief would only partly close it</b>, because R14 is account shaped
+  by construction. Its first generator is probable challenges <b>for this account</b>, and it reads
+  ProClient history, which a prospect does not have. A prospect brief is a different generator over the
+  registry and COFAQ fields, and it is neither built nor priced in either table above.<br>
+  Worth deciding rather than discovering: either the injection card carries enough to walk in on, which
+  is a small extension of R3.2, or prospect preparation is named as out of scope so nobody expects it at
+  day ninety.</div>
 <div class="gate"><div class="t">The coherence check that makes the range credible</div>
   The proposal's own plan gives Sprint 1 at two to three weeks and then production use from day sixteen to
   day sixty of the pilot, P11. A team of three to four over roughly twelve working weeks supplies about
