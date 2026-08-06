@@ -27,6 +27,7 @@ import {
 } from "../../../../packages/core/src/domain.js";
 import { openLedger } from "../ledger/index.js";
 import { extractNoteByReasoning, reasoningUrl } from "../../../reasoning/src/extract.js";
+import { createMailDraftInMailbox, recapDraft, graphConfig, NoGraphConfigured } from "../m365/graph.client.js";
 
 export interface DayRequest {
   isoWeek: string;
@@ -291,6 +292,24 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
       approvalId: approval as unknown as string, payloadHash: sha(note),
     });
   }
+  // S6.2.2 and S6.1.5. The recap lands in the representative's own mailbox so
+  // the evening ritual has something to review. Without an Entra registration
+  // this refuses and says so; the note is still on screen and still copyable,
+  // which is the difference between degraded and lost.
+  const paste0 = noteForManualPaste(note);
+  let mailbox: { id: string; webLink: string | null; sent: false } | { unavailable: string } =
+    { unavailable: "Microsoft 365 non configure" };
+  if (graphConfig() && who.token) {
+    try {
+      const recap = recapDraft(note.compte, paste0);
+      mailbox = await createMailDraftInMailbox(who.token, { to: who.upn, ...recap });
+    } catch (e) {
+      // A mailbox that refuses is reported, never swallowed: a rep who is told
+      // the draft is waiting and finds nothing stops trusting the whole loop.
+      mailbox = { unavailable: e instanceof NoGraphConfigured ? e.message : (e as Error).message };
+    }
+  }
+
   // S6.2.3. Until the connector concludes the note reaches ProClient by hand,
   // so the text to paste travels with the response. The SharePoint holding
   // pattern records why the connector was not used, which is the part that
@@ -301,7 +320,7 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
   return {
     status: "drafted" as const, note, stored, draft, approval, audit,
     report: grounding, persisted, extractedBy, references,
-    manualPaste: paste, holding,
+    manualPaste: paste, holding, mailbox,
   };
 }
 

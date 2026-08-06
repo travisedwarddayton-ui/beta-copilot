@@ -502,3 +502,10 @@ h1 {
   background: var(--paper); resize: vertical; }
 .degraded { margin-top: .7rem; padding: .55rem .7rem; background: #fff8e6;
   border-left: 4px solid #b8860b; border-radius: 6px; font-size: .82rem; }
+
+/* Where the draft went. A rep told a draft is waiting who finds nothing stops
+   trusting the whole loop, so the unavailable case is stated, not hidden. */
+.mailbox { margin: .5rem 0 0; font-size: .82rem; }
+.mailbox.ok { color: var(--ok); }
+.mailbox.off { color: var(--ink-faint); }
+.mailbox a { color: var(--brand); }

@@ -51,6 +51,8 @@ export interface Copy {
   copyForCrm: string;
   copied: string;
   copyHint: string;
+  draftInMailbox: string;
+  draftUnavailable: string;
   extractedByPatterns: string;
   whenRecording: string;
   afterVisit: string;
@@ -124,6 +126,8 @@ const fr: Copy = {
   copyForCrm: "Copier pour ProClient",
   copied: "Copie. Collez dans ProClient.",
   copyHint: "En attendant le connecteur, le compte rendu se colle a la main.",
+  draftInMailbox: "Brouillon depose dans votre boite mail.",
+  draftUnavailable: "Brouillon non depose dans votre boite.",
   extractedByPatterns: "Extraction simplifiee: verifiez les champs avant de coller.",
   whenRecording: "Quand dictez vous ?",
   afterVisit: "Après la visite",
@@ -197,6 +201,8 @@ const en: Copy = {
   copyForCrm: "Copy for ProClient",
   copied: "Copied. Paste into ProClient.",
   copyHint: "Until the connector lands, the note is pasted by hand.",
+  draftInMailbox: "Draft placed in your mailbox.",
+  draftUnavailable: "Draft was not placed in your mailbox.",
   extractedByPatterns: "Simplified extraction: check the fields before pasting.",
   whenRecording: "When are you dictating?",
   afterVisit: "After the visit",

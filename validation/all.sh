@@ -22,6 +22,7 @@ run "identity"               npx tsx validation/auth.test.ts
 run "use cases end to end"    npx tsx validation/routes.test.ts
 run "portable sha256"         npx tsx validation/hash.test.ts
 run "transcription path"      npx tsx validation/transcribe.test.ts
+run "microsoft 365"           npx tsx validation/graph.test.ts
 run "stub audit"              npx tsx validation/stub-audit.ts
 if [ -n "${REASONING_URL:-}" ]; then
   run "reasoning extraction"  npx tsx validation/reasoning.test.ts

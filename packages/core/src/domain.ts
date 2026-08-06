@@ -526,7 +526,13 @@ export function verifyGrounding(
 // ================================================================= bff/auth
 // contract. The invariant: identity comes from the token, never from the body.
 
-export interface RepIdentity { repId: string; upn: string }
+export interface RepIdentity {
+  repId: string;
+  upn: string;
+  /** The representative's own token, for the delegated Graph exchange, S12.4.
+   *  Present only where a delegated call is going to be made. */
+  token?: string;
+}
 
 export function resolveRepFromToken(req: { claims?: Record<string, string>; body?: unknown }): RepIdentity {
   const claims = req.claims;

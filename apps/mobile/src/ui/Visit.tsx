@@ -37,6 +37,8 @@ export interface DebriefResult {
   manualPaste?: string;
   /** Whether the reasoning layer or the pattern fallback produced this. */
   extractedBy?: "reasoning" | "patterns";
+  /** Where the recap draft went, or why it did not, S6.2.2. */
+  mailbox?: { id: string; webLink: string | null } | { unavailable: string };
 }
 
 export interface VisitProps {
@@ -131,6 +133,18 @@ function Verdict({ result }: { result: DebriefResult }): ReactElement {
         <ul>{Object.entries(n.provenance).map(([k, v]) => <li key={k}><span className="k">{k}</span> {v}</li>)}</ul>
       </details>
       <p className="draft-note">{t.draftPrepared}</p>
+      {/* S6.1.5. The evening ritual reviews what is in the mailbox, so the rep
+          is told whether anything got there rather than left to assume. */}
+      {result.mailbox && "id" in result.mailbox ? (
+        <p className="mailbox ok">
+          {t.draftInMailbox}
+          {result.mailbox.webLink
+            ? <> <a href={result.mailbox.webLink} target="_blank" rel="noreferrer">Outlook</a></>
+            : null}
+        </p>
+      ) : result.mailbox && "unavailable" in result.mailbox ? (
+        <p className="mailbox off">{t.draftUnavailable} {result.mailbox.unavailable}</p>
+      ) : null}
 
       {/* S6.2.3. The only route to the CRM until the connector concludes, so
           it is a button on the note rather than a menu somewhere. */}

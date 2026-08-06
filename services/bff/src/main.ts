@@ -248,7 +248,10 @@ export function createServer() {
         try {
           const input = body ? JSON.parse(body) : {};
           // Identity first, before the body is believed about anything.
-          const who = await verifyToken(bearerFrom(req.headers));
+          // The raw token travels with the identity because the delegated
+          // Graph exchange needs it, S12.4. It is never logged and never stored.
+          const raw = bearerFrom(req.headers);
+          const who = { ...(await verifyToken(raw)), token: raw };
           assertBodyClaimsNoIdentity(input);
           const out = await (
             url.pathname === "/plan" ? planDay(who, input) :
