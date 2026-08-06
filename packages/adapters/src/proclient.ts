@@ -6,6 +6,12 @@
  * is unaccepted, which is what lets the connector be built early against sample
  * data without risk.
  *
+ * The guard is not caution for its own sake. S18.3 records that ProClient's
+ * capacity to accept automated notes is unverified, and S16.4 makes verifying
+ * it the first task of the connector spike. Until that returns, a write here
+ * would be a write into a system nobody has confirmed will take it, and the
+ * SharePoint holding pattern of S6.2.3 is the standing fallback.
+ *
  * Specification: R6.3.a, R6.2, R15.1. Evidence: P8, P11, S12.4.
  */
 

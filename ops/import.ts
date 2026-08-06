@@ -7,9 +7,17 @@
  * client data existed. Data now arrives here, deliberately, as an operation
  * somebody runs and can point at.
  *
- * This is also the shape the ProClient and SAP connectors will take when they
- * are built: read the extract, upsert into the same tables. The connector
- * replaces the file, not the destination.
+ * This is one of the three read modalities the proposal puts to the Beta IT
+ * meeting: "available API, read replica or scheduled extracts". Which one is
+ * used is not decided, and cannot be decided by us. ProClient is Beta's own in
+ * house portal on SAP, not a product with published documentation, so there is
+ * no API to design against until group IT provides the technical documentation
+ * the proposal asks for.
+ *
+ * Scheduled extracts is the modality that needs nothing from them beyond a
+ * file, so it is the one built. If the IT meeting produces an API or a read
+ * replica, that connector writes into these same tables and everything above
+ * is unchanged: the connector replaces the file, not the destination.
  *
  * Runs as the owner, because the serving role deliberately cannot write the
  * book. An application that can rewrite its own reference data can quietly
