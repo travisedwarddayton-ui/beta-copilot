@@ -77,13 +77,21 @@ CREATE TABLE IF NOT EXISTS injection_decision (
 CREATE INDEX IF NOT EXISTS injection_tenant ON injection_decision (tenant_id, decided_at DESC);
 
 -- Plans are keyed so the same day asked for twice is the same plan, R2.4.
+--
+-- One row per representative per week, with the key as a column rather than the
+-- primary key. A plan is a working document the representative is entitled to
+-- change, S6.1.1, so an edit updates the row and its key follows the content.
+-- Modelling the key as the identity made every edit an insert and left the week
+-- with several plans, one of which was the one nobody was driving.
 CREATE TABLE IF NOT EXISTS day_plan (
-  plan_key    text PRIMARY KEY,
+  plan_key    text NOT NULL,
   tenant_id   text NOT NULL,
   rep_id      text NOT NULL,
   iso_week    text NOT NULL,
   plan        jsonb NOT NULL,
-  created_at  timestamptz NOT NULL DEFAULT now()
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, rep_id, iso_week)
 );
 
 -- The book, the prospect universe and the product master.
@@ -251,9 +259,13 @@ GRANT SELECT, INSERT, DELETE ON isolation_probe TO beta_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO beta_app;
 -- The chain is evidence, so the application may extend it and never rewrite it.
 REVOKE UPDATE, DELETE ON audit_row FROM beta_app;
+-- Evidence cannot be deleted by the application. A plan is not evidence: it is
+-- a working document S6.1.1 entitles the representative to change, so the app
+-- may update it in place. It may still not delete it.
 REVOKE DELETE ON visit_note, approval, injection_decision, day_plan FROM beta_app;
+GRANT UPDATE ON day_plan TO beta_app;
 
-INSERT INTO schema_version (version) VALUES (5) ON CONFLICT DO NOTHING;
+INSERT INTO schema_version (version) VALUES (6) ON CONFLICT DO NOTHING;
 
 -- Added at version 3, so an existing install gains the columns rather than
 -- needing the table rebuilt.
@@ -264,3 +276,25 @@ ALTER TABLE visit_note ADD COLUMN IF NOT EXISTS consent_given_by text;
 ALTER TABLE product ADD COLUMN IF NOT EXISTS code text;
 ALTER TABLE product ADD COLUMN IF NOT EXISTS designation_short text;
 ALTER TABLE product ADD COLUMN IF NOT EXISTS designation_long text;
+
+-- Version 6 reshapes day_plan around one row per representative per week. An
+-- existing install has plan_key as its primary key, so the constraint moves.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.table_constraints
+    WHERE table_name = 'day_plan' AND constraint_type = 'PRIMARY KEY'
+      AND constraint_name = 'day_plan_pkey'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.key_column_usage
+    WHERE table_name = 'day_plan' AND constraint_name = 'day_plan_pkey'
+      AND column_name = 'iso_week'
+  ) THEN
+    DELETE FROM day_plan a USING day_plan b
+      WHERE a.ctid < b.ctid AND a.tenant_id = b.tenant_id
+        AND a.rep_id = b.rep_id AND a.iso_week = b.iso_week;
+    ALTER TABLE day_plan DROP CONSTRAINT day_plan_pkey;
+    ALTER TABLE day_plan ADD PRIMARY KEY (tenant_id, rep_id, iso_week);
+  END IF;
+END $$;
+ALTER TABLE day_plan ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();

@@ -193,15 +193,35 @@ export class Ledger {
 
   /** R2.4. The same day asked for twice is the same plan. */
   async savePlan(args: {
-    planKey: string; repId: string; isoWeek: string; plan: unknown;
+    planKey: string; repId: string; isoWeek: string; plan: unknown; replace?: boolean;
   }): Promise<{ reused: boolean }> {
     return this.tx(async (c) => {
+      // One plan per representative per week. Asking twice returns the same
+      // plan, R2.4; an edit updates it in place, S6.1.1. The two are not in
+      // tension: idempotency is about a retry producing one plan, not about a
+      // representative being unable to correct the day.
       const r = await c.query(
         `INSERT INTO day_plan (plan_key, tenant_id, rep_id, iso_week, plan)
-         VALUES ($1,$2,$3,$4,$5) ON CONFLICT (plan_key) DO NOTHING RETURNING plan_key`,
-        [args.planKey, this.tenantId, args.repId, args.isoWeek, JSON.stringify(args.plan)],
+         VALUES ($1,$2,$3,$4,$5)
+         ON CONFLICT (tenant_id, rep_id, iso_week) DO UPDATE
+           SET plan_key = EXCLUDED.plan_key, plan = EXCLUDED.plan, updated_at = now()
+           WHERE $6::boolean
+         RETURNING plan_key`,
+        [args.planKey, this.tenantId, args.repId, args.isoWeek,
+         JSON.stringify(args.plan), args.replace ?? false],
       );
       return { reused: r.rowCount === 0 };
+    });
+  }
+
+  /** The week's plan as it now stands, edits included. */
+  async loadPlan(repId: string, isoWeek: string): Promise<{ stops: unknown[] } | null> {
+    return this.tx(async (c) => {
+      const r = await c.query<{ plan: { stops?: unknown[] } }>(
+        "SELECT plan FROM day_plan WHERE rep_id = $1 AND iso_week = $2",
+        [repId, isoWeek]);
+      const plan = r.rows[0]?.plan;
+      return plan ? { stops: plan.stops ?? [] } : null;
     });
   }
 

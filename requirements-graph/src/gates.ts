@@ -384,6 +384,50 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R35.1": [
+    { name: "a representative can refuse, move and add", clause: "S6.1.1", run: () => {
+      // All three were implemented here and only refuse reached the screen,
+      // where it filtered the list client side, so the change survived until
+      // the next load. A plan that cannot be corrected gets ignored.
+      const day = [{ id: "a" }, { id: "b" }, { id: "c" }] as never[];
+      eq(I.applyPlanEdit(day, { kind: "refuse", stopId: "b" } as never).map((x) => x.id),
+        ["a", "c"], "refuse");
+      eq(I.applyPlanEdit(day, { kind: "move", stopId: "a", toIndex: 2 } as never).map((x) => x.id),
+        ["b", "c", "a"], "move");
+      eq(I.applyPlanEdit(day, { kind: "add", stop: { id: "d" } } as never).map((x) => x.id),
+        ["a", "b", "c", "d"], "add");
+      eq(I.applyPlanEdit(day, { kind: "add", stop: { id: "d" }, atIndex: 1 } as never).map((x) => x.id),
+        ["a", "d", "b", "c"], "add at a chosen position");
+      throws(() => I.applyPlanEdit(day, { kind: "refuse", stopId: "zz" } as never),
+        "a stop that is not in the day was refused");
+      throws(() => I.applyPlanEdit(day, { kind: "add", stop: { id: "a" } } as never),
+        "a stop already in the day was added twice");
+      throws(() => I.applyPlanEdit(day, { kind: "move", stopId: "a", toIndex: 9 } as never),
+        "a stop was moved off the end of the day");
+    }},
+    { name: "an added stop goes where it costs least, not on the end", clause: "S6.1.1", run: () => {
+      // Appending sent a day back across the sector: a Valence account after a
+      // Vienne one added the return leg to a day that was already full, and the
+      // representative who asked for a visit got three hours of driving.
+      const day = [
+        { lat: 45.76, lon: 4.84 },   // Lyon
+        { lat: 45.19, lon: 5.72 },   // Grenoble
+        { lat: 44.93, lon: 4.89 },   // Valence
+      ];
+      // Near Lyon belongs at the front, not after Valence.
+      eq(I.cheapestInsertion(day, { lat: 45.78, lon: 4.87 }), 1, "a nearby stop was pushed to the end");
+      // Beyond Valence belongs at the end.
+      eq(I.cheapestInsertion(day, { lat: 44.55, lon: 4.75 }), 3, "a far stop was inserted early");
+      eq(I.cheapestInsertion([], { lat: 45.0, lon: 5.0 }), 0, "the first stop of an empty day");
+    }},
+    { name: "declining may carry a reason, and may not carry an empty one", clause: "S6.1.4", run: () => {
+      // "one tap declines with an optional reason that improves targeting."
+      // Optional means the rep can decline and move on, so the reason is asked
+      // after the tap. An empty reason offered is not the same as none given.
+      eq(I.onInjectionDecision("p1", "decline").reason, undefined, "a decline with no reason");
+      eq(I.onInjectionDecision("p1", "decline", "trop loin").reason, "trop loin", "a decline with one");
+      throws(() => I.onInjectionDecision("p1", "decline", "   "),
+        "a blank reason was accepted as a reason");
+    }},
     { name: "a refused stop leaves the day", clause: "S6.1.1", run: () => {
       const plan = [{ id: "a", dwellMinutes: 30 }, { id: "b", dwellMinutes: 30 }];
       eq(I.applyPlanEdit(plan, { kind: "refuse", stopId: "a" }).map((s) => s.id), ["b"], "refuse");

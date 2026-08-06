@@ -16,7 +16,7 @@
  *
  * Specification: R3.3, R3.6, R35.1. Evidence: S6.1.1, S6.1.4, S11.3.
  */
-import { Fragment, type ReactElement } from "react";
+import { Fragment, useState, type ReactElement } from "react";
 import { t, locale } from "./copy.js";
 import { directionsTo, directionsForDay, type Geo } from "../features/plan/navigation.js";
 
@@ -44,8 +44,12 @@ export interface Stop {
   source?: string;
 }
 
+export interface Addable { id: string; name: string; klass?: "A" | "B" | "C"; visitsBehind?: number }
+
 export interface DayPlan {
   date: string;
+  /** S6.1.1, "add one". Accounts not already in the day, most overdue first. */
+  available?: Addable[];
   /** Why the day is empty, when it is. "no data" and "nothing due" look the
    *  same on screen and need completely different actions from the rep. */
   empty?: "no-data" | "nothing-due";
@@ -67,6 +71,11 @@ export interface PlanProps {
   onOpen: (id: string, name: string) => void;
   onDecision: (stopId: string, decision: "accept" | "decline", reason?: string) => void;
   onRefuse: (stopId: string) => void;
+  /** S6.1.1. Refuse a stop, move an appointment, add one. Only the first
+   *  existed, and only on the screen: a refused stop came back on reload. */
+  onMove: (stopId: string, toIndex: number) => void;
+  onAdd: (accountId: string) => void;
+  busy?: boolean;
 }
 
 // Formatting follows the reader, not the product. These were hardcoded French,
@@ -138,8 +147,10 @@ function Leg({ minutes, distance }: { minutes: number; distance: number }): Reac
 }
 
 function StopCard(
-  { stop, previous, onOpen, onRefuse }:
-  { stop: Stop; previous?: Geo; onOpen: PlanProps["onOpen"]; onRefuse: (id: string) => void },
+  { stop, previous, index, count, onOpen, onRefuse, onMove, busy }:
+  { stop: Stop; previous?: Geo; index: number; count: number;
+    onOpen: PlanProps["onOpen"]; onRefuse: (id: string) => void;
+    onMove: PlanProps["onMove"]; busy?: boolean },
 ): ReactElement {
   const urgent = (stop.visitsBehind ?? 0) >= 2;
   return (
@@ -163,6 +174,16 @@ function StopCard(
             : stop.departMinutes
               ? <span className="until">{t.until(clock(stop.departMinutes))}</span>
               : null}
+          {/* S6.1.1, "move an appointment". Chevrons rather than dragging:
+              a rep reorders a day one handed in a car park, and a long press
+              drag is the one gesture that cannot be done there. */}
+          <span className="reorder">
+            <button className="chev" aria-label={t.moveUp} disabled={busy || index === 0}
+              onClick={() => onMove(stop.id, index - 1)}>↑</button>
+            <button className="chev" aria-label={t.moveDown} disabled={busy || index === count - 1}
+              onClick={() => onMove(stop.id, index + 1)}>↓</button>
+          </span>
+
           {/* Grouped, so the two actions wrap together instead of the second
               one dropping to a line of its own on a narrow card. */}
           <span className="foot-actions">
@@ -174,7 +195,8 @@ function StopCard(
             ) : null}
             {/* A fixed appointment is not refusable here: the customer set it, R36.1. */}
             {stop.fixedAt ? null : (
-              <button className="ghost" onClick={() => onRefuse(stop.id)}>{t.remove}</button>
+              <button className="ghost" disabled={busy}
+                onClick={() => onRefuse(stop.id)}>{t.remove}</button>
             )}
           </span>
         </div>
@@ -194,6 +216,32 @@ function StopCard(
 function InjectionCard(
   { stop, onDecision }: { stop: Stop; onDecision: PlanProps["onDecision"] },
 ): ReactElement {
+  // S6.1.4. "one tap declines with an optional reason that improves targeting."
+  // Optional means the rep can decline and move on: the reason appears after
+  // the tap, never before it, so declining stays one tap.
+  const [asking, setAsking] = useState(false);
+  const [why, setWhy] = useState("");
+  if (asking) {
+    return (
+      <li className="stop injected">
+        <div className="stop-time"><span className="plus" aria-hidden="true">+</span></div>
+        <div className="stop-body">
+          <span className="stop-name static"><Named name={stop.name} source={stop.source} /></span>
+          <label className="why-label" htmlFor={`why-${stop.id}`}>{t.whyDeclined}</label>
+          <input id={`why-${stop.id}`} className="why" type="text" value={why} autoFocus
+            placeholder={t.whyDeclinedHint} onChange={(e) => setWhy(e.target.value)} />
+          <div className="tap-row">
+            <button className="tap accept"
+              onClick={() => onDecision(stop.id, "decline", why.trim() || undefined)}>
+              {t.confirmDecline}
+            </button>
+            <button className="tap decline"
+              onClick={() => onDecision(stop.id, "decline")}>{t.skip}</button>
+          </div>
+        </div>
+      </li>
+    );
+  }
   return (
     <li className="stop injected">
       <div className="stop-time"><span className="plus" aria-hidden="true">+</span></div>
@@ -205,14 +253,49 @@ function InjectionCard(
         ) : null}
         <div className="tap-row">
           <button className="tap accept" onClick={() => onDecision(stop.id, "accept")}>{t.add}</button>
-          <button className="tap decline" onClick={() => onDecision(stop.id, "decline")}>{t.noThanks}</button>
+          <button className="tap decline" onClick={() => setAsking(true)}>{t.noThanks}</button>
         </div>
       </div>
     </li>
   );
 }
 
-export function Plan({ plan, onOpen, onDecision, onRefuse }: PlanProps): ReactElement {
+function AddStop({ available, onAdd, busy }: {
+  available: Addable[]; onAdd: PlanProps["onAdd"]; busy?: boolean;
+}): ReactElement | null {
+  const [open, setOpen] = useState(false);
+  if (available.length === 0) return null;
+  if (!open) {
+    return (
+      <button className="add-stop" disabled={busy} onClick={() => setOpen(true)}>
+        {t.addStop}
+      </button>
+    );
+  }
+  return (
+    <section className="add-panel">
+      <h2>{t.addStop}</h2>
+      <p className="hint">{t.addStopHint}</p>
+      <ul className="add-list">
+        {available.map((a) => (
+          <li key={a.id}>
+            <button disabled={busy} onClick={() => { setOpen(false); onAdd(a.id); }}>
+              <span>{a.name}</span>
+              {a.klass ? <span className={`klass klass-${a.klass}`}>{a.klass}</span> : null}
+              {a.visitsBehind && a.visitsBehind >= 1
+                ? <em>{a.visitsBehind >= 2 ? t.behind(a.visitsBehind) : t.behindOne}</em> : null}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button className="ghost" onClick={() => setOpen(false)}>{t.cancel}</button>
+    </section>
+  );
+}
+
+export function Plan(
+  { plan, onOpen, onDecision, onRefuse, onMove, onAdd, busy }: PlanProps,
+): ReactElement {
   const sched = plan.schedule;
   const geos = plan.stops.map((s) => s.geo).filter((g): g is Geo => Boolean(g));
   const dayRoute = directionsForDay(geos, plan.origin ?? undefined);
@@ -261,10 +344,13 @@ export function Plan({ plan, onOpen, onDecision, onRefuse }: PlanProps): ReactEl
           <Fragment key={s.id}>
             <Leg minutes={s.legMinutes ?? 0} distance={s.legKm ?? 0} />
             <StopCard stop={s} previous={i > 0 ? plan.stops[i - 1]?.geo : plan.origin ?? undefined}
-              onOpen={onOpen} onRefuse={onRefuse} />
+              index={i} count={plan.stops.length}
+              onOpen={onOpen} onRefuse={onRefuse} onMove={onMove} busy={busy} />
           </Fragment>
         ))}
       </ol>
+
+      <AddStop available={plan.available ?? []} onAdd={onAdd} busy={busy} />
 
       {plan.injected.length > 0 ? (
         <section className="suggestions">
@@ -281,5 +367,6 @@ export function Plan({ plan, onOpen, onDecision, onRefuse }: PlanProps): ReactEl
 
 /** R3.6, the module map's declared signature: renderDay returns a ReactElement. */
 export function renderDay(plan: DayPlan): ReactElement {
-  return <Plan plan={plan} onOpen={() => undefined} onDecision={() => undefined} onRefuse={() => undefined} />;
+  return <Plan plan={plan} onOpen={() => undefined} onDecision={() => undefined}
+    onRefuse={() => undefined} onMove={() => undefined} onAdd={() => undefined} />;
 }

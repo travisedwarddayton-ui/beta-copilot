@@ -192,6 +192,32 @@ export interface DayCluster {
   shortOfTarget: boolean;
 }
 
+/**
+ * Where a new stop costs least to insert.
+ *
+ * Trying every position and taking the cheapest, which is exact at the four to
+ * eight stops ADR 5 scopes this to and needs no heuristic. The alternative was
+ * appending, which put a Valence account after a Vienne one and added the drive
+ * back across the sector to a day that was already full.
+ */
+export function cheapestInsertion(
+  existing: { lat: number; lon: number }[], added: { lat: number; lon: number },
+): number {
+  if (existing.length === 0) return 0;
+  let best = existing.length;
+  let bestCost = Infinity;
+  for (let i = 0; i <= existing.length; i++) {
+    const before = i > 0 ? existing[i - 1]! : null;
+    const after = i < existing.length ? existing[i]! : null;
+    // The cost of putting it here: the two new legs, less the leg it replaces.
+    const add = (before ? km(before, added) : 0) + (after ? km(added, after) : 0);
+    const removed = before && after ? km(before, after) : 0;
+    const cost = add - removed;
+    if (cost < bestCost) { bestCost = cost; best = i; }
+  }
+  return best;
+}
+
 export function clusterDayCandidates(
   ranked: Account[],
   minPerDay: number,
@@ -1822,7 +1848,7 @@ export function tourCost(matrix: number[][], order: number[], closed: boolean): 
 export type PlanEdit =
   | { kind: "refuse"; stopId: string }
   | { kind: "move"; stopId: string; toIndex: number }
-  | { kind: "add"; stop: PlannedStop };
+  | { kind: "add"; stop: PlannedStop; atIndex?: number };
 
 export function applyPlanEdit(plan: PlannedStop[], edit: PlanEdit): PlannedStop[] {
   const next = [...plan];
@@ -1841,6 +1867,15 @@ export function applyPlanEdit(plan: PlannedStop[], edit: PlanEdit): PlannedStop[
     return next;
   }
   if (next.some((s) => s.id === edit.stop.id)) throw new Error(`${edit.stop.id} is already in the plan`);
+  // Appended at the end unless the caller says where. Blind appending sent a
+  // day back across the territory: a representative who adds a visit is asking
+  // for a visit, not for three hours of driving. The caller that knows the
+  // geography inserts it at the cheapest point and passes the index.
+  if (typeof edit.atIndex === "number") {
+    const i = Math.max(0, Math.min(edit.atIndex, next.length));
+    next.splice(i, 0, edit.stop);
+    return next;
+  }
   next.push(edit.stop);
   return next;
 }

@@ -62,6 +62,7 @@ function App() {
   const [plan, setPlan] = useState<DayPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState<Geo | null>(null);
+  const [busy, setBusy] = useState(false);
   const [turn, setTurn] = useState<TurnState>("idle");
   const [partial, setPartial] = useState("");
   const [noiseDb] = useState(45);
@@ -152,36 +153,72 @@ function App() {
     })();
   }, []);
 
+  /**
+   * S6.1.1. An edit goes to the server and the day comes back rebuilt, because
+   * removing a stop from the middle changes every arrival after it. The old
+   * refuse filtered the list on screen, so the change survived until reload.
+   */
+  async function editPlan(edit: Record<string, unknown>) {
+    setBusy(true);
+    try {
+      const headers = await authorised();
+      const r = await fetch(`${API}/plan/edit`, {
+        method: "POST", headers,
+        body: JSON.stringify({
+          isoWeek: isoWeekOf(new Date()), edit,
+          ...(origin ? { origin } : {}),
+        }),
+      });
+      if (!r.ok) { setError((await r.json().catch(() => ({}))).refused ?? t.planUnavailable); return; }
+      applyPlan(await r.json());
+    } catch { setError(t.planUnavailable); }
+    finally { setBusy(false); }
+  }
+
+  function applyPlan(d: Record<string, unknown>) {
+    const dd = d as never as {
+      date: string; empty?: "no-data" | "nothing-due"; travelMinutes?: number;
+      schedule?: never; order?: number[]; stops: Record<string, unknown>[];
+      injected?: Record<string, unknown>[]; available?: never[]; slackMinutes: number;
+    };
+    setPlan({
+      date: dd.date,
+      ...(dd.empty ? { empty: dd.empty } : {}),
+      travelMinutes: dd.travelMinutes,
+      schedule: dd.schedule,
+      available: dd.available,
+      slackMinutes: dd.slackMinutes,
+      stops: (dd.order ?? []).map((i) => dd.stops[i]).filter(Boolean)
+        .map((x) => ({ ...(x as object), reason: "cadence" })) as never,
+      injected: (dd.injected ?? []).map((x) => ({ ...x, name: x["name"] ?? x["id"] })) as never,
+    });
+  }
+
   async function requestPlan(here: Geo | null) {
-    return authorised()
-      .then((headers) => fetch(`${API}/plan`, {
+    try {
+      const headers = await authorised();
+      const r = await fetch(`${API}/plan`, {
         method: "POST", headers,
         body: JSON.stringify({
           isoWeek: isoWeekOf(new Date()),
           ...(here ? { origin: here } : {}),
         }),
-      }))
-      .then((r) => (r.ok ? r.json() : r.json().then((e) => Promise.reject(e))))
-      .then((d) => setPlan({
-        date: d.date,
-        slackMinutes: d.slackMinutes,
-        // Order is the tour, so the stops render in the sequence the day is
-        // driven in rather than in the order cadence happened to rank them.
-        empty: d.empty,
-        travelMinutes: d.travelMinutes,
-        schedule: d.schedule,
-        // Everything the card needs comes through. It used to be flattened to
-        // an id and a name here, so the screen could not have shown the times
-        // even after the server started sending them.
-        stops: (d.order ?? []).map((i: number) => d.stops[i]).filter(Boolean)
-          .map((s: Record<string, unknown>) => ({ ...s, reason: "cadence" })),
-        injected: (d.injected ?? []).map(
-          (x: Record<string, unknown>) => ({ ...x, name: x["name"] ?? x["id"] }),
-        ),
-      }))
-      .then(() => undefined)
-      .catch((e) => { setError(e?.refused ?? t.planUnavailable); setPlan(null); });
+      });
+      if (!r.ok) {
+        setError((await r.json().catch(() => ({}))).refused ?? t.planUnavailable);
+        setPlan(null);
+        return;
+      }
+      // The same mapping as an edit uses. Two copies of it drifted, and the
+      // list of accounts a rep can add reached the screen from one and not the
+      // other, so the add affordance vanished after the first load.
+      applyPlan(await r.json());
+    } catch (e) {
+      setError((e as { refused?: string })?.refused ?? t.planUnavailable);
+      setPlan(null);
+    }
   }
+
 
   return (
     <>
@@ -190,19 +227,22 @@ function App() {
           ? <Plan
               plan={{ ...plan, origin }}
               onOpen={(id, name) => { setAccount({ id, name }); setResult(null); setPartial(""); setTab("visit"); }}
-              onDecision={(id, decision) => {
+              onDecision={(id, decision, why) => {
                 // R3.4. The decision is recorded, because adoption is measured
                 // on the ratio and a decision that is not sent is not measured.
                 void authorised()
                   .then((headers) => fetch(`${API}/injection`, {
                     method: "POST", headers,
-                    body: JSON.stringify({ prospectId: id, decision }),
+                    body: JSON.stringify({ prospectId: id, decision,
+                    ...(why ? { declineReason: why } : {}) }),
                   }))
                   .catch(() => undefined);
                 setPlan((cur) => cur ? { ...cur, injected: cur.injected.filter((x) => x.id !== id) } : cur);
               }}
-              onRefuse={(id) => setPlan((cur) =>
-                cur ? { ...cur, stops: cur.stops.filter((x) => x.id !== id) } : cur)}
+              onRefuse={(id) => { void editPlan({ kind: "refuse", stopId: id }); }}
+              onMove={(id, toIndex) => { void editPlan({ kind: "move", stopId: id, toIndex }); }}
+              onAdd={(accountId) => { void editPlan({ kind: "add", accountId }); }}
+              busy={busy}
             />
           : <main className="plan">
               <h1>Ma journee</h1>

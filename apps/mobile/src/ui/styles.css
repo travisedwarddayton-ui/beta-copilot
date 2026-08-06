@@ -510,3 +510,32 @@ h1 {
 .mailbox.off { color: var(--ink-faint); }
 .mailbox a { color: var(--brand); }
 .latency { margin: .4rem 0 0; font-size: .78rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+/* S6.1.1. Reordering with chevrons rather than a drag: a rep reorders a day one
+   handed in a car park, and a long press drag is the one gesture unavailable
+   there. Targets stay at 44px. */
+.reorder { display: flex; gap: .25rem; }
+.chev { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper); color: var(--ink-soft); font-size: 1rem; cursor: pointer; }
+.chev:disabled { opacity: .3; cursor: default; }
+
+.add-stop { width: 100%; min-height: 48px; margin-top: 1rem; border: 1px dashed var(--line);
+  border-radius: var(--radius); background: var(--paper); font: inherit; font-weight: 600;
+  color: var(--brand); cursor: pointer; }
+.add-stop:disabled { opacity: .5; }
+.add-panel { margin-top: 1rem; padding: .9rem; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--canvas); }
+.add-panel h2 { margin: 0; font-size: 1rem; }
+.add-list { list-style: none; margin: .6rem 0; padding: 0; max-height: 20rem; overflow-y: auto; }
+.add-list button { display: flex; align-items: center; gap: .5rem; width: 100%;
+  min-height: 48px; padding: .5rem .6rem; margin-bottom: .3rem; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 10px; font: inherit; text-align: left;
+  cursor: pointer; }
+.add-list button span:first-child { flex: 1; font-weight: 600; }
+.add-list em { font-style: normal; font-size: .75rem; color: var(--warn); }
+
+/* The decline reason appears after the tap, never before it, so declining
+   stays one tap, S6.1.4. */
+.why-label { display: block; margin-top: .5rem; font-size: .8rem; color: var(--ink-soft); }
+.why { width: 100%; margin-top: .3rem; padding: .6rem; font: inherit;
+  border: 1px solid var(--line); border-radius: 8px; }

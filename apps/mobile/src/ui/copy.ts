@@ -54,6 +54,16 @@ export interface Copy {
   draftInMailbox: string;
   draftUnavailable: string;
   transcribedIn: (ms: number) => string;
+  moveUp: string;
+  moveDown: string;
+  addStop: string;
+  addStopHint: string;
+  cancel: string;
+  whyDeclined: string;
+  whyDeclinedHint: string;
+  skip: string;
+  confirmDecline: string;
+  planEdited: string;
   extractedByPatterns: string;
   whenRecording: string;
   afterVisit: string;
@@ -130,6 +140,16 @@ const fr: Copy = {
   draftInMailbox: "Brouillon depose dans votre boite mail.",
   draftUnavailable: "Brouillon non depose dans votre boite.",
   transcribedIn: (ms) => `Transcrit en ${(ms / 1000).toFixed(1)} s`,
+  moveUp: "Monter",
+  moveDown: "Descendre",
+  addStop: "Ajouter une visite",
+  addStopHint: "Vos comptes les plus en retard, hors journee.",
+  cancel: "Annuler",
+  whyDeclined: "Pourquoi, si vous voulez le dire",
+  whyDeclinedHint: "Facultatif. Cela affine les propositions suivantes.",
+  skip: "Sans preciser",
+  confirmDecline: "Decliner",
+  planEdited: "Journee modifiee. L'ordre que vous avez choisi est conserve.",
   extractedByPatterns: "Extraction simplifiee: verifiez les champs avant de coller.",
   whenRecording: "Quand dictez vous ?",
   afterVisit: "Après la visite",
@@ -206,6 +226,16 @@ const en: Copy = {
   draftInMailbox: "Draft placed in your mailbox.",
   draftUnavailable: "Draft was not placed in your mailbox.",
   transcribedIn: (ms) => `Transcribed in ${(ms / 1000).toFixed(1)} s`,
+  moveUp: "Move up",
+  moveDown: "Move down",
+  addStop: "Add a visit",
+  addStopHint: "Your most overdue accounts, not already in the day.",
+  cancel: "Cancel",
+  whyDeclined: "Why, if you want to say",
+  whyDeclinedHint: "Optional. It sharpens what gets proposed next.",
+  skip: "Without saying",
+  confirmDecline: "Decline",
+  planEdited: "Day changed. The order you chose is kept.",
   extractedByPatterns: "Simplified extraction: check the fields before pasting.",
   whenRecording: "When are you dictating?",
   afterVisit: "After the visit",

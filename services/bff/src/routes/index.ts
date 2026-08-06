@@ -24,7 +24,8 @@ import {
   generatePlan, recordInjectionOutcome,
   issueApproval, writeAuditRow, createMailDraft, createTask,
   assertActive, sha, noteForManualPaste, fallbackToSharePoint, resolveReferences,
-  type Stop, type Prospect, type RepIdentity,
+  applyPlanEdit, onInjectionDecision, cheapestInsertion,
+  type Stop, type Prospect, type RepIdentity, type Account,
 } from "../../../../packages/core/src/domain.js";
 import { openLedger } from "../ledger/index.js";
 import { extractNoteByReasoning, reasoningUrl } from "../../../reasoning/src/extract.js";
@@ -57,6 +58,37 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
   const rows = await ledger.accountsFor(repId);
   const mine = loadBook(repId, rows);
   const today = new Date();
+  // R2.4 and S6.1.1 together. A plan already stored for this week is the plan,
+  // including whatever the representative changed about it. This recomputed
+  // from scratch every time, so a stop they refused came back on the next load
+  // and the day they were driving was not the day on their screen.
+  const existing = await ledger.loadPlan(repId, req.isoWeek);
+  const keptIds = ((existing?.stops ?? []) as { id: string }[]).map((x) => x.id);
+  if (keptIds.length > 0) {
+    const kept = keptIds
+      .map((id) => mine.find((a) => a.id === id))
+      .filter((a): a is Account => Boolean(a) && Boolean(a?.geo));
+    if (kept.length > 0) {
+      const rebuilt = buildDay(repId, req.isoWeek, kept, req.origin ?? null, { keepOrder: true });
+      // A restored day still has free capacity, so it still gets proposals.
+      // Returning it without them made the injection cards vanish on reload,
+      // which is R3 disappearing for every representative after their first
+      // edit of the week.
+      const restoredInjections = await proposeInjections(
+        repId, ledger, mine, rebuilt.stops as never, rebuilt.slackMinutes, kept.length, false);
+      const inDay = new Set(keptIds);
+      const addable = rankByDebt(mine.filter((a) => !inDay.has(a.id) && a.geo), today)
+        .slice(0, 20)
+        .map((a) => ({ id: a.id, name: a.name, klass: a.klass,
+                       visitsBehind: Math.round(cadenceDebt(a, today)) }));
+      return {
+        ...rebuilt, available: addable, restored: true,
+        injected: restoredInjections.injected,
+        schedule: { ...rebuilt.schedule, injectionBasis: restoredInjections.because },
+      };
+    }
+  }
+
 
   const ranked = rankByDebt(mine, today);                    // R1.2
   // R1.3, S3.4 floor of four qualified contacts a day, clustered so the day is
@@ -171,8 +203,16 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
       legKm: sched?.legKm ?? 0,
     };
   });
+  // S6.1.1, "add one". The rep's own accounts not already in the day, most
+  // overdue first, so the add affordance has something to offer.
+  const inDay = new Set(named.map((x) => x.id));
+  const available = ranked.filter((a) => !inDay.has(a.id) && a.geo).slice(0, 20)
+    .map((a) => ({ id: a.id, name: a.name, klass: a.klass,
+                   visitsBehind: Math.round(cadenceDebt(a, today)) }));
+
   const out = {
     ...plan, order, travelMinutes: drivingMinutes, slackMinutes: slack, stops: named, injected,
+    available,
     schedule: {
       startMinutes: 8 * 60, endMinutes: schedule.endMinutes,
       returnMinutes: schedule.returnMinutes, overrunMinutes: schedule.overrunMinutes,
@@ -198,6 +238,173 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
     });
   }
   return out;
+}
+
+/**
+ * S6.1.1. "The representative can modify it: refuse a stop, move an
+ * appointment, add one."
+ *
+ * applyPlanEdit implemented all three and the interface exposed only refuse,
+ * client side, so a rep who dropped a stop got it back on the next load. A plan
+ * that cannot be corrected is a plan that gets ignored.
+ *
+ * The edit is applied to the stored plan and the day is rebuilt around it, so
+ * the times and the drives after a change are the times and drives of the day
+ * as changed rather than of the day as proposed.
+ */
+export interface PlanEditRequest {
+  isoWeek: string;
+  edit:
+    | { kind: "refuse"; stopId: string }
+    | { kind: "move"; stopId: string; toIndex: number }
+    | { kind: "add"; accountId: string };
+  origin?: { lat: number; lon: number };
+}
+
+/**
+ * Rebuild the day around a chosen set of accounts.
+ *
+ * Shared by the plan and by every edit to it, because a stop removed from the
+ * middle changes every arrival after it and patching the old numbers would
+ * leave the screen showing a schedule nobody is driving.
+ */
+/**
+ * Which prospects to offer, and whether to offer any, S6.1.3 and S6.1.4.
+ *
+ * Shared by a fresh plan and a restored one. A restored day was returned with
+ * no injections at all, so the whole of R3 disappeared for a representative the
+ * moment they edited their week.
+ */
+export async function proposeInjections(
+  repId: string,
+  ledger: NonNullable<ReturnType<typeof openLedger>>,
+  book: Account[],
+  stops: Stop[],
+  slackMinutes: number,
+  candidatesPlanned: number,
+  shortOfTarget: boolean,
+) {
+  const universe = await ledger.prospects();
+  const eligible = dedupeAgainstBook(universe, book as never) as Prospect[];
+  const ranked = rankProspects(eligible, stops);
+  const nearestDetourKm = ranked.length
+    ? Math.min(...ranked.map((p) => buildInjectionReason(p, stops).distanceKm))
+    : null;
+  const allowance = mayInjectProspects({
+    candidatesPlanned, minPerDay: 4, shortOfTarget, slackMinutes, nearestDetourKm,
+  });
+  const injected = (allowance.allowed ? ranked : [])
+    .slice(0, allowance.maxStops)
+    .map((p) => {
+      const reason = buildInjectionReason(p, stops);
+      const detourMinutes = Math.round((reason.distanceKm ?? 0) * 1.4 * 2) + 30;
+      return {
+        id: p.id, name: p.name ?? p.id, reason,
+        source: (p as { source?: string }).source ?? "import",
+        detourMinutes, slackAfterMinutes: Math.max(0, slackMinutes - detourMinutes),
+      };
+    });
+  return { injected, because: allowance.because, universeSha: sha(universe) };
+}
+
+export function buildDay(
+  repId: string, isoWeek: string,
+  chosen: Account[],
+  origin: { lat: number; lon: number } | null,
+  opts: { keepOrder?: boolean; bookSha?: string } = {},
+) {
+  const today = new Date();
+  const missing = chosen.filter((a) => !a.geo).map((a) => a.id);
+  if (missing.length) {
+    throw new Error(`no geocode for ${missing.join(", ")}: an account cannot be sequenced without one`);
+  }
+  const geoOf = chosen.map((a) => a.geo!);
+  const stops: Stop[] = chosen.map((a, i) => ({
+    id: a.id, kind: "client" as const, dwellMinutes: 45, geo: geoOf[i]!,
+  }));
+  const matrix = durationMatrix(geoOf);                       // R2.2
+  // After an edit the representative's order is the order: they moved a stop
+  // on purpose and re optimising would silently undo it, S6.1.1.
+  const order = opts.keepOrder ? stops.map((_, i) => i) : heldKarpOrder(matrix);  // R2.1
+  const travel = tourCost(matrix, order, true);               // R36.2, closed tour
+  const schedule = scheduleDay(order, stops, matrix, {
+    workdayMinutes: 480, ...(origin ? { origin } : {}),
+  });
+  const drivingMinutes = origin
+    ? schedule.stops.reduce((n, s) => n + s.legMinutes, 0) + schedule.returnMinutes
+    : travel;
+  const slack = computeSlack(stops, { workdayMinutes: 480 } as never, drivingMinutes);  // R2.3
+
+  const plan = generatePlan(repId, isoWeek, opts.bookSha ?? sha(chosen), sha([]), "v1", stops);
+  const byId = new Map(schedule.stops.map((x) => [x.id, x]));
+  const named = stops.map((st, i) => {
+    const a = chosen[i]!;
+    const sc = byId.get(a.id);
+    return {
+      ...st, name: a.name, klass: a.klass,
+      source: (a as { source?: string }).source ?? "import",
+      visitsYtd: a.visitsYtd, visitsRequired: REQUIRED_VISITS[a.klass],
+      visitsBehind: Math.round(cadenceDebt(a, today)),
+      seq: sc?.seq ?? 0, arriveMinutes: sc?.arriveMinutes ?? 0,
+      departMinutes: sc?.departMinutes ?? 0,
+      legMinutes: sc?.legMinutes ?? 0, legKm: sc?.legKm ?? 0,
+    };
+  });
+  return {
+    ...plan, order, travelMinutes: drivingMinutes, slackMinutes: slack,
+    stops: named, injected: [] as unknown[],
+    schedule: {
+      startMinutes: 8 * 60, endMinutes: schedule.endMinutes,
+      returnMinutes: schedule.returnMinutes, overrunMinutes: schedule.overrunMinutes,
+      fromCurrentPosition: Boolean(origin), edited: Boolean(opts.keepOrder),
+    },
+  };
+}
+
+export async function editPlan(who: RepIdentity, req: PlanEditRequest) {
+  const repId = who.repId;
+  assertActive(repId);
+  const ledger = openLedger();
+  if (!ledger) throw new Error("no ledger configured: a plan edit cannot be stored");
+
+  const rows = await ledger.accountsFor(repId);
+  const stored = await ledger.loadPlan(repId, req.isoWeek);
+  if (!stored) throw new Error("no plan for that week to edit");
+
+  const current = (stored.stops as { id: string }[]).map((x) => ({ id: x.id }));
+  let edit: { kind: string; [k: string]: unknown };
+  if (req.edit.kind === "add") {
+    const wanted = req.edit.accountId;
+    const account = rows.find((a) => a.id === wanted);
+    if (!account) throw new Error("that account is not in your book");
+    if (!account.geo) throw new Error("that account has no geocode and cannot be sequenced");
+    // Inserted where it costs least rather than appended, so adding a visit
+    // does not add the drive back across the sector.
+    const inDayGeo = current
+      .map((x) => rows.find((a) => a.id === x.id)?.geo)
+      .filter((g): g is { lat: number; lon: number } => Boolean(g));
+    const at = cheapestInsertion(inDayGeo, account.geo);
+    edit = { kind: "add", stop: { id: account.id }, atIndex: at };
+  } else {
+    edit = req.edit;
+  }
+  const nextIds = applyPlanEdit(current as never, edit as never).map((x) => x.id);
+  const chosen = nextIds
+    .map((id) => rows.find((a) => a.id === id))
+    .filter((a): a is Account => Boolean(a));
+
+  const rebuilt = buildDay(repId, req.isoWeek, chosen, req.origin ?? null, { keepOrder: true });
+  await ledger.savePlan({
+    planKey: rebuilt.planKey, repId, isoWeek: req.isoWeek, plan: rebuilt, replace: true,
+  });
+  // What the rep can still add: their own accounts not already in the day,
+  // most overdue first, because "add one" needs something to choose from.
+  const inDay = new Set(nextIds);
+  const available = rankByDebt(rows.filter((a) => !inDay.has(a.id) && a.geo), new Date())
+    .slice(0, 20)
+    .map((a) => ({ id: a.id, name: a.name, klass: a.klass,
+                   visitsBehind: Math.round(cadenceDebt(a, new Date())) }));
+  return { ...rebuilt, available };
 }
 
 export interface DebriefRequest {
@@ -426,13 +633,22 @@ export async function voiceAction(who: RepIdentity, utterance: string, today = n
 /** R3.4. Recorded in memory for the running process and in the ledger for good. */
 export async function decideInjection(
   who: RepIdentity, prospectId: string, decision: "accepted" | "declined", reason?: unknown,
+  declineReason?: string,
 ) {
   const repId = who.repId;
   assertActive(repId);
+  // S6.1.4. "one tap declines with an optional reason that improves targeting."
+  // The domain refuses a blank reason that was offered, which is the difference
+  // between not giving one and giving an empty one.
+  onInjectionDecision(prospectId, decision === "accepted" ? "accept" : "decline",
+    declineReason === undefined ? undefined : declineReason);
   const inMemory = recordInjectionOutcome(repId, prospectId, decision);
   const ledger = openLedger();
   if (!ledger) return { ...inMemory, persisted: false };
-  const saved = await ledger.saveInjectionDecision({ repId, prospectId, decision, reason });
+  const saved = await ledger.saveInjectionDecision({
+    repId, prospectId, decision,
+    reason: declineReason ? { ...(reason as object ?? {}), declineReason } : reason,
+  });
   return { ...inMemory, persisted: true, recorded: saved.recorded };
 }
 
