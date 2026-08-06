@@ -742,7 +742,8 @@ EXCLUDED = {
     "catalogue feature": r"catalogue (?:tab|feature|lookup|search|space)|"
                          r"(?:lookup|search|browse)[^.]{0,30}catalogue|"
                          r"family filtering|competitor equivalence|active promotions",
-    "manager cockpit": r"\bcockpit\b",
+    "manager cockpit": r"\bcockpit\b|whitespace|attrition alert|manager dashboard|"
+                       r"manager layer|tender response|reseller proposal",
     # Named and described. Two capability cards in Phase B described the brief
     # and the catalogue by their content and never used either word, so they sat
     # in the Business Architecture as though they were version one scope. The
@@ -750,7 +751,8 @@ EXCLUDED = {
     # recognises even when the feature is not named.
     "pre visit brief": r"pre visit brief|\bthe brief\b|\bbriefs\b|"
                        r"discovery questions|upsell paths|differentiation angle",
-    "voice receptionist": r"\breceptionist\b",
+    "voice receptionist": r"\breceptionist\b|inbound (?:call|capture|voice)|missed call|"
+                          r"callback task|two rings|conditional forwarding",
 }
 DEFER_WORDS = re.compile(
     r"\b(defer|deferred|defers|exclude|excluded|excludes|exclusion|out of scope|"
