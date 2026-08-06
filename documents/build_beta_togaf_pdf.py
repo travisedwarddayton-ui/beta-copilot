@@ -844,6 +844,9 @@ conversation and for the meeting of 27 or 28 August. Each says where it is argue
   <tr><td>Warranty and security fix commitments</td><td>Framing</td>
       <td>Phase F. P15 grants three months of correction and P9 and P15 both promise fixes without
       delay. The Run sizing is against the twenty four business hour response.</td></tr>
+  <tr><td><b>Fixed appointments and the drive home</b></td><td>Framing</td>
+      <td>Phase A, beside H5. A stop carries no time so the optimiser can move an appointment the
+      customer fixed, and the tour is an open path so the return leg is not costed.</td></tr>
   <tr><td>French numerals spoken rather than typed</td><td>Build</td>
       <td>Phase C. The date parser reads digits. A representative says dans trois jours.</td></tr>
   <tr><td>The sponsor's mobile number, and transfers outside the Union</td><td>Framing and the DPO</td>
@@ -1437,6 +1440,22 @@ about.</b> The document had the first and not the second.</p>
   July. So the learning loop does not wait for V1. H2 and H3 can be tested on the preversion during
   the field preparation window of days 1 to 15, before the hardened build is finished, which is the one
   place where this engagement can still buy evidence cheaply.</div>
+
+<div class="seam"><div class="t">H5 has two constraints against it that the planner does not model</div>
+  H5 says the proposed route matches how a representative wants the day, falsified by routine
+  overriding. The weekly call describes a real day and gives the two reasons it looked inefficient,
+  WK:217: <b>was the customer free and did he accept a meeting, and the representative has to get back
+  home or to the office.</b> Both are hard constraints on the order and neither is in the model.<br>
+  A stop carries an identifier, a kind, a dwell in minutes, a geocode and an injection reason. <b>It
+  carries no time</b>, so an appointment the customer fixed is as reorderable as a cold call, while
+  R10.2 already holds those times in Outlook. And the optimiser returns the cheapest open path from the
+  origin: the selection loop takes the minimum over end nodes and never adds the leg back, so the drive
+  home is not costed on a day WK:214 says can end two hours from base.<br>
+  Neither is hard to fix and both are cheaper before the pilot than after, because <b>the failure mode
+  is exactly the one H5 names.</b> A representative who is shown a route that moves a committed
+  appointment, or that ends ninety minutes from home, overrides it once and stops reading it after
+  that. Pin the fixed stops and cost the return leg, or say plainly that version one orders the
+  discretionary stops only and leaves the fixed ones where the calendar put them.</div>
 
 <h3>A.9 Transformation risks</h3>
 <p>Rated before mitigation and after, so the mitigation has to earn its place.</p>

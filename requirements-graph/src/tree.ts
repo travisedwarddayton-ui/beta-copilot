@@ -133,7 +133,7 @@ export const NODES: TreeNode[] = [
     ["E1"], ["R1"]),
   F("R2.2", "Travel duration matrix between geocoded stops", "morning", "R2",
     "adapters/osrm", "durationMatrix", "T4-planning", [],
-    "R2.1 asks for an optimised order, which is not computable without a duration matrix, and no source names its origin. ADR 5 answers with self hosted OSRM to keep geography inside the European boundary. The scale it has to cover is stated at WK:213: driving between customers runs from thirty minutes to two hours when one is far away, which is why the route is worth optimising at all."),
+    "R2.1 asks for an optimised order, which is not computable without a duration matrix, and no source names its origin. ADR 5 answers with self hosted OSRM to keep geography inside the European boundary. The scale it has to cover is stated at WK:214: driving between customers runs from thirty minutes to two hours when one is far away, which is why the route is worth optimising at all."),
   F("R1.3", "Take the day's candidates at the floor of four qualified contacts", "morning", "R2",
     "planner/assemble", "takeDayCandidates", "T4-planning", ["S3.4"]),
   F("R2.1", "Exact tour order over the matrix, Held Karp at four to eight stops", "morning", "R2",
