@@ -37,6 +37,8 @@ import html as htmllib
 import pathlib
 import re
 import subprocess
+
+from diagrams import dataflow, decision_plain, target_conceptual
 import sys
 
 HERE = pathlib.Path(__file__).parent
@@ -120,6 +122,9 @@ li{margin-bottom:2.5px;line-height:1.42}
   color:var(--amber);margin-bottom:2px}
 .gate{background:#f1f6f3;border:1px solid #cfe0d6;border-left:3px solid var(--green);
   padding:7px 9px;margin:7px 0;font-size:8.9px;line-height:1.44;break-inside:avoid}
+.gviz{border:1px solid var(--hair);padding:8px 9px 6px;margin:6px 0 9px;break-inside:avoid;
+  background:#fff}
+.gt{font-size:8.6px;font-weight:700;color:var(--navy);font-family:var(--mono);margin-bottom:4px}
 .gate .t{font-size:7px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
   color:var(--green);margin-bottom:2px}
 
@@ -155,11 +160,13 @@ COVER = """
 """
 
 INTRO = """
-<p class="lead">This document is the build contract for version one. It fixes the requirement
-baseline and traces every requirement to a component and a test, records the decisions that are
-expensive to reverse, and specifies the planner, the voice loop, the data contracts and the API
-surface at the level a developer implements from. <b>Three deployables plus the existing the outbound service
-substrate, hosted on Azure, reasoning in a LangGraph service, credentials never in the browser.</b>
+<p class="lead">This document is the build contract for version one. It sets out every requirement
+once, traces each one to the component that implements it and the test that checks it, records the
+decisions that are expensive to reverse, and specifies the planner, the voice loop, the data contracts
+and the API surface at the level a developer implements from. <b>Four deployables: the application on
+the representative's phone, a back end that holds one identity and cannot send, a reasoning service,
+and a small outbound service that is the only thing holding a sending credential. Hosted on Azure, and
+no credential ever reaches the browser.</b>
 Sections 9 to 11 answer the three questions Rafael asked in writing: intellectual property,
 cybersecurity and data sovereignty, with the run cost model that goes under the price.</p>
 """
@@ -310,43 +317,104 @@ different product. They are listed here so the estimate is auditable rather than
       with no record is not evidence of anything.</td></tr>
 </table>
 
-<h2><span class="num">1.4</span> Conflicts and gaps in the evidence</h2>
-<div class="seam"><div class="t">Gap one, material: injection has no stated source of prospects</div>
-  E1 requires prospect injection into the route. E2 does not exclude the prospection data engine, and E1 does
-  not include it. The engine is a real workstream in S9: roughly eight hundred thirty COFAQ points of sale,
-  the SOCODA declarations, segment discovery through the French national registries by activity code,
-  geocoding through the national address base, and mandatory deduplication against the client book.
-  <b>Injection without that universe is not implementable.</b> Either the engine is in version one and is
-  priced, or version one injects only from the lists already provided and the engine is phase two. Ask
-  Rafael which; do not assume, and do not price the injection line until he answers.</div>
-<div class="seam"><div class="t">Gap two: ten users is not the pilot roster</div>
-  E1 says ten users. S4.1 names a pilot of two sector representatives, Sebastien Guine and Frederic Carlini,
-  plus Fabrice Giordano as demonstrator. S2.1 says Beta France has six to seven field representatives in
-  total. Ten therefore reads as the whole French field force plus the sponsor and the demonstrator, which is
-  the end of August wider test population in S4.1, not the pilot. The consequence is real: onboarding
-  material, support load and the first impression risk all size to ten, not to two.</div>
-<div class="seam"><div class="t">Conflict one: the pre visit briefing</div>
-  On the call, T:70 and T:72, Rafael asked for pre meeting briefings, read out loud, inside version one.
-  Four hours later E2 excludes the manager cockpit and names pre visit briefs inside that exclusion. The
-  written scope governs and this design excludes the briefing. It is worth one sentence in the reply, because
-  the two statements are four hours apart and he may not have noticed the collision.</div>
-<div class="seam"><div class="t">Conflict two, minor but load bearing for R6</div>
-  E3 describes ProClient as the CRM and order management module of SAP. S12.3 describes SAP as the group
-  system of record and ProClient as the reseller facing portal plugged on SAP, with a separate BI layer for
-  analytics. Same estate, two framings. It matters because R6.1 asks for order status with delivery state,
-  and which system actually holds delivery state decides whether one adapter is enough or two are needed.
-  This is a question for the IT meeting, and it is cheap to ask now.</div>
-<div class="gate"><div class="t">What this factoring changes in the estimate</div>
-  Twenty two stated requirements, seven derived requirements that no source names, one unresolved workstream
-  in the prospection engine, and a user population five times the pilot roster. <b>An estimate built from
-  E1's five bullet points alone would miss the seven derived items and the engine entirely.</b> That is the
-  difference between a number that survives contact with delivery and one that does not.</div>
-"""
+<h2><span class="num">1.4</span> Conflicts and gaps in the evidence, by use case</h2>
+<p>Version one is two use cases, so the evidence problems are grouped by the use case they land on
+rather than by whether they are a gap or a conflict. A gap in UC1 delays the planner. The same gap in
+deferred scope does not. The grouping is the point.</p>
 
-# --- 2. architecture --------------------------------------------------------
+<h3>Landing on use case one, plan and route the day</h3>
+<div class="seam"><div class="t">Material: injection has no stated source of prospects</div>
+  E1 requires prospect injection into the route. E2 does not exclude the prospection data engine and E1
+  does not include it. The engine is a real workstream in S9: roughly eight hundred thirty COFAQ points
+  of sale, the SOCODA declarations, segment discovery through the French national registries by
+  activity code, geocoding through the national address base, and mandatory deduplication against the
+  client book. <b>Injection without that universe is not implementable.</b> Either the engine is in
+  version one and is priced, or version one injects only from the lists already provided and the engine
+  is phase two. Ask Rafael which, and do not price the injection line until he answers.</div>
+<div class="seam"><div class="t">Material: the deduplication that is required is not the one that is built</div>
+  S9.3 makes deduplication against the client book mandatory, because entries on the COFAQ list are
+  already active Beta resellers and must be recognised as clients rather than prospects. What R3.5
+  implements is deduplication of the source list against itself by identifier, plus a region filter. No
+  function in the tree takes both a prospect list and the client book. <b>The failure is the most
+  visible one the product can produce</b>: a representative is offered, as a new prospect, a customer
+  they invoiced last month.</div>
+<div class="seam"><div class="t">Nothing states what makes an account A, B or C</div>
+  S3.4 gives the rates, eleven visits a year for A, four for B, two for C, and counts the pilot book by
+  class. P6 sells a cadence engine by customer class. <b>No source says what puts an account in one.</b>
+  The class arrives on the account from the client book at X2.a and nothing computes it, which is
+  correct, because a classification rule invented here would be a commercial decision wearing an
+  algorithm. The cadence output inherits whatever the rule is, so it is a question for the framing
+  interviews rather than an assumption.</div>
+<div class="seam"><div class="t">Two route constraints the optimiser does not model</div>
+  WK:217 describes a real day and names the two reasons it looked inefficient: whether the customer was
+  free and had accepted a meeting, and the representative having to get back home or to the office. A
+  Stop carries an identifier, a kind, a dwell, a geocode and an injection reason, and <b>no time</b>,
+  so an appointment the customer fixed is as reorderable as a cold call. And heldKarpOrder returns the
+  cheapest open path, so the drive home is uncosted.</div>
+
+<h3>Landing on use case two, debrief the visit by voice</h3>
+<div class="seam"><div class="t">The fallback we sold is automated, the one described is manual</div>
+  P8 sells a documented SharePoint and Power Automate fallback. The specification describes something
+  weaker three times, and the third is explicit: S16.3 calls it a holding pattern, S16.4 the read only
+  fallback, and <b>S6.2.3 says the note is delivered for manual paste</b> until the connector concludes.
+  R15.2 carries the SharePoint half. The proposal governs, so the automated path is what was sold, and
+  during any fallback period K1 moves the wrong way because the representative is retyping.</div>
+<div class="seam"><div class="t">Which capture mode is real, from the ride along</div>
+  S6.2.1 permits the debrief after the visit or during it with consent, and R4.1 implements both.
+  WK:109 is first hand: in Europe the conversation cannot be recorded and the clients would not want it
+  anyway. WK:114 gives the mode that works, dictating the previous visit on the drive to the next.
+  Nothing in the architecture changes; what changes is what we build for and what we demonstrate.</div>
+
+<h3>Landing on the supporting voice actions of E1 bullets three and four</h3>
+<div class="seam"><div class="t">The date parser reads digits and the representative speaks words</div>
+  Task capture infers a French due date and matches demain, apres demain, fin de semaine, la semaine
+  prochaine, and <span class="mono">dans N jours</span> where N is a digit. A spelled out numeral
+  throws. S6.4.1 gives its own example as end of week or in three days, which in French voice is dans
+  trois jours. It fails in the right direction, into a follow up task, so it is a gap and not a defect,
+  and it is a lookup table of about twenty numerals.</div>
+<div class="seam"><div class="t">A phase one workstream in the specification and in no price</div>
+  S12.3 states that contact data is fragmented across SAP, ProClient, Outlook and personal phones and
+  that <b>a contact reconciliation workstream is part of phase one</b>, with S13.2 naming the canonical
+  Contact object. It is in no node, no package and no figure. E1 does not contain it and E outranks S,
+  so excluding it is defensible; E2 does not list it either, so it was never decided, only never
+  carried.</div>
+
+<h3>Cross cutting, and not attributable to one use case</h3>
+<div class="seam"><div class="t">Ten users is not the pilot roster, and now has a size</div>
+  E1 says ten users. S4.1 names a pilot of two sector representatives plus a demonstrator. S2.1 counts
+  six to seven field representatives. <b>WK:294 puts the whole French team at ten to twelve people</b>,
+  so ten users is not a sample of the commercial organisation, it is close to all of it. Onboarding,
+  support load and first impression risk all size to ten rather than to two.</div>
+<div class="seam"><div class="t">The pre visit briefing, and why this is thinner than it looks</div>
+  On the call at T:70 Rafael asked for pre meeting briefings, read out loud, and at T:72 described what
+  they would contain. Four hours later E2 excluded the manager cockpit and named pre visit briefs
+  inside that exclusion. <b>The apparent collision mostly dissolves at T:73, where he calls it "another
+  add on" in the same breath.</b> He asked for it and classified it himself. The written scope governs,
+  this design excludes it, and it is still worth a sentence in the reply because P7 sells it.</div>
+<div class="seam"><div class="t">Two framings of ProClient, load bearing for R6</div>
+  E3 describes ProClient as the CRM and order management module of SAP. S12.3 describes SAP as the
+  system of record and ProClient as the reseller facing portal plugged on it, with a separate BI layer.
+  P8 characterises it neither way and speaks only of read access then write back. Same estate, two
+  framings, and E outranks S. It matters because R6.1 asks for order status with delivery state, and
+  which system holds delivery state decides whether one adapter is enough or two.</div>
+
+<div class="gate"><div class="t">What this factoring changes in the estimate</div>
+  Forty six requirement nodes across the tree, nine of them resting on a written derivation that no
+  source states, one unresolved workstream in the prospection engine, and a user population five times
+  the pilot roster. <b>An estimate built from E1's five bullet points alone would miss the nine derived
+  items and the engine entirely.</b> That is the difference between a number that survives contact with
+  delivery and one that does not.</div>
+"""
 
 ARCH = """
 <h2><span class="num">2</span> Architecture</h2>
+<p>Three pictures before the prose, because the prose is easier to check against a drawing. The first
+is the target seen in layers, the second is every flow that crosses a boundary with its direction and
+posture, and the third is what the reasoning actually decides, drawn for a reader who is not an
+engineer.</p>
+""" + f'<div class="gviz"><div class="gt">Target architecture, conceptual</div>{target_conceptual()}</div>' + """
+""" + f'<div class="gviz"><div class="gt">System data flows, direction and posture</div>{dataflow()}</div>' + """
+""" + f'<div class="gviz"><div class="gt">The two flows, and where they stop</div>{decision_plain()}</div>' + """
 <p>Four processes. The split is drawn on two lines: <b>who may hold a credential</b>, and <b>what is
 deterministic</b>. The browser holds nothing, the reasoning service decides nothing that touches the
 outside world, and the outbound service performs every outbound action behind an approval.</p>
