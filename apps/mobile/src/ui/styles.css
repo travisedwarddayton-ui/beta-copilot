@@ -1,0 +1,58 @@
+/* Mobility first, S11.3: one hand, a phone, often in a moving car. Targets are
+   large, contrast is high, and nothing depends on a precise tap. */
+:root { --navy:#11243a; --accent:#0179a1; --hair:#dfe2e8; --ink:#1d2436; --off:#f6f7f9; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink);
+       padding-bottom:72px; }
+main { padding:16px; }
+h1 { font-size:24px; margin:8px 0 2px; color:var(--navy); }
+h2 { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:22px 0 8px; }
+.sub { color:#6b7280; margin:0 0 8px; }
+.stops { list-style:none; padding:0; margin:0; }
+.stop { border:1px solid var(--hair); border-left:4px solid var(--navy); border-radius:8px;
+        padding:12px 14px; margin-bottom:10px; background:#fff; }
+.stop.injected { border-left-color:var(--accent); background:var(--off); }
+.stop-head { display:flex; justify-content:space-between; align-items:baseline; }
+.stop-name { font-weight:600; font-size:17px; }
+.fixed { font-size:12px; color:var(--accent); }
+.reason { margin:4px 0 10px; color:#4b5563; font-size:14px; }
+/* 48px minimum: a thumb in a car park is not precise. */
+.tap { min-height:48px; min-width:120px; border-radius:8px; border:1px solid var(--navy);
+       background:#fff; font-size:16px; }
+.tap-row { display:flex; gap:10px; }
+.tap.accept { background:var(--navy); color:#fff; flex:1; }
+.tap.decline { flex:1; }
+/* The talk button is the screen. */
+.talk { display:block; width:100%; min-height:220px; margin-top:24px; border-radius:16px;
+        border:2px solid var(--navy); background:#fff; font-size:20px; color:var(--navy); }
+.talk.listening { background:var(--navy); color:#fff; }
+.partial { min-height:60px; color:#4b5563; }
+.fallback { width:100%; font-size:16px; padding:12px; border:1px solid var(--hair); border-radius:8px; }
+.tabs { position:fixed; bottom:0; left:0; right:0; display:flex; border-top:1px solid var(--hair);
+        background:#fff; }
+.tabs button { flex:1; min-height:64px; border:0; background:#fff; font-size:16px; color:#6b7280; }
+.tabs button.on { color:var(--navy); font-weight:600; box-shadow:inset 0 3px 0 var(--accent); }
+
+/* The stop name is the way into the visit, so it has to look tappable and
+   meet the 44px target the mobility first rule implies, S11.3. */
+.stop-name { background:none; border:0; padding:0; font:inherit; font-weight:700;
+  color:var(--ink,#0f2233); text-align:left; min-height:44px; cursor:pointer; }
+.partial-edit, .fallback { width:100%; box-sizing:border-box; margin:.75rem 0;
+  font:inherit; padding:.6rem; border:1px solid #cfd8e0; border-radius:8px; }
+.verdict { margin-top:1rem; padding:.9rem; border-radius:10px; }
+.verdict.ok { background:#f2f7fb; border-left:4px solid #12496f; }
+/* A refusal has to read as a refusal at a glance, not as a quieter success. */
+.verdict.refused { background:#fdf3f2; border-left:4px solid #a3271c; }
+.verdict h2 { margin:0 0 .3rem; font-size:1.05rem; }
+.verdict p { margin:.25rem 0; }
+.verdict .k { color:#5b6b7a; font-size:.8rem; text-transform:uppercase;
+  letter-spacing:.04em; margin-right:.4rem; }
+.verdict .interest { font-weight:600; }
+.prov { margin-top:.6rem; font-size:.85rem; color:#5b6b7a; }
+.prov ul, .verdict.refused ul { margin:.4rem 0 0; padding-left:1.1rem; }
+.draft-note { margin-top:.7rem; font-size:.85rem; color:#5b6b7a; }
+
+/* Dictation unavailable is a statement of fact, not an error the rep caused. */
+.voice-note { margin:.5rem 0; padding:.6rem .75rem; background:#fff8e6;
+  border-left:4px solid #b8860b; border-radius:6px; font-size:.9rem; }
+.talk:disabled { opacity:.45; }

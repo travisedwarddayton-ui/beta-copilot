@@ -1,0 +1,31 @@
+{
+  // The production build.
+  //
+  // The image used to run the TypeScript sources directly with node's type
+  // stripping, which does not rewrite a ".js" specifier to the ".ts" file
+  // beside it the way the dev runner does, so every import failed the moment
+  // the container started. Compiling is the answer rather than shipping the
+  // dev runner: the specifiers are already written the way the compiler emits
+  // them, which is what that convention is for.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": "dist",
+    "rootDir": ".",
+    "allowJs": false,
+    "declaration": false,
+    "sourceMap": false,
+    "resolveJsonModule": true,
+    "types": ["node"]
+  },
+  "include": [
+    "packages/**/*.ts",
+    "services/**/*.ts",
+    "ops/**/*.ts"
+  ],
+  "exclude": ["**/*.test.ts", "apps/**", "node_modules", "dist"]
+}

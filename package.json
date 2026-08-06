@@ -1,0 +1,30 @@
+{
+  "name": "beta-copilot",
+  "private": true,
+  "type": "module",
+  "description": "Beta France field sales copilot. The requirement graph in requirements-graph is the specification; this is the product it specifies.",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc --build",
+    "gate": "npm --prefix requirements-graph run gate"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.0.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^8.2.0"
+  },
+  "dependencies": {
+    "@types/pg": "^8.20.4",
+    "pg": "^8.22.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
+}

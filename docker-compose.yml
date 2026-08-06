@@ -1,0 +1,68 @@
+# One command brings the stack up, R47.2. The ledger is a service here for a
+# single tenant install; for the group it is a connection string to one shared
+# database and this block goes away.
+#
+# Three roles, deliberately. Postgres owns the data directory, the migration
+# job owns the schema, and the application owns neither. The application used
+# to connect as the database superuser, which silently disabled every row level
+# security policy the schema defines: a superuser bypasses them all, so tenant
+# isolation was enabled, forced, and doing nothing. R54.
+services:
+  # Runs to completion, then the app starts. Schema changes are idempotent, so
+  # this is safe to re run and there is no separate step to remember.
+  migrate:
+    build: .
+    command: ["node", "dist/ops/migrate.js"]
+    environment:
+      LEDGER_ADMIN_URL: "postgres://beta:${POSTGRES_PASSWORD:-beta}@ledger:5432/beta"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:-beta_app}"
+    depends_on:
+      ledger:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build: .
+    ports:
+      # Host port is configurable because a box may already be serving 8080.
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - data:/data
+    environment:
+      # The application role. It cannot create, cannot delete evidence, and
+      # cannot bypass row level security, and the process refuses to serve if
+      # it finds itself connected as anything that can.
+      LEDGER_URL: "postgres://beta_app:${APP_DB_PASSWORD:-beta_app}@ledger:5432/beta"
+      TENANT_ID: "${TENANT_ID:-beta}"
+      REGION: "${REGION:-eu}"
+      APP_ORIGIN: "${APP_ORIGIN:-http://localhost:8080}"
+      DATA_DIR: /data
+      # Migrations are the migrate service's job, not this one's.
+      MIGRATE_ON_BOOT: "0"
+      # Dictation is off unless a recogniser is given. The product says so on
+      # the visit screen and falls back to typing rather than inventing a note.
+      ASR_URL: "${ASR_URL:-}"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  ledger:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: beta
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-beta}"
+      POSTGRES_DB: beta
+    volumes:
+      - ledger:/var/lib/postgresql/data
+    # Without this the migration races the database's first start up.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beta -d beta"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  data:
+  ledger:

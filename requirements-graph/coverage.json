@@ -2,35 +2,35 @@
   "generatedFrom": "requirements-graph",
   "implementationReadiness": {
     "modulesDeclared": 41,
-    "modulesOnDisk": 0,
-    "modulePct": 0,
+    "modulesOnDisk": 41,
+    "modulePct": 100,
     "leavesTotal": 122,
-    "leavesBuilt": 0,
-    "leafPct": 0,
+    "leavesBuilt": 122,
+    "leafPct": 100,
     "byLayer": {
       "pwa": {
         "declared": 6,
-        "onDisk": 0
+        "onDisk": 6
       },
       "bff": {
         "declared": 10,
-        "onDisk": 0
+        "onDisk": 10
       },
       "graph": {
         "declared": 5,
-        "onDisk": 0
+        "onDisk": 5
       },
       "adapter": {
         "declared": 9,
-        "onDisk": 0
+        "onDisk": 9
       },
       "outbound": {
         "declared": 1,
-        "onDisk": 0
+        "onDisk": 1
       },
       "ops": {
         "declared": 10,
-        "onDisk": 0
+        "onDisk": 10
       }
     },
     "root": "/home/deathstar/clients/beta-copilot"
@@ -1285,7 +1285,7 @@
         "C_APP"
       ],
       "useCase": "UC2",
-      "assertions": 3
+      "assertions": 5
     },
     {
       "id": "R4.5",
@@ -1903,7 +1903,7 @@
         "C_APP"
       ],
       "useCase": "SUPPORTING",
-      "assertions": 3
+      "assertions": 6
     },
     {
       "id": "R9.2",
@@ -4533,7 +4533,7 @@
   ],
   "nodes": 202,
   "leaves": 122,
-  "assertions": 280,
+  "assertions": 285,
   "byPhase": {
     "PRELIM": {
       "title": "Preliminary, framework and principles",
@@ -5580,5 +5580,5 @@
   "nodeCoveragePct": 100,
   "phaseCoveragePct": 100,
   "sourceCoveragePct": 100,
-  "verdict": "PASS, coherence 100.0 percent, assertions 280 of 280 at 100.0 percent, ADM node 100.0, phase 100.0, source 100.0 percent"
+  "verdict": "PASS, coherence 100.0 percent, assertions 285 of 285 at 100.0 percent, ADM node 100.0, phase 100.0, source 100.0 percent"
 }

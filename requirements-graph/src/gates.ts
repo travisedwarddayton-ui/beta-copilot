@@ -14,7 +14,7 @@
  *      and a parent rolls up the conjunction of its children.
  */
 
-import * as I from "./impl/index.js";
+import * as I from "./impl/product.js";
 
 export interface Assertion {
   name: string;
@@ -511,6 +511,21 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R4.3.a": [
+    { name: "what the representative said reaches the note", clause: "S6.2.1", run: () => {
+      const note = I.extractNote(
+        "Visite chez Garage Dupont, tres interesse par la gamme freinage, objection sur le prix.",
+        { accountId: "a1", accountName: "Garage Dupont", today: "2026-08-06" });
+      ok(note.gammesEtProduitsDiscutes.some((g) => /freinage/i.test(g)),
+        "the range discussed did not reach the note");
+      ok(note.objectionsSoulevees.some((o) => /prix/i.test(o)),
+        "the objection raised did not reach the note");
+      eq(note.niveauDInteret, "eleve", "the stated interest was not read");
+    }},
+    { name: "the account is carried from the book, not from the transcript", clause: "S6.2.2", run: () => {
+      const note = I.extractNote("Tout va bien",
+        { accountId: "a1", accountName: "Garage Dupont", today: "2026-08-06" });
+      eq(note.compte, "Garage Dupont", "the account did not come from context");
+    }},
     { name: "the note is emitted in the locked ProClient field order", clause: "S6.2.1", run: () => {
       const note = I.extractNote("Rencontre M Dupont, acheteur. Gamme cle dynamometrique.",
         { accountId: "a1", accountName: "Quincaillerie", today: "2026-07-02" });
@@ -665,6 +680,14 @@ export const GATES: Record<string, Assertion[]> = {
       throws(() => I.assertNoCommitment("le prix est de 120 euros"), "a price was spoken");
       throws(() => I.assertNoCommitment("c'est en stock"), "a stock claim was spoken");
       throws(() => I.assertNoCommitment("livraison le 12"), "a delivery promise was spoken");
+      // Every pattern above names a commitment by its subject, so the plainest
+      // undertaking in the language went through untouched.
+      throws(() => I.assertNoCommitment("je vous garantis que ce sera livre demain"),
+        "an explicit guarantee was spoken");
+      throws(() => I.assertNoCommitment("je vous promets une reponse"), "a promise was spoken");
+      throws(() => I.assertNoCommitment("nous nous engageons sur ce delai"), "an undertaking was spoken");
+      throws(() => I.assertNoCommitment("ce sera livre demain"), "a delivery day was spoken");
+      throws(() => I.assertNoCommitment("sans probleme pour vendredi"), "an informal promise was spoken");
     }},
     { name: "a factual status without a commitment passes", clause: "S4.4", run: () => {
       I.assertNoCommitment("la commande figure comme expediee dans ProClient");
@@ -676,6 +699,21 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R9.1": [
+    { name: "a spelled out numeral is read, as the transcription produces it", clause: "S6.4.1", run: () => {
+      const from = new Date(Date.UTC(2026, 7, 6));
+      eq(I.inferFrenchDueDate("dans trois jours", from).toISOString().slice(0, 10), "2026-08-09",
+        "dans trois jours was not understood");
+      eq(I.inferFrenchDueDate("dans deux semaines", from).toISOString().slice(0, 10), "2026-08-20",
+        "dans deux semaines was not understood");
+    }},
+    { name: "digits still work", clause: "S6.4.1", run: () => {
+      eq(I.inferFrenchDueDate("dans 3 jours", new Date(Date.UTC(2026, 7, 6))).toISOString().slice(0, 10),
+        "2026-08-09", "digits regressed");
+    }},
+    { name: "an unknown numeral still throws rather than guessing", clause: "S11.6", run: () => {
+      throws(() => I.inferFrenchDueDate("dans quelques jours", new Date(Date.UTC(2026, 7, 6))),
+        "a vague phrase produced a date");
+    }},
     { name: "dans 3 jours resolves to three days out, digits only today", clause: "S6.4.1", run: () => {
       // The name used to say "dans trois jours" while the fixture rewrote trois
       // to 3 before calling, so it never tested the spelled out form. The
@@ -694,6 +732,13 @@ export const GATES: Record<string, Assertion[]> = {
   "R9.2": [
     { name: "the task lands in Microsoft 365, not in a local store", clause: "S6.1.2", run: () => {
       eq(I.createTask("rep-1", { title: "Relancer", dueAt: TODAY }).store, "m365", "store");
+      // The due date is the only part of "dans trois jours" that matters, and
+      // it was parsed and then dropped: the reference carried neither the
+      // title nor the date, so the task arrived with nothing on it.
+      const t = I.createTask("rep-1", { title: "Relancer Garage Dupont", dueAt: TODAY });
+      eq(t.title, "Relancer Garage Dupont", "the task keeps its title");
+      eq(t.dueAt, TODAY, "the task keeps its due date");
+      throws(() => I.createTask("rep-1", { title: "   ", dueAt: TODAY }), "an empty task was created");
     }},
   ],
   "R10.1.a": [
@@ -771,6 +816,18 @@ export const GATES: Record<string, Assertion[]> = {
     { name: "the French locale is installed", clause: "S11.1", run: () => {
       eq(I.installFrenchLocale().locale, "fr-FR", "locale");
     }},
+    { name: "installing the locale installs formatters, not a label", clause: "S11.1", run: () => {
+      const fr = I.installFrenchLocale();
+      // A date the rep would read, in French, from the locale rather than the
+      // handset's. This returned only the string "fr-FR" and formatted nothing.
+      eq(fr.date("2026-08-06"), "6 aout 2026".replace("aout", "ao\u00fbt"), "French long date");
+      eq(fr.currency(1234.5).replace(/\u00a0|\u202f/g, " "), "1 234,50 €", "French currency");
+      ok(fr.number(1234567).includes("1"), "French number grouping");
+    }},
+    { name: "no dash characters reach French prose from the locale", clause: "S11.1", run: () => {
+      const fr = I.installFrenchLocale();
+      I.assertFrenchCopyRule(fr.date("2026-08-06"));
+    }},
   ],
   "X6.a": [
     { name: "an onboarding page is produced per representative", clause: "S19.5", run: () => {
@@ -839,6 +896,18 @@ export const GATES: Record<string, Assertion[]> = {
       eq(paths.length, 2, "upsell count");
       ok(!paths.includes("equipement de protection"), "an already bought family was upsold");
     }},
+    { name: "the account changes the ask, it is not an ignored argument", clause: "P7", run: () => {
+      // Same sales, different class. The account was in the signature and
+      // never read, so the strongest and weakest relationships were offered
+      // an identical list.
+      // Families outside the candidate list, so what differs is the reach and
+      // not how many candidates happen to be left.
+      const sales = [{ family: "outillage a main", amount: 900 },
+                     { family: "levage", amount: 400 }];
+      const a = I.upsellPaths(acct("a", "A", 0), sales);
+      const c = I.upsellPaths(acct("c", "C", 0), sales);
+      ok(a.length > c.length, "class A was offered no wider a reach than class C");
+    }},
   ],
   "R14.4": [
     { name: "the Facom angle is the ownership argument the deck makes", clause: "P7, S6.3.2", run: () => {
@@ -900,6 +969,14 @@ export const GATES: Record<string, Assertion[]> = {
     { name: "SAP is reached by API or structured extract, as scoped in framing", clause: "P8", run: () => {
       eq(I.fetchMasterData("product", "extract").via, "extract", "extract path");
       eq(I.fetchMasterData("order", "api").via, "api", "api path");
+    }},
+    { name: "the master returns what the source holds, not a fixed empty list", clause: "P8", run: () => {
+      // It hardcoded an empty array, which made every downstream check that
+      // consulted the product master vacuously true, grounding included.
+      const rows = [{ ref: "freinage" }, { ref: "cliquet" }];
+      eq(I.fetchMasterData("product", "api", rows).count, 2, "row count");
+      eq(I.fetchMasterData("product", "api", rows).rows.length, 2, "rows returned");
+      eq(I.fetchMasterData("product", "api").count, 0, "an empty source is still empty");
     }},
   ],
 

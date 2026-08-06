@@ -1,0 +1,162 @@
+-- The ledger.
+--
+-- Every table carries a tenant and every read is filtered by it in the database
+-- rather than in the application, R54. Application side filtering is a promise;
+-- row level security is a rule the database keeps even when a query forgets.
+--
+-- The audit chain is append only and each row carries the hash of the one
+-- before it, so a deletion or an edit breaks the chain rather than passing
+-- silently. That is what makes this evidence rather than a log.
+--
+-- Specification: R4.7.a, R5.2.a, R54, X7.a. Evidence: S14.1, S14.2, S16.3.
+
+CREATE TABLE IF NOT EXISTS schema_version (
+  version     integer PRIMARY KEY,
+  applied_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- Visit notes, in the locked ProClient field order. The note is stored whole as
+-- JSONB because ProClient owns its shape: modelling those fields as columns
+-- here would make their order this system's opinion rather than theirs.
+CREATE TABLE IF NOT EXISTS visit_note (
+  id          text PRIMARY KEY,
+  tenant_id   text NOT NULL,
+  rep_id      text NOT NULL,
+  account_id  text NOT NULL,
+  note        jsonb NOT NULL,
+  provenance  jsonb NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS visit_note_rep ON visit_note (tenant_id, rep_id, created_at DESC);
+
+-- An approval is the record that a human agreed to a specific payload. The
+-- payload hash is what binds it: an approval that does not name what it
+-- approved authorises anything.
+CREATE TABLE IF NOT EXISTS approval (
+  id            text PRIMARY KEY,
+  tenant_id     text NOT NULL,
+  rep_id        text NOT NULL,
+  action_kind   text NOT NULL,
+  payload_hash  text NOT NULL,
+  granted_at    timestamptz NOT NULL DEFAULT now(),
+  consumed_at   timestamptz
+);
+
+-- Append only, hash chained, X7.
+CREATE TABLE IF NOT EXISTS audit_row (
+  seq          bigserial PRIMARY KEY,
+  tenant_id    text NOT NULL,
+  actor        text NOT NULL,
+  action       text NOT NULL,
+  approval_id  text,
+  payload_hash text NOT NULL,
+  outcome      text NOT NULL,
+  prev_hash    text NOT NULL,
+  row_hash     text NOT NULL,
+  at           timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS audit_tenant_seq ON audit_row (tenant_id, seq);
+
+-- R3.4. Accepted or declined, with the reason it was proposed, because the
+-- injection ratio is the adoption measure and a decision nobody stored is a
+-- decision nobody can measure.
+CREATE TABLE IF NOT EXISTS injection_decision (
+  id           bigserial PRIMARY KEY,
+  tenant_id    text NOT NULL,
+  rep_id       text NOT NULL,
+  prospect_id  text NOT NULL,
+  decision     text NOT NULL CHECK (decision IN ('accepted', 'declined')),
+  reason       jsonb,
+  decided_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS injection_tenant ON injection_decision (tenant_id, decided_at DESC);
+
+-- Plans are keyed so the same day asked for twice is the same plan, R2.4.
+CREATE TABLE IF NOT EXISTS day_plan (
+  plan_key    text PRIMARY KEY,
+  tenant_id   text NOT NULL,
+  rep_id      text NOT NULL,
+  iso_week    text NOT NULL,
+  plan        jsonb NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- The boot check writes here and nowhere else.
+--
+-- Isolation is proved by writing a row as one tenant and confirming another
+-- cannot see it, which means the check has to write something. It used to write
+-- a visit note, so every restart left a junk note and a junk audit row behind,
+-- in the two tables whose whole purpose is to be trustworthy. This table is
+-- disposable and is the only one the application may delete from.
+CREATE TABLE IF NOT EXISTS isolation_probe (
+  id         text PRIMARY KEY,
+  tenant_id  text NOT NULL,
+  at         timestamptz NOT NULL DEFAULT now()
+);
+
+-- Row level security. The policy reads a session setting, so a connection that
+-- never sets a tenant sees nothing rather than everything, which is the safe
+-- direction for the mistake to fail in.
+-- FORCE as well as ENABLE. A table's owner bypasses its own policies, and the
+-- application connects as the owner in a single tenant install, so ENABLE
+-- alone would leave the isolation switched off exactly where it is relied on.
+ALTER TABLE visit_note          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE approval            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE audit_row           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE injection_decision  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE day_plan            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE isolation_probe     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE visit_note          FORCE  ROW LEVEL SECURITY;
+ALTER TABLE approval            FORCE  ROW LEVEL SECURITY;
+ALTER TABLE audit_row           FORCE  ROW LEVEL SECURITY;
+ALTER TABLE injection_decision  FORCE  ROW LEVEL SECURITY;
+ALTER TABLE day_plan            FORCE  ROW LEVEL SECURITY;
+ALTER TABLE isolation_probe     FORCE  ROW LEVEL SECURITY;
+
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['visit_note','approval','audit_row','injection_decision','day_plan','isolation_probe'] LOOP
+    EXECUTE format(
+      'DROP POLICY IF EXISTS tenant_isolation ON %I', t);
+    EXECUTE format(
+      'CREATE POLICY tenant_isolation ON %I USING (tenant_id = current_setting(''app.tenant_id'', true))
+       WITH CHECK (tenant_id = current_setting(''app.tenant_id'', true))', t);
+  END LOOP;
+END $$;
+
+-- The audit chain must not be rewritable, so the role the application uses may
+-- insert and read but never update or delete it.
+REVOKE UPDATE, DELETE ON audit_row FROM PUBLIC;
+
+-- The application role.
+--
+-- A superuser bypasses row level security entirely, and so does any role with
+-- BYPASSRLS, whatever the tables say. The compose file connected the
+-- application as the database superuser, which meant every policy above was
+-- enabled, forced, and silently inert. So the application gets its own role
+-- that can do exactly what the two use cases need and nothing else.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'beta_app') THEN
+    EXECUTE format(
+      'CREATE ROLE beta_app LOGIN PASSWORD %L NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOINHERIT',
+      coalesce(current_setting('app.role_password', true), 'beta_app'));
+  ELSE
+    EXECUTE format('ALTER ROLE beta_app PASSWORD %L NOSUPERUSER NOBYPASSRLS',
+      coalesce(current_setting('app.role_password', true), 'beta_app'));
+  END IF;
+END $$;
+
+GRANT USAGE ON SCHEMA public TO beta_app;
+GRANT SELECT, INSERT ON visit_note, approval, injection_decision, day_plan TO beta_app;
+GRANT SELECT, INSERT ON audit_row TO beta_app;
+GRANT SELECT ON schema_version TO beta_app;
+GRANT UPDATE (consumed_at) ON approval TO beta_app;
+GRANT SELECT, INSERT, DELETE ON isolation_probe TO beta_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO beta_app;
+-- The chain is evidence, so the application may extend it and never rewrite it.
+REVOKE UPDATE, DELETE ON audit_row FROM beta_app;
+REVOKE DELETE ON visit_note, approval, injection_decision, day_plan FROM beta_app;
+
+INSERT INTO schema_version (version) VALUES (1) ON CONFLICT DO NOTHING;
