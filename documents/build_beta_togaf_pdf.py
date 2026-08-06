@@ -1294,10 +1294,10 @@ or a debate.</p>
       evidence of appetite, but adoption rests on two representatives. Win them first.</td></tr>
   <tr><td>Enterprise capacity to execute</td><td><b>Fair</b></td><td>The sponsor and his team are
       stretched, S17.3. Bartholdi carries the operational load of the pilot.</td></tr>
-  <tr><td>Ability to operate</td><td><b>Fair</b></td><td>Ten users is wider than the two representative
-      pilot and wider than the field force itself: S2.1 counts six to seven field representatives, so the
-      ten of E1 necessarily reaches the demonstrator, the sponsor and customer service. <b>No source
-      breaks the ten down, and it is a framing question rather than a settled fact.</b> Onboarding
+  <tr><td>Ability to operate</td><td><b>Fair</b></td><td>Ten users is wider than the two
+      representative pilot and wider than the field force itself: S2.1 counts six to seven field
+      representatives. <b>WK:294 puts the whole French team at ten to twelve people</b>, so ten
+      users is not a sample of the commercial organisation, it is close to all of it. Onboarding
       material per representative, node X6.</td></tr>
   <tr><td><b>IT capacity to execute</b></td><td><b>Low</b></td><td>No access, no app registration, no
       extract path agreed, and the meeting is not yet held. <b>This is the binding factor.</b> Hold the
@@ -1427,8 +1427,10 @@ about.</b> The document had the first and not the second.</p>
       confirmed.</b></td><td>The brief is skipped, or opened and not read.</td>
       <td>Only if reinstated</td></tr>
   <tr><td class="n">H7</td><td>Ten users is a wider test rather than a rollout, and support scales with
-      it.</td><td>Support load per representative exceeds the fraction of a person the Run stream
-      prices.</td><td>End of August onward</td></tr>
+      it. <b>Weakened by WK:294, which puts the whole French team at ten to twelve people</b>, so ten
+      users is closer to the entire commercial organisation than to a sample, and the support
+      assumption should be sized against that reading.</td><td>Support load per representative exceeds
+      the fraction of a person the Run stream prices.</td><td>End of August onward</td></tr>
   <tr><td class="n">H8</td><td><b>Data access opens in the window, so the pilot clock can start.</b></td>
       <td>The IT meeting does not close the six instruction items.</td><td>27 or 28 August</td></tr>
 </table>
@@ -2111,7 +2113,7 @@ million token rates and the volumes in the specification, at ten users:</p>
       representative per month</b></td></tr>
 </table>
 <p>Amounts are United States dollars; the proposal is in euros, so apply the rate of the day and say
-which one. It stays under six thousand five hundred a year even at sixty representatives. The
+which one. It stays under six thousand five hundred a year even at sixty representatives, and WK:292 puts the group at sixty to eighty, so sixty is the low end of the real range and the line is still small at the top of it. The
 conclusion matters more than the number: <b>token spend is not the run cost driver.</b> Hosting,
 European speech and the maintenance commitment are, and those three need quotes rather than estimates.
 The pre visit brief would raise the inference line if it is reinstated, because it is a per visit

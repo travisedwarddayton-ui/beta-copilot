@@ -908,7 +908,15 @@ _STOP = set(
 
 
 def _content(text: str) -> set:
-    return {w for w in re.findall(r"[a-z]{4,}", text.lower()) if w not in _STOP}
+    """Words and numbers, with spelled numbers folded to digits on both sides.
+
+    Without the fold, a sentence saying sixty to eighty scores zero against a
+    line saying "60, 80" and the advisory reports a correct citation as weak.
+    That happened once, on WK:292, and normalise already existed to fix it.
+    """
+    t = normalise(text.lower())
+    return ({w for w in re.findall(r"[a-z]{4,}", t) if w not in _STOP}
+            | set(re.findall(r"\d+", t)))
 
 
 def support_ranking() -> list[str]:
