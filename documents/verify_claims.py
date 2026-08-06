@@ -860,7 +860,7 @@ ATTRIBUTED_ACT = re.compile(
 # Reporting that the client has NOT done something is the honest direction and
 # must not be flagged, or the check would punish exactly the fix it exists for.
 NEGATED = re.compile(
-    r"\b(not|never|no |has yet|not yet|awaiting|unasked|still have to|"
+    r"\b(not|neither|never|no |has yet|not yet|awaiting|unasked|still have to|"
     r"nothing|none|cannot|before any|rather than|between Bartholdi|"
     r"our own side|are ours|is ours)\b", re.I)
 
@@ -868,6 +868,9 @@ NEGATED = re.compile(
 def attribution_check() -> list[str]:
     out, seen = [], set()
     for unit in prose_units():
+        # Split on full stops only. Splitting on colons too cut the citation away
+        # from the clause it introduces, so every "WK:109 is first hand:" scored
+        # zero against a line that supports the text right after the colon.
         for sent in re.split(r"(?<=[.:])\s+", unit):
             if len(sent) < 45 or not CLIENT_ACTOR.search(sent):
                 continue
@@ -884,6 +887,62 @@ def attribution_check() -> list[str]:
                        f"sources is the client speaking: ...{re.sub(r'\s+', ' ', sent)[:130]}...")
     attribution_check.n = len(seen)
     return out
+
+
+# --------------------------------- how well a transcript citation is supported
+# Six citations to the weekly call once pointed at the wrong line. Every one of
+# them resolved, because the line existed, so check six passed them all. What no
+# check could see is that the line said something else.
+#
+# This cannot be a gate. A correct citation of a paraphrase scores near zero:
+# T:33 supports ownership and recurring cost with the words own and reoccurring,
+# and shares almost nothing with the sentence citing it. So it ranks instead,
+# and prints the weakest few for a human to read. The rule that actually
+# prevents the error is upstream: a line number comes from grep, not from
+# counting offsets in a window.
+_STOP = set(
+    "the a an and or but of to in for on at is are was were be been it its this that with as "
+    "by from we our us you they their them he she not no so if then than which what who how "
+    "all any each more most other some such only own same too very can will just should now "
+    "have has had do does did there here when where why".split())
+
+
+def _content(text: str) -> set:
+    return {w for w in re.findall(r"[a-z]{4,}", text.lower()) if w not in _STOP}
+
+
+def support_ranking() -> list[str]:
+    seen: dict = {}
+    for unit in prose_units() + sibling_prose():
+        # Split into sentences first. An earlier regex demanded thirty characters
+        # before the citation, so every reference that opened a sentence was
+        # silently skipped, which was most of them.
+        for sent in re.split(r"(?<=\.)\s+", unit):
+            m = re.search(r"\b(WK|BD|T):(\d+)\b", sent)
+            if not m:
+                continue
+            kind, ref = m.group(1), m.group(2)
+            text, label = slice_for(kind, ref)
+            if not text.strip():
+                continue
+            # Score against the EXACT line, not the surrounding window. With three
+            # lines of context either side a wrong reference still overlaps the
+            # right content and scores like a correct one: measured at 1 against 3
+            # for the revenue claim, and 0 against 0 for the prospect one. On the
+            # exact line the same pairs separate cleanly, 0 against 3 and 0
+            # against 2.
+            lines = {"WK": WEEKLY, "BD": BIZDEV, "T": TRANSCRIPT}[kind]
+            i = int(ref) - 1
+            exact = lines[i] if 0 <= i < len(lines) else ""
+            score = len(_content(sent) & _content(exact))
+            if label not in seen or score < seen[label][0]:
+                seen[label] = (score, re.sub(r"\s+", " ", sent).strip())
+    # Every zero, not the weakest few. Ties are the whole point here: a wrong
+    # line scores zero and so do a handful of correct bare attributions, so
+    # truncating the list hides the wrong ones behind the known ones.
+    zeros = sorted((lab, s) for lab, (sc, s) in seen.items() if sc == 0)
+    return [f"{lab} shares no content word with the line it cites: ...{s[:100]}..."
+            for lab, s in zeros]
 
 
 def email_check() -> list[str]:
@@ -958,6 +1017,12 @@ def main() -> None:
     print(f"  7  client acts attributed to a source that is the client speaking:"
           f" {'all' if not misattributed else f'{len(misattributed)} are not'}")
     defects += [f"[SPEAKER] {d}" for d in misattributed]
+
+    weak = support_ranking()
+    print(f"  8  transcript citations sharing no wording with the line they name:"
+          f" {len(weak)}, advisory rather than a gate")
+    for w in weak:
+        print(f"       {w}")
 
     if defects:
         print("\n  DEFECTS")
