@@ -75,6 +75,9 @@ export interface PlanProps {
    *  existed, and only on the screen: a refused stop came back on reload. */
   onMove: (stopId: string, toIndex: number) => void;
   onAdd: (accountId: string) => void;
+  /** R10.2. Outlook is the calendar of record, so the day goes there. */
+  onSync: () => void;
+  syncNote?: string | null;
   busy?: boolean;
 }
 
@@ -294,7 +297,7 @@ function AddStop({ available, onAdd, busy }: {
 }
 
 export function Plan(
-  { plan, onOpen, onDecision, onRefuse, onMove, onAdd, busy }: PlanProps,
+  { plan, onOpen, onDecision, onRefuse, onMove, onAdd, onSync, syncNote, busy }: PlanProps,
 ): ReactElement {
   const sched = plan.schedule;
   const geos = plan.stops.map((s) => s.geo).filter((g): g is Geo => Boolean(g));
@@ -352,6 +355,15 @@ export function Plan(
 
       <AddStop available={plan.available ?? []} onAdd={onAdd} busy={busy} />
 
+      {/* R10.2 and S6.1.2. "The calendar of record is Outlook, not the app."
+          So the day goes there, and what the rep changes there comes back. */}
+      {plan.stops.length > 0 ? (
+        <div className="sync">
+          <button className="sync-btn" disabled={busy} onClick={onSync}>{t.syncOutlook}</button>
+          {syncNote ? <p className="hint">{syncNote}</p> : null}
+        </div>
+      ) : null}
+
       {plan.injected.length > 0 ? (
         <section className="suggestions">
           <h2>{t.nearby}</h2>
@@ -368,5 +380,6 @@ export function Plan(
 /** R3.6, the module map's declared signature: renderDay returns a ReactElement. */
 export function renderDay(plan: DayPlan): ReactElement {
   return <Plan plan={plan} onOpen={() => undefined} onDecision={() => undefined}
-    onRefuse={() => undefined} onMove={() => undefined} onAdd={() => undefined} />;
+    onRefuse={() => undefined} onMove={() => undefined} onAdd={() => undefined}
+    onSync={() => undefined} />;
 }

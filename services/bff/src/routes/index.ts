@@ -16,7 +16,7 @@ import {
   heldKarpOrder, tourCost, assertFixedStopsHeld,
   rankProspects, buildInjectionReason,
   durationMatrix, loadBook, dedupeAgainstBook,
-  scheduleDay, cadenceDebt, REQUIRED_VISITS, clusterDayCandidates, mayInjectProspects,
+  scheduleDay, cadenceDebt, REQUIRED_VISITS, clusterDayCandidates, mayInjectProspects, planWeek,
   extractNote, verifyGrounding, persistNote,
   inferFrenchDueDate,
   routeIntent, fallbackToTask, buildServiceMemo, assertNoCommitment,
@@ -455,6 +455,49 @@ export async function syncPlanToCalendar(who: RepIdentity, req: { isoWeek: strin
     movedInOutlook: merged.movedInOutlook,
     droppedInOutlook: merged.droppedInOutlook,
     stops: merged.stops,
+  };
+}
+
+/**
+ * S6.1.1. "A daily and weekly calendar of visits."
+ *
+ * Only the day existed. A rep plans a week: S3.4 puts Carlini at four hundred
+ * and two visits a year over sixty three accounts, so on a Monday the question
+ * is which accounts get seen this week and which slip, and a screen showing
+ * only today cannot answer it.
+ */
+export async function planTheWeek(who: RepIdentity, req: { isoWeek: string }) {
+  const repId = who.repId;
+  assertActive(repId);
+  const ledger = openLedger();
+  if (!ledger) throw new Error("no ledger configured: the book cannot be loaded");
+  const today = new Date();
+  const mine = loadBook(repId, await ledger.accountsFor(repId));
+  if (mine.length === 0) {
+    const counts = await ledger.referenceCounts();
+    return { isoWeek: req.isoWeek, days: [], unplaced: [], empty: counts.accounts === 0 ? "no-data" : "nothing-due" };
+  }
+
+  const week = planWeek(mine, today);
+  const label = (a: Account) => ({
+    id: a.id, name: a.name, klass: a.klass,
+    visitsBehind: Math.round(cadenceDebt(a, today)),
+    source: (a as { source?: string }).source ?? "import",
+  });
+
+  return {
+    isoWeek: req.isoWeek,
+    days: week.days.map((d) => ({
+      dayIndex: d.dayIndex,
+      radiusKm: d.radiusKm,
+      shortOfTarget: d.shortOfTarget,
+      stops: d.accounts.map(label),
+    })),
+    // What the week cannot reach, which is the number a rep needs on a Monday
+    // far more than a tidy five days.
+    unplaced: week.unplaced.slice(0, 30).map(label),
+    unplacedTotal: week.unplaced.length,
+    worstUnplacedDebt: week.worstUnplacedDebt,
   };
 }
 

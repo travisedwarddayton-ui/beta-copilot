@@ -14,7 +14,7 @@ import { assertImageStillPortable } from "../../../ops/stores/discipline.js";
 import * as http from "node:http";
 
 import { readiness } from "../../../ops/packaging/image.js";
-import { planDay, debrief, voiceAction, decideInjection, editPlan, syncPlanToCalendar } from "./routes/index.js";
+import { planDay, debrief, voiceAction, decideInjection, editPlan, syncPlanToCalendar, planTheWeek } from "./routes/index.js";
 import { transcribe, asrUrl, NoRecogniserConfigured } from "./routes/transcribe.js";
 import { openLedger } from "./ledger/index.js";
 import {
@@ -217,6 +217,9 @@ export function createServer() {
             const audio = new Uint8Array(Buffer.concat(chunks));
             // The basis travels in headers because the body is the audio.
             const basis = String(req.headers["x-capture-basis"] ?? "");
+            // R4.2. A partial is the same transcription with a shorter life:
+            // it reaches the screen and nothing else. It is never a note.
+            const isPartial = url.searchParams.get("partial") === "1";
             const out = await transcribe(
               audio, req.headers["content-type"] ?? "audio/webm", startedAt, () => Date.now(),
               {
@@ -227,7 +230,7 @@ export function createServer() {
               },
             );
             res.statusCode = 200;
-            res.end(JSON.stringify(out));
+            res.end(JSON.stringify({ ...out, partial: isPartial }));
           } catch (e) {
             // 501 for "this deployment has no recogniser", which is a
             // configuration fact, not a bad request from the handset.
@@ -243,7 +246,7 @@ export function createServer() {
     // The two use cases. Every handler refuses what the layer refuses, and the
     // refusal reaches the caller as a 4xx with the reason rather than a 500,
     // because a refused action is a correct outcome and not a fault.
-    if (req.method === "POST" && ["/plan", "/plan/edit", "/plan/sync", "/debrief", "/voice", "/injection"].includes(url.pathname)) {
+    if (req.method === "POST" && ["/plan", "/plan/edit", "/plan/sync", "/plan/week", "/debrief", "/voice", "/injection"].includes(url.pathname)) {
       let body = "";
       req.on("data", (c) => { body += c; });
       req.on("end", () => {
@@ -260,6 +263,7 @@ export function createServer() {
             url.pathname === "/plan" ? planDay(who, input) :
             url.pathname === "/plan/edit" ? editPlan(who, input) :
             url.pathname === "/plan/sync" ? syncPlanToCalendar(who, input) :
+            url.pathname === "/plan/week" ? planTheWeek(who, input) :
             url.pathname === "/debrief" ? debrief(who, input) :
             // R3.4. Accepted or declined, the decision is recorded. The
             // injection ratio is how adoption is measured, and a decision that
@@ -298,7 +302,7 @@ export function createServer() {
     res.statusCode = 404;
     res.end(JSON.stringify({ error: "not found",
       available: ["GET /health", "POST /plan", "POST /debrief", "POST /voice",
-        "POST /injection", "POST /transcribe", "POST /plan/edit", "POST /plan/sync"] }));
+        "POST /injection", "POST /transcribe", "POST /plan/edit", "POST /plan/sync", "POST /plan/week"] }));
   });
 }
 

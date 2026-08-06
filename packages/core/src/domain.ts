@@ -218,6 +218,75 @@ export function cheapestInsertion(
   return best;
 }
 
+/**
+ * The week, S6.1.1: "a daily and weekly calendar of visits".
+ *
+ * Only the day existed. A representative plans a week, not a morning: S3.4 puts
+ * Carlini at four hundred and two visits a year across sixty three accounts, so
+ * the question they are actually asking on a Monday is which accounts get seen
+ * this week and which slip, and a screen that shows only today cannot answer it.
+ *
+ * The week is built by taking days in turn, each one clustered so it can be
+ * driven, and removing what a day takes before the next is chosen. That is why
+ * this belongs here rather than in five calls to the day planner: the days are
+ * not independent, and planning each in isolation would put the same overdue
+ * account in three of them.
+ *
+ * Specification: R1.3, R2.3, S6.1.1. Evidence: S3.4.
+ */
+export interface PlannedWeekDay {
+  /** 0 is Monday, matching how a French working week is written down. */
+  dayIndex: number;
+  accounts: Account[];
+  radiusKm: number;
+  shortOfTarget: boolean;
+}
+
+export interface PlannedWeek {
+  days: PlannedWeekDay[];
+  /** Accounts still owed a visit that the week could not reach. */
+  unplaced: Account[];
+  /** How far behind the unplaced ones are, so the rep can judge the cost. */
+  worstUnplacedDebt: number;
+}
+
+export function planWeek(
+  book: Account[], today: Date,
+  opts: { days?: number; minPerDay?: number; maxRadiusKm?: number } = {},
+): PlannedWeek {
+  const dayCount = opts.days ?? 5;
+  const minPerDay = opts.minPerDay ?? 4;
+  if (dayCount < 1) throw new Error("a week has at least one working day");
+
+  let remaining = rankByDebt(book.filter((a) => a.geo), today);
+  const days: PlannedWeekDay[] = [];
+
+  for (let i = 0; i < dayCount; i++) {
+    if (remaining.length === 0) break;
+    const cluster = clusterDayCandidates(remaining, minPerDay,
+      opts.maxRadiusKm === undefined ? {} : { maxRadiusKm: opts.maxRadiusKm });
+    if (cluster.accounts.length === 0) break;
+    days.push({
+      dayIndex: i, accounts: cluster.accounts,
+      radiusKm: cluster.radiusKm, shortOfTarget: cluster.shortOfTarget,
+    });
+    // Taken out before the next day is chosen, so the same overdue account
+    // cannot appear on Monday, Wednesday and Friday.
+    const taken = new Set(cluster.accounts.map((a) => a.id));
+    remaining = remaining.filter((a) => !taken.has(a.id));
+  }
+
+  // What the week could not reach, and only where a visit is actually owed:
+  // an account that is not yet due is not a shortfall.
+  const unplaced = remaining.filter((a) => cadenceDebt(a, today) > 0);
+  return {
+    days, unplaced,
+    worstUnplacedDebt: unplaced.length
+      ? Math.round(Math.max(...unplaced.map((a) => cadenceDebt(a, today))))
+      : 0,
+  };
+}
+
 export function clusterDayCandidates(
   ranked: Account[],
   minPerDay: number,

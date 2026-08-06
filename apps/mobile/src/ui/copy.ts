@@ -69,6 +69,15 @@ export interface Copy {
   queuedCount: (n: number) => string;
   showingCached: (when: string) => string;
   noisyRoom: (db: number) => string;
+  viewDay: string;
+  viewWeek: string;
+  dayNames: string[];
+  notReached: (n: number, worst: number) => string;
+  weekEmpty: string;
+  syncOutlook: string;
+  syncedOutlook: (n: number) => string;
+  syncUnavailable: string;
+  outlookMoved: (n: number) => string;
   extractedByPatterns: string;
   whenRecording: string;
   afterVisit: string;
@@ -160,6 +169,16 @@ const fr: Copy = {
   queuedCount: (n) => `${n} en attente d'envoi`,
   showingCached: (when) => `Journee enregistree a ${when}. Sans reseau.`,
   noisyRoom: (db) => `Environnement bruyant, ${db} dB. Saisie au clavier.`,
+  viewDay: "Jour",
+  viewWeek: "Semaine",
+  dayNames: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+  notReached: (n, worst) =>
+    `${n} comptes non atteints cette semaine. Le plus en retard: ${worst} visites.`,
+  weekEmpty: "Aucune visite a planifier cette semaine.",
+  syncOutlook: "Envoyer vers Outlook",
+  syncedOutlook: (n) => `${n} rendez vous dans votre agenda Outlook.`,
+  syncUnavailable: "Outlook non configure. La journee reste ici.",
+  outlookMoved: (n) => `${n} visite(s) deplacee(s) dans Outlook, la journee suit.`,
   extractedByPatterns: "Extraction simplifiee: verifiez les champs avant de coller.",
   whenRecording: "Quand dictez vous ?",
   afterVisit: "Après la visite",
@@ -251,6 +270,16 @@ const en: Copy = {
   queuedCount: (n) => `${n} waiting to send`,
   showingCached: (when) => `Day saved at ${when}. No network.`,
   noisyRoom: (db) => `Noisy environment, ${db} dB. Typed entry.`,
+  viewDay: "Day",
+  viewWeek: "Week",
+  dayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  notReached: (n, worst) =>
+    `${n} accounts not reached this week. The furthest behind: ${worst} visits.`,
+  weekEmpty: "Nothing to plan this week.",
+  syncOutlook: "Send to Outlook",
+  syncedOutlook: (n) => `${n} appointments in your Outlook calendar.`,
+  syncUnavailable: "Outlook not configured. The day stays here.",
+  outlookMoved: (n) => `${n} visit(s) moved in Outlook, the day follows.`,
   extractedByPatterns: "Simplified extraction: check the fields before pasting.",
   whenRecording: "When are you dictating?",
   afterVisit: "After the visit",

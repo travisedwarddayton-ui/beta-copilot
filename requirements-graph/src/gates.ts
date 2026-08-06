@@ -219,6 +219,56 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R1.3": [
+    { name: "the week is planned as a week, not five separate days", clause: "S6.1.1", run: () => {
+      // Only the day existed. A rep plans a week, and planning each day in
+      // isolation would put the same overdue account in three of them.
+      const at = (lat: number, lon: number) => ({ lat, lon });
+      const book = [
+        ...Array.from({ length: 8 }, (_, i) => {
+          const a = acct(`lyon${i}`, "A", 0) as unknown as { geo: unknown };
+          a.geo = at(45.76 + i * 0.01, 4.84 + i * 0.01); return a;
+        }),
+        ...Array.from({ length: 8 }, (_, i) => {
+          const a = acct(`mars${i}`, "A", 0) as unknown as { geo: unknown };
+          a.geo = at(43.30 + i * 0.01, 5.37 + i * 0.01); return a;
+        }),
+      ];
+      const week = I.planWeek(book as never, TODAY, { days: 4, minPerDay: 4 });
+      eq(week.days.length, 4, "the week was not filled");
+
+      // No account appears twice: they are removed as each day takes them.
+      const all = week.days.flatMap((d: { accounts: { id: string }[] }) => d.accounts.map((a) => a.id));
+      eq(all.length, new Set(all).size, "an account was planned on two different days");
+
+      // Each day is drivable on its own, which is the whole reason the days
+      // cannot be chosen independently of each other.
+      for (const d of week.days) ok(d.radiusKm <= 120, "a day crossed the territory");
+    }},
+    { name: "the week says what it cannot reach", clause: "S6.1.1, S3.4", run: () => {
+      // The number a representative needs on a Monday. A weekly view that
+      // showed only what fits would hide exactly the thing that decides
+      // whether they ask for help.
+      const many = Array.from({ length: 40 }, (_, i) => {
+        const a = acct(`a${i}`, "A", 0) as unknown as { geo: unknown };
+        a.geo = { lat: 45.76 + (i % 5) * 0.01, lon: 4.84 + (i % 5) * 0.01 };
+        return a;
+      });
+      const week = I.planWeek(many as never, TODAY, { days: 5, minPerDay: 4 });
+      eq(week.days.length, 5, "five working days");
+      eq(week.unplaced.length, 20, "the shortfall was not reported");
+      ok(week.worstUnplacedDebt > 0, "how far behind the unreached are was not reported");
+    }},
+    { name: "an account not yet due is not a shortfall", clause: "S3.4", run: () => {
+      // Only what is actually owed counts as unreached. Counting accounts that
+      // are simply not due yet would turn a healthy week into an alarm.
+      const fresh = Array.from({ length: 20 }, (_, i) => {
+        const a = acct(`f${i}`, "C", 99) as unknown as { geo: unknown };
+        a.geo = { lat: 45.76, lon: 4.84 };
+        return a;
+      });
+      eq(I.planWeek(fresh as never, TODAY, { days: 2 }).unplaced.length, 0,
+        "accounts that owe nothing were counted as unreached");
+    }},
     { name: "the day takes the floor of four qualified contacts", clause: "S3.4", run: () => {
       const ranked = ["a", "b", "c", "d", "e"].map((i) => acct(i, "A", 0));
       eq(I.takeDayCandidates(ranked, 4).length, 4, "day size");

@@ -546,3 +546,40 @@ h1 {
   padding: .5rem 1.25rem; background: #eef4f9; color: var(--brand);
   font-size: .8rem; font-weight: 600; border-bottom: 1px solid var(--line); }
 .net.off { background: #fff4d6; color: #8a6100; }
+
+/* S6.1.1, the day and the week. A segmented control inside the Plan tab, so
+   the second view costs no navigation, S11.3. */
+.view-switch { display: flex; gap: .25rem; margin: 1.25rem 1.25rem 0;
+  padding: .25rem; background: var(--canvas); border-radius: 10px; }
+.view-switch button { flex: 1; min-height: 40px; border: 0; border-radius: 8px;
+  background: transparent; font: inherit; font-weight: 600; color: var(--ink-soft);
+  cursor: pointer; }
+.view-switch button.on { background: var(--paper); color: var(--brand-deep);
+  box-shadow: 0 1px 2px rgba(13,34,51,.12); }
+.plan:has(+ .tabs) { padding-top: .75rem; }
+
+.week-day { margin-bottom: 1rem; border: 1px solid var(--line);
+  border-radius: var(--radius); overflow: hidden; }
+.week-day header { display: flex; align-items: baseline; gap: .6rem;
+  padding: .6rem .8rem; background: var(--canvas); }
+.week-day h2 { margin: 0; font-size: .95rem; font-weight: 650; }
+.week-meta { font-size: .78rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.week-stops { list-style: none; margin: 0; padding: 0; }
+.week-stop { display: flex; align-items: center; gap: .5rem;
+  padding: .55rem .8rem; border-top: 1px solid var(--line); font-size: .9rem; }
+.week-name { flex: 1; }
+.late { min-width: 1.5rem; text-align: center; font-size: .75rem; font-weight: 700;
+  color: var(--ink-faint); }
+.late.urgent { color: var(--warn); }
+/* The accounts the week cannot reach. Shown, because that is the number that
+   decides whether a rep asks for help. */
+.week-day.unreached { border-color: var(--warn); }
+.week-day.unreached header { background: var(--warn-soft); }
+.week-day.unreached h2 { color: var(--warn); font-weight: 600; font-size: .85rem; }
+
+/* R10.2. Sending the day to the calendar the representative actually lives in. */
+.sync { margin-top: 1rem; }
+.sync-btn { width: 100%; min-height: 48px; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--paper); font: inherit;
+  font-weight: 600; color: var(--brand); cursor: pointer; }
+.sync-btn:disabled { opacity: .5; }

@@ -9,6 +9,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Plan, type DayPlan } from "./ui/Plan.js";
+import { Week, type WeekPlan } from "./ui/Week.js";
 import { Visit, type DebriefResult } from "./ui/Visit.js";
 import { installFrenchLocale } from "./platform/i18n/index.js";
 import type { TurnState } from "./features/voice/turnMachine.js";
@@ -70,6 +71,42 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState<Geo | null>(null);
   const [busy, setBusy] = useState(false);
+  // S6.1.1, "a daily and weekly calendar". A toggle rather than a third tab:
+  // S11.3 says two tabs and no fifth.
+  const [view, setView] = useState<"day" | "week">("day");
+  const [week, setWeek] = useState<WeekPlan | null>(null);
+  const [syncNote, setSyncNote] = useState<string | null>(null);
+
+  /** R10.2. The day goes to Outlook, and what changed there comes back. */
+  async function syncOutlook() {
+    setBusy(true);
+    try {
+      const headers = await authorised();
+      const r = await fetch(`${API}/plan/sync`, {
+        method: "POST", headers, body: JSON.stringify({ isoWeek: isoWeekOf(new Date()) }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setSyncNote(d.refused ?? t.syncUnavailable); return; }
+      if (!d.synced) { setSyncNote(t.syncUnavailable); return; }
+      const moved = (d.movedInOutlook ?? []).length;
+      setSyncNote(moved > 0 ? t.outlookMoved(moved) : t.syncedOutlook(d.events ?? 0));
+      // Outlook wins, so the day is reloaded from what it says.
+      if (moved > 0 || (d.droppedInOutlook ?? []).length > 0) await requestPlan(origin);
+    } catch { setSyncNote(t.syncUnavailable); }
+    finally { setBusy(false); }
+  }
+
+  async function loadWeek() {
+    setBusy(true);
+    try {
+      const headers = await authorised();
+      const r = await fetch(`${API}/plan/week`, {
+        method: "POST", headers, body: JSON.stringify({ isoWeek: isoWeekOf(new Date()) }),
+      });
+      if (r.ok) setWeek(await r.json());
+    } catch { /* the day still works without the week */ }
+    finally { setBusy(false); }
+  }
   // C7. The machine lives outside React and the component subscribes, because
   // a re render must not be able to lose a turn already in progress.
   const [turn, setTurn] = useState<TurnState>(turnState());
@@ -121,6 +158,8 @@ function App() {
       onTurn: (event) => dispatchTurn(event),
       // Latency instrumented end to end. It was measured and discarded.
       onLatency: (ms, phase) => setLatency({ ms, phase }),
+      // R4.2. What has been heard so far, while the rep is still speaking.
+      onPartial: (text) => setPartial(text),
     }, {
       visitId: account ? `${account.id}:${new Date().toISOString().slice(0, 10)}` : "unassigned",
       basis,
@@ -331,8 +370,21 @@ function App() {
         </div>
       ) : null}
 
+      {tab === "plan" ? (
+        <div className="view-switch">
+          <button className={view === "day" ? "on" : ""}
+            onClick={() => setView("day")}>{t.viewDay}</button>
+          <button className={view === "week" ? "on" : ""}
+            onClick={() => { setView("week"); if (!week) void loadWeek(); }}>{t.viewWeek}</button>
+        </div>
+      ) : null}
+
       {tab === "plan"
-        ? plan
+        ? view === "week"
+          ? week
+            ? <main className="plan"><Week week={week} /></main>
+            : <main className="plan"><p className="sub">{t.loading}</p></main>
+          : plan
           ? <Plan
               plan={{ ...plan, origin }}
               onOpen={(id, name) => { setAccount({ id, name }); setResult(null); setPartial(""); setTab("visit"); }}
@@ -352,6 +404,8 @@ function App() {
               onMove={(id, toIndex) => { void editPlan({ kind: "move", stopId: id, toIndex }); }}
               onAdd={(accountId) => { void editPlan({ kind: "add", accountId }); }}
               busy={busy}
+              onSync={() => { void syncOutlook(); }}
+              syncNote={syncNote}
             />
           : <main className="plan">
               <h1>Ma journee</h1>

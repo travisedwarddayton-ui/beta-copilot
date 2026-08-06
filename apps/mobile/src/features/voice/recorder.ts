@@ -43,6 +43,8 @@ export interface RecorderCallbacks {
   /** S6.4.2. The turn machine drives the screen, so it must be driven by the
    *  capture rather than by the button that started it. */
   onTurn?: (event: "TAP" | "SILENCE" | "INTENT_OK" | "CANCEL") => void;
+  /** R4.2. Partial transcript, while the representative is still speaking. */
+  onPartial?: (text: string) => void;
   /** Latency, instrumented end to end, S6.4.2. */
   onLatency?: (ms: number, phase: "transcription") => void;
 }
@@ -94,8 +96,53 @@ export async function startRecording(
 
   const mime = pickMime();
   const rec = new MediaRecorder(stream, { mimeType: mime });
-  const chunks: BlobPart[] = [];
-  rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  const chunks: Blob[] = [];
+
+  /**
+   * R4.2. "Transcription is real and streams."
+   *
+   * It was a single upload at the end, so a representative dictating a long
+   * debrief watched an empty box until they stopped. Partials appear while they
+   * speak now, which is also what makes the S6.4.2 latency budget mean
+   * anything: the number that matters is time to first words, not time to the
+   * whole note.
+   *
+   * The audio so far is resent each time rather than the newest chunk alone,
+   * because a WebM chunk after the first carries no header and cannot be
+   * decoded on its own. That costs repeated work on the recogniser and is the
+   * honest trade for partials over a container that does not support them.
+   * A recogniser with a real streaming protocol would replace this and nothing
+   * above it would change.
+   */
+  let partialInFlight = false;
+  async function sendPartial() {
+    if (partialInFlight || chunks.length === 0 || !cb.onPartial) return;
+    partialInFlight = true;
+    try {
+      const soFar = new Blob(chunks, { type: mime });
+      const res = await fetch(`${apiBase}/transcribe?partial=1`, {
+        method: "POST", body: soFar,
+        headers: {
+          "content-type": mime,
+          "x-visit-id": capture.visitId,
+          "x-capture-basis": capture.basis,
+          ...(capture.consentGivenBy ? { "x-consent-given-by": capture.consentGivenBy } : {}),
+          ...(authHeader ? { authorization: authHeader } : {}),
+        },
+      });
+      if (res.ok) {
+        const body = await res.json().catch(() => ({}));
+        if (body.text) cb.onPartial(body.text as string);
+      }
+    } catch { /* a partial that fails is not an error: the final send decides */ }
+    finally { partialInFlight = false; }
+  }
+
+  rec.ondataavailable = (e) => {
+    if (e.data.size === 0) return;
+    chunks.push(e.data);
+    void sendPartial();
+  };
 
   /**
    * S6.4.2. Adaptive end of speech, shortening from one and a half seconds to
@@ -162,7 +209,9 @@ export async function startRecording(
     };
   });
 
-  rec.start();
+  // A slice every four seconds: short enough that words appear while the rep
+  // is still talking, long enough not to re send the whole recording constantly.
+  rec.start(4000);
   cb.onTurn?.("TAP");
   const handle = {
     stop: async () => {
