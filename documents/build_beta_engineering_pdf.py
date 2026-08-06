@@ -326,6 +326,13 @@ Beta's existing Microsoft estate and Entra identity. The <b>sovereign route</b>,
 operator reached through the infrastructure partner. The specification requires only that every
 component processing Beta client data runs under European jurisdiction and residency, or carries a
 documented Beta data protection sign off as an explicit exception.</p>
+<p><b>Neither route is written into the code.</b> All four deployables ship as container images built
+from pinned bases, taking configuration from the environment and secrets from the vault at start up,
+holding no hostname, region or tenant inside the image. The choice above therefore decides where the
+images are scheduled and nothing above the scheduler. Two managed services are the exception and
+should be read as the real cost of moving: the Postgres instance and the secret store both need a
+named equivalent on the sovereign route, and picking those equivalents is what makes the option
+genuinely open rather than nominally open.</p>
 <h3>Production swap points <span class="ref">the handover is mechanical because each one is
 marked</span></h3>
 <ul>

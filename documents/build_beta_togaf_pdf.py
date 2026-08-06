@@ -659,7 +659,23 @@ COVER = """
 </div>
 """
 
-INTRO = """
+# The vision is written once and rendered wherever it is needed. Phase A points
+# at this block rather than restating it, so the two cannot drift apart.
+VISION = """
+<div class="gate"><div class="t">The vision</div>
+  <b>By day ninety of the pilot, two representatives in Rhone Alpes and Sud Est plan their week from the
+  client book rather than from memory, dictate every visit once and never retype it, and see their freed
+  capacity filled with qualified prospect stops that the system proposed and they accepted.</b> The
+  evidence is five indicators measured against a baseline captured before they started, not an
+  impression gathered afterwards. The architecture that produced it runs in Beta's own European tenant,
+  requests no permission to send anything in a representative's name, and ships as containers, so it
+  installs in the next subsidiary, and on any infrastructure that runs them, without a rebuild.</div>
+<p>That is the whole of what is being bought, and every clause of it is falsifiable. A.8b binds each one
+to the node that proves it and to the measurement that decides it, so at day ninety the question is
+which rows are green rather than whether anyone feels the pilot went well.</p>
+"""
+
+INTRO = VISION + """
 <p class="lead">The first version has two use cases. They are the first two bullets of the scope Beta
 France set in writing for Friday's proposal, and this architecture is grounded on them and on nothing
 wider.</p>
@@ -703,6 +719,12 @@ conversation and for the meeting of 27 or 28 August. Each says where it is argue
   <tr><td>Azure footprint and European speech quotes</td><td>Bartholdi Tech</td>
       <td>Phase F. Two of the four Run lines. The third is computed and the fourth is a derived
       sizing.</td></tr>
+  <tr><td><b>Container packaging carries no node and no days</b></td><td>Bartholdi Labs</td>
+      <td>Phase D. The decision that every deployable ships as an image is taken and it is what makes
+      the portability claim in the vision true, but no requirement node carries it, no assertion proves
+      an image builds and runs, and no package in the effort table costs the four images, the registry
+      and the pipeline that produces them. It is small work and it is not zero, and the moment it is
+      claimed to a client it needs the same treatment as everything else here.</td></tr>
   <tr><td>Penetration test</td><td>Bartholdi Tech</td>
       <td>Phase F. A third party invoice, outside the person day model, required by P9 before
       production data.</td></tr>
@@ -846,17 +868,11 @@ written out properly rather than left as a row.</p>
 
 PHASE_A = """
 <h2><span class="ph">Phase A</span> Architecture Vision</h2>
-<div class="gate"><div class="t">The vision</div>
-  <b>By day ninety of the pilot, two representatives in Rhone Alpes and Sud Est plan their week from the
-  client book rather than from memory, dictate every visit once and never retype it, and see their freed
-  capacity filled with qualified prospect stops that the system proposed and they accepted.</b> The
-  evidence is five indicators measured against a baseline captured before they started, not an
-  impression gathered afterwards. The architecture that produced it runs in Beta's own European tenant,
-  requests no permission to send anything in a representative's name, and installs in the next
-  subsidiary without a rebuild.</div>
-<p class="lead">Every clause of that is checkable, and section A.8 binds each one to the node that
-proves it. The rest of this phase fixes the scope, the stakeholders, the capability gaps and the risks
-that decide whether it is achievable, and ends at the informed go or no go at the close of framing.</p>
+<p class="lead">The vision is stated in full at the head of this document, because it is the sentence
+the rest of the pages exist to make true rather than a section of one of them. Every clause of it is
+checkable, and A.8b binds each one to the node that proves it. The rest of this phase fixes the scope,
+the stakeholders, the capability gaps and the risks that decide whether it is achievable, and ends at
+the informed go or no go at the close of framing.</p>
 <div class="seam"><div class="t">Which day ninety, and counted from what</div>
   The ninety days are the proposal's own, P11, three windows of fifteen, forty five and thirty days, and
   P12 makes the review at the end of them a factual conversation rather than an opinion. <b>The datum is
@@ -1248,9 +1264,9 @@ feature set. Stated that way, and specific about who and when:</p>
   which the company reaches the end customers it differentiates on. It is worst on distant tours where
   the travel is already paid for and the day still ends at four visits.</div>
 <h3>A.8b The vision, clause by clause</h3>
-<p>A vision that cannot be falsified is a slogan. Each clause of the statement at the head of this
-phase is bound below to the node that carries it, so at day ninety the question is which rows are green
-rather than whether anyone feels the pilot went well.</p>
+<p>A vision that cannot be falsified is a slogan. Each clause of the statement on page one is bound below
+to the node that carries it and to the measurement that decides it. Nothing in it is an aspiration that
+someone will later be asked to judge by feel.</p>
 <table>
   <tr><th style="width:62mm">Clause</th><th style="width:20mm">Node</th><th>How it is proven</th></tr>
   <tr><td>Plan the week from the client book rather than from memory</td>
@@ -1275,6 +1291,11 @@ rather than whether anyone feels the pilot went well.</p>
       every outbound action needs an approval bound to its payload hash.</td></tr>
   <tr><td>Installs in the next subsidiary without a rebuild</td><td class="mono">R31.1, R26.1</td>
       <td>Per subsidiary sizing including the deferred cockpit only case, and open format export.</td></tr>
+  <tr><td>Ships as containers, so it runs on any infrastructure that runs them</td>
+      <td class="mono">none yet</td><td><b>The one clause with no node behind it.</b> The decision is
+      taken and argued in Phase D, and the work of packaging and proving it is named in the open table
+      on page one. It is stated here rather than quietly dropped, because a vision clause nobody has to
+      pass is the kind that gets asserted at day ninety and cannot be checked.</td></tr>
 </table>
 
 <h3>A.8c Core assumptions, written as testable hypotheses</h3>
@@ -1762,6 +1783,18 @@ PHASE_D = """
       the first time Beta confirms it in its own words.</b></td></tr>
   <tr><td>Compute</td><td>Container Apps for the BFF, the reasoning service and a dedicated outbound service,
       which also retires the shared plan and the webhook token workaround.</td></tr>
+  <tr><td>Packaging</td><td><b>Every deployable is a container image, and that is a requirement of the
+      architecture rather than a convenience of the build.</b> Four images, the application, the back
+      end, the reasoning service and the outbound service, each built from a pinned base, each carrying
+      its configuration through environment and its secrets through the vault at start up, and none of
+      them holding a hostname, a region or a tenant inside the image. What Azure supplies is where the
+      images are scheduled. Nothing above the scheduler knows it is on Azure.</td></tr>
+  <tr><td>Portability</td><td>The consequence of the row above, and it is the row Group IT should read
+      first. The same four images run on Container Apps, on any managed Kubernetes, on a French
+      sovereign host, or on a single machine under a compose file for a demonstration. Moving the
+      system is a redeploy and a data migration, not a rebuild, so <b>the hosting decision below stops
+      being a lock in and becomes a choice that can be revisited after the pilot rather than
+      before it.</b></td></tr>
   <tr><td>State</td><td>Database for PostgreSQL flexible server: graph checkpoints, the approval
       ledger, the audit trail.</td></tr>
   <tr><td>Secrets</td><td>Key Vault with managed identity. No secret in an image, an environment
@@ -1794,7 +1827,15 @@ PHASE_D = """
   no new United States dependency is introduced, the existing Microsoft estate is Beta's own prior
   choice and is used in delegated personal scope only, and the sovereign French route at S12.2 stays
   live as the second option with its own price. The IT meeting decides which condition is being bought,
-  and the proposal should carry both options priced rather than one option assumed.</div>
+  and the proposal should carry both options priced rather than one option assumed.<br>
+  <b>What the container decision changes about that argument.</b> It does not make the jurisdictional
+  problem go away, and nobody should present it as though it does. What it does is take the cost out of
+  changing the answer. Because the four deployables are images and hold no Azure specific assumption
+  above the scheduler, the sovereign route is a redeploy rather than a second build, which means Beta
+  can start on the tenant it already runs and move later without paying twice. <b>The question the IT
+  director is being asked stops being an irreversible one</b>, and the two managed services that are
+  genuinely Azure shaped, the Postgres instance and the vault, are the only two that need a named
+  equivalent on the way out. That pair, not the application, is the real portability work.</div>
 <div class="seam"><div class="t">Two technology decisions that are not ours alone to make</div>
   <b>Inference residency.</b> Two credible routes, Claude on Microsoft Foundry which keeps the estate
   inside Azure and bills through the Microsoft marketplace at standard rates, or the first party API

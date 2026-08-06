@@ -165,8 +165,9 @@ once, traces each one to the component that implements it and the test that chec
 decisions that are expensive to reverse, and specifies the planner, the voice loop, the data contracts
 and the API surface at the level a developer implements from. <b>Four deployables: the application on
 the representative's phone, a back end that holds one identity and cannot send, a reasoning service,
-and a small outbound service that is the only thing holding a sending credential. Hosted on Azure, and
-no credential ever reaches the browser.</b>
+and a small outbound service that is the only thing holding a sending credential. Each ships as a
+container image, so Azure is where they are scheduled rather than something they are written against,
+and no credential ever reaches the browser.</b>
 Sections 9 to 11 answer the three questions Rafael asked in writing: intellectual property,
 cybersecurity and data sovereignty, with the run cost model that goes under the price.</p>
 """

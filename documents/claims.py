@@ -279,6 +279,15 @@ REGISTER: dict[str, str] = {
     "three year": "our decision, the comparison window for cost per hour returned. No source states a "
                   "term: P14 sells the Run annually with no committed duration",
 
+    # --- containerisation, ours and marked as ours. No source asks for it. It is
+    # the answer to the jurisdiction problem in Phase D: it does not remove the
+    # problem, it removes the cost of changing the answer to it. Registered here
+    # because it is load bearing for a vision clause and carries no node.
+    "container image": "our decision, every deployable ships as an image so hosting is a scheduling "
+                       "choice rather than a rebuild. No source requests it: P8 commits the production "
+                       "target to Microsoft native and E3 lists Azure in the estate, neither of which "
+                       "says how the deployables are packaged",
+
     # --- the run stream sizing
     "22 to 44": "derived, a tenth to a fifth of a person over 220 days against the P14 response "
                 "commitment",
