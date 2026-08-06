@@ -2128,6 +2128,29 @@ with a range on each, which is what makes it checkable rather than rhetorical.</
   <tr><td>Beta France, full system</td><td class="r">2,310 to 3,850</td>
       <td>With the deferred brief and the receptionist option activated.</td></tr>
 </table>
+<div class="seam"><div class="t">The two hours are not all sold, and the money measure has an owner
+  and a date</div>
+  Two things from the weekly call change how this table should be read, and both come from the person
+  who set the target.<br>
+  <b>The two hours split in half.</b> WK:227 gives the intent: one hour goes back to the representative,
+  because attrition is high and the job is punishing, and the other goes to prospection and revenue.
+  Half and half, in his words. So the returned time is not all selling capacity. Roughly half of it is
+  retention value, which is real money in a role S2.4 says the group has already thinned and where
+  ramp up is long, and it converts to revenue only indirectly. <b>A value case that books all of the
+  returned hours as new selling time overstates by about a factor of two</b>, and this document does
+  not do that: the hours table above counts hours returned, not hours sold.<br>
+  <b>The money measure does not exist yet, and that is on the record rather than an omission.</b> Asked
+  on the same call what two hours a day is worth to Beta in direct cost, the answer at WK:238 is no,
+  that it is the question Rafael is working, that the indicator basket is being set with him, and that
+  the numbers arrive <b>early September</b>, WK:244. That is the same week P16 puts the requirements
+  interviews. So the missing input has an owner, a date and a place in the plan, and the honest thing
+  is to say so rather than to model it.<br>
+  <b>One number to settle in the same conversation.</b> WK:207 says representatives see five to six
+  clients a day. P4 says two to five qualified visits a day. S3.6 baselines K2 at one to two qualified
+  appointments. Those can all be true at once only if a client seen, a qualified visit and a qualified
+  appointment are three different things, which is exactly why S3.5 and S19.3 want the definition
+  signed before any measurement. Three figures from three sources is a stronger argument for signing it
+  than the two the document carried before.</div>
 <p>Converting hours into euros needs Beta's loaded cost per representative hour and its conversion from
 freed time to orders, and neither is in any source we hold, so neither is invented here. <b>The
 comparison that needs no such input is cost per hour returned.</b> Taking the version one hours above,
