@@ -1194,7 +1194,23 @@ computes and that refuses to report before a baseline exists.</p>
   <tr><td><b>G5</b> A reference transferable to the group</td><td><b>D5</b> A European sovereign stack
       is a differentiator against a market leader owned in the United States</td>
       <td>Group model priced per subsidiary; extension without a rebuild</td><td>P14, P15</td></tr>
+  <tr><td><b>G6</b> Representatives who stay</td><td><b>D6</b> The job is punishing enough that
+      attrition is high, WK:237, and every departure costs six months of ramp before the replacement is
+      productive, WK:258, on a role WK:254 puts at about a hundred thousand a year</td>
+      <td><b>No indicator, and Beta does not track one.</b> Asked directly for a churn rate the answer
+      was that they do not have it. See A.9b</td><td>WK</td></tr>
 </table>
+<div class="seam"><div class="t">The goal with no measure, and it is half the value</div>
+  G6 is not decoration. The two hours were never all meant for selling: the intent stated on the weekly
+  call is one hour back to the representative because the job is punishing, and one hour to prospection
+  and revenue. <b>Half the benefit this engagement is bought for lands on a goal with no indicator</b>,
+  in a basket P12 fills entirely with productivity outcomes, against a client who does not measure
+  churn today.<br>
+  That is not an argument for inventing a number. It is the reason the first hour has to be visible in
+  the day ninety story as something other than an unmeasured claim, and the cheapest instrument is the
+  one already being built: the representatives are using the product all day, so engagement and
+  activation stand in for retention long before an HR figure exists. A.9b already asks for those two
+  and this is a second reason to get them.</div>
 </div>
 <div class="seam"><div class="t">Constraint that outranks the goals</div>
   Group IT will not open data before the security framework is validated, P10. Every objective above is
