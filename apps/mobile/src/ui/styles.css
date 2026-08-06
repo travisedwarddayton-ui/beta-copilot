@@ -492,3 +492,13 @@ h1 {
 .consent input { width: 100%; margin-top: .3rem; padding: .6rem;
   font: inherit; border: 1px solid var(--line); border-radius: 8px; }
 .consent-ok { margin: .45rem 0 0; font-size: .8rem; color: var(--ok); }
+
+/* S6.2.3, the manual paste. The text is shown as well as copied because a
+   locked down handset refuses the clipboard and the rep still has to deliver. */
+.paste { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.paste .hint { margin: .5rem 0 .6rem; }
+.paste-text { width: 100%; padding: .7rem; font: inherit; font-size: .82rem;
+  line-height: 1.5; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper); resize: vertical; }
+.degraded { margin-top: .7rem; padding: .55rem .7rem; background: #fff8e6;
+  border-left: 4px solid #b8860b; border-radius: 6px; font-size: .82rem; }

@@ -1109,6 +1109,73 @@ export function fetchMasterData(
   return { kind, via, rows, count: rows.length };
 }
 
+/**
+ * The note as a representative pastes it into ProClient.
+ *
+ * S6.2.3 is the standing fallback until the write back connector concludes, and
+ * since S18.3 records ProClient's capacity to accept automated notes as
+ * unverified, it is the only route a note has to the CRM today. It was not
+ * built: the interface had no way to get the note out, so "delivered for manual
+ * paste" delivered nothing.
+ *
+ * The field order is the locked one and the labels are the ProClient labels, so
+ * what is pasted matches the form it is pasted into. S11.1 forbids dash
+ * characters in generated French, which rules out the obvious separator.
+ */
+const PASTE_LABELS: Record<string, string> = {
+  compte: "Compte",
+  interlocuteurEtFonction: "Interlocuteur et fonction",
+  dateDuJour: "Date du jour",
+  gammesEtProduitsDiscutes: "Gammes et produits discutes",
+  niveauDInteret: "Niveau d'interet",
+  objectionsSoulevees: "Objections soulevees",
+  intelligenceConcurrentielle: "Intelligence concurrentielle",
+  etapeDeLOpportunite: "Etape de l'opportunite",
+  valeurEstimee: "Valeur estimee",
+  prochaineActionEtDate: "Prochaine action et date",
+};
+
+/**
+ * A date as a French form expects it.
+ *
+ * The note carries ISO dates because that is what a system stores. Pasting one
+ * into a French CRM field puts hyphens into generated French, which S11.1
+ * forbids, and puts a date format nobody in the office writes into a form
+ * everybody in the office reads. The gate caught this, which is the argument
+ * for having written the rule down as an assertion.
+ */
+const frDate = (iso: string): string => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+};
+
+export function noteForManualPaste(note: VisitNote): string {
+  const lines: string[] = [];
+  for (const field of NOTE_FIELD_ORDER) {
+    // The relance closes the note, S6.2.1, and is written below with its
+    // channel and delay. Rendering it in the loop as well produced an empty
+    // "relance:" line above the real one.
+    if (field === "relance") continue;
+    const v = (note as unknown as Record<string, unknown>)[field];
+    let text: string;
+    if (Array.isArray(v)) text = v.join(", ");
+    else if (v === null || v === undefined) text = "";
+    else if (typeof v === "object") {
+      const o = v as { action?: string; dueAt?: string };
+      text = [o.action, o.dueAt ? frDate(o.dueAt) : ""].filter(Boolean).join(", ");
+    } else text = field === "dateDuJour" ? frDate(String(v)) : String(v);
+    // Empty fields are written out rather than dropped: a rep pasting into a
+    // form needs the shape to match, and a missing line is read as an omission
+    // by whoever reads the note later.
+    lines.push(`${PASTE_LABELS[field] ?? field}: ${text}`);
+  }
+  const r = note.relance as { canal?: string; delaiJours?: number } | undefined;
+  if (r?.canal) lines.push(`Relance: ${r.canal}, sous ${r.delaiJours ?? 7} jours`);
+  const out = lines.join("\n");
+  assertFrenchCopyRule(out);
+  return out;
+}
+
 export function fallbackToSharePoint(note: VisitNote, reason: string) {
   if (!reason.trim()) throw new Error("a fallback must record why the connector was not used");
   return { id: `sp:${sha(note).slice(0, 12)}`, store: "sharepoint" as const, reason };

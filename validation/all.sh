@@ -23,6 +23,13 @@ run "use cases end to end"    npx tsx validation/routes.test.ts
 run "portable sha256"         npx tsx validation/hash.test.ts
 run "transcription path"      npx tsx validation/transcribe.test.ts
 run "stub audit"              npx tsx validation/stub-audit.ts
+if [ -n "${REASONING_URL:-}" ]; then
+  run "reasoning extraction"  npx tsx validation/reasoning.test.ts
+else
+  echo "── reasoning extraction"
+  echo "   SKIPPED, set REASONING_URL to run. Note extraction was not verified."
+  fail=1
+fi
 if [ -n "${LEDGER_TEST_URL:-}" ]; then
   run "ledger and isolation"  npx tsx validation/ledger.test.ts
 else

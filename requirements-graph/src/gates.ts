@@ -142,6 +142,32 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R6.3.a": [
+    { name: "the note can be pasted into ProClient by hand", clause: "S6.2.3", run: () => {
+      // The standing fallback until the connector concludes, and since S18.3
+      // records ProClient's ingestion as unverified, the only route a note has
+      // to the CRM today. It produced nothing: there was no way to get the note
+      // out of the interface at all.
+      const note = I.extractNote("Rencontre M. Bernard. Gamme freinage.",
+        { accountId: "a1", accountName: "Technic Pieces Auto", today: "2026-08-06" });
+      const text = I.noteForManualPaste(note);
+      ok(text.startsWith("Compte: Technic Pieces Auto"), "the paste does not open with the account");
+      ok(text.includes("Gammes et produits discutes: freinage"), "a discussed range is missing");
+      // Every locked field appears, empty ones included: a rep pasting into a
+      // form needs the shape to match, and a dropped line reads as an omission.
+      // The ten locked fields, plus the relance line that closes the note.
+      eq(text.split(String.fromCharCode(10)).length, I.NOTE_FIELD_ORDER.length, "the paste is not the locked shape");
+      ok(!/^relance:/m.test(text), "the relance was rendered twice, once empty");
+      ok(text.includes("Niveau d'interet:"), "a field was dropped rather than left blank");
+      // S11.1 forbids dash characters in generated French prose.
+      I.assertFrenchCopyRule(text);
+    }},
+    { name: "the holding pattern records why the connector was not used", clause: "S6.2.3", run: () => {
+      const note = I.extractNote("Rencontre M. Bernard.",
+        { accountId: "a1", accountName: "Technic Pieces Auto", today: "2026-08-06" });
+      const held = I.fallbackToSharePoint(note, "connector not yet accepted");
+      eq(held.store, "sharepoint", "the holding store");
+      throws(() => I.fallbackToSharePoint(note, "  "), "a fallback with no reason was allowed");
+    }},
     { name: "a write is refused while the connector is unbuilt", clause: "P8, S12.4", run: () => {
       throws(() => I.assertReadOnly("write", "unbuilt"), "a write was permitted before the connector");
     }},

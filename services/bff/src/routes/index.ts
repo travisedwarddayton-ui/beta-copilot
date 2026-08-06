@@ -22,10 +22,11 @@ import {
   routeIntent, fallbackToTask, buildServiceMemo, assertNoCommitment,
   generatePlan, recordInjectionOutcome,
   issueApproval, writeAuditRow, createMailDraft, createTask,
-  assertActive, sha,
+  assertActive, sha, noteForManualPaste, fallbackToSharePoint,
   type Stop, type Prospect, type RepIdentity,
 } from "../../../../packages/core/src/domain.js";
 import { openLedger } from "../ledger/index.js";
+import { extractNoteByReasoning, reasoningUrl } from "../../../reasoning/src/extract.js";
 
 export interface DayRequest {
   isoWeek: string;
@@ -199,9 +200,34 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
   const repId = who.repId;
   assertActive(repId);
   const today = new Date().toISOString().slice(0, 10);
-  const note = extractNote(req.transcript, {                  // R4.3.a
-    accountId: req.accountId, accountName: req.accountName, today,
-  });
+  // R4.3. The reasoning layer extracts; the deterministic extractor remains as
+  // the fallback when no endpoint is configured, and says so, because a note
+  // built by regular expressions drops four of the ten locked fields and a rep
+  // should know which kind of note they are looking at.
+  const ctx = { accountId: req.accountId, accountName: req.accountName, today };
+  let note: ReturnType<typeof extractNote>;
+  let extractedBy: "reasoning" | "patterns" = "patterns";
+  if (reasoningUrl()) {
+    const r = await extractNoteByReasoning(req.transcript, ctx);
+    note = r.note;
+    extractedBy = "reasoning";
+    // The model returns the delay as it was dictated. Resolving it to a date is
+    // arithmetic, and inferFrenchDueDate already does it, including French
+    // numerals written as words, so the model is not asked to count days.
+    const delai = (note.prochaineActionEtDate as { delai?: string }).delai;
+    if (delai) {
+      try {
+        note.prochaineActionEtDate.dueAt = inferFrenchDueDate(delai, new Date(today))
+          .toISOString().slice(0, 10);
+        note.provenance["prochaineActionEtDate"] = "transcript";
+      } catch {
+        // An unparseable delay is left at today and marked, rather than guessed.
+        note.provenance["prochaineActionEtDate"] = "delai non resolu";
+      }
+    }
+  } else {
+    note = extractNote(req.transcript, ctx);                   // R4.3.a
+  }
   // The references come from the system of record, not from the request and
   // not from a list inside the application. A caller that supplies its own
   // allowed list decides its own verdict, which is not a gate; an application
@@ -211,7 +237,9 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
   const sources = { products: await ledger.products() };
   const grounding = verifyGrounding(note, sources);                 // R4.4.a
   if (!grounding.ok) {
-    return { status: "ungrounded" as const, report: grounding, note };
+    // The gate runs whatever produced the note. That is the point: a model
+    // widens what can be extracted and does not widen what can be believed.
+    return { status: "ungrounded" as const, report: grounding, note, extractedBy };
   }
 
   const stored = persistNote(repId, note);                // R4.7.a
@@ -245,9 +273,17 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
       approvalId: approval as unknown as string, payloadHash: sha(note),
     });
   }
+  // S6.2.3. Until the connector concludes the note reaches ProClient by hand,
+  // so the text to paste travels with the response. The SharePoint holding
+  // pattern records why the connector was not used, which is the part that
+  // keeps the manager's visibility honest.
+  const paste = noteForManualPaste(note);
+  const holding = fallbackToSharePoint(note, "ProClient write back connector not yet accepted, S6.2.3");
+
   return {
     status: "drafted" as const, note, stored, draft, approval, audit,
-    report: grounding, persisted,
+    report: grounding, persisted, extractedBy,
+    manualPaste: paste, holding,
   };
 }
 

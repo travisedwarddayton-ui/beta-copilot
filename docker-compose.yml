@@ -73,6 +73,13 @@ services:
       DEV_LOGIN: "${DEV_LOGIN:-0}"
       DEV_REP_ID: "${DEV_REP_ID:-carlini}"
 
+      # S5.1, the reasoning layer. S12.2 requires resident inference, which a
+      # local endpoint satisfies by construction. Without it the note falls back
+      # to pattern extraction, which fills four fewer of the ten locked fields
+      # and says so in the response.
+      REASONING_URL: "${REASONING_URL:-}"
+      REASONING_MODEL: "${REASONING_MODEL:-qwen3-30b}"
+
       # Dictation is off unless a recogniser is given. The product says so on
       # the visit screen and falls back to typing rather than inventing a note.
       ASR_URL: "${ASR_URL:-}"

@@ -12,7 +12,7 @@
  *
  * Specification: C7.a, C7b.a, R4.1.a, R4.4.a, R37.1. Evidence: S6.4.2, S11.3.
  */
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import type { TurnState } from "../features/voice/turnMachine.js";
 import { t } from "./copy.js";
 
@@ -33,6 +33,10 @@ export interface DebriefResult {
   status: "drafted" | "ungrounded";
   note: VisitNoteView;
   report: { ok: boolean; ungrounded: string[] };
+  /** S6.2.3. The note as it is pasted into ProClient by hand. */
+  manualPaste?: string;
+  /** Whether the reasoning layer or the pattern fallback produced this. */
+  extractedBy?: "reasoning" | "patterns";
 }
 
 export interface VisitProps {
@@ -61,6 +65,12 @@ const LABEL: Record<TurnState, string> = {
 
 const INTEREST = t.interest;
 
+/** The screen showed an ISO date beside a paste that showed a French one. */
+const frDate = (iso: string): string => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((iso ?? "").trim());
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+};
+
 /**
  * R4.4. The grounding verdict, on the face of the screen.
  *
@@ -68,6 +78,24 @@ const INTEREST = t.interest;
  * something failed will re dictate the same sentence; a rep who is told which
  * word was not recognised will correct it.
  */
+/** Hands the note over. Falls back to selecting it when the clipboard is denied. */
+function CopyForCrm({ text }: { text: string }): ReactElement {
+  const [done, setDone] = useState(false);
+  return (
+    <div className="paste">
+      <button className="tap accept" onClick={() => {
+        void navigator.clipboard?.writeText(text)
+          .then(() => setDone(true))
+          .catch(() => setDone(false));
+      }}>{t.copyForCrm}</button>
+      <p className="hint">{done ? t.copied : t.copyHint}</p>
+      {/* Shown so the rep can select it by hand if the clipboard is refused,
+          which a locked down handset will do. */}
+      <textarea className="paste-text" readOnly rows={12} value={text} />
+    </div>
+  );
+}
+
 function Verdict({ result }: { result: DebriefResult }): ReactElement {
   if (result.status === "ungrounded") {
     return (
@@ -94,7 +122,7 @@ function Verdict({ result }: { result: DebriefResult }): ReactElement {
       {n.intelligenceConcurrentielle
         ? <p><span className="k">{t.competitor}</span> {n.intelligenceConcurrentielle}</p> : null}
       {n.prochaineActionEtDate
-        ? <p><span className="k">{t.next}</span> {n.prochaineActionEtDate.action}, {n.prochaineActionEtDate.dueAt}</p>
+        ? <p><span className="k">{t.next}</span> {n.prochaineActionEtDate.action}, {frDate(n.prochaineActionEtDate.dueAt)}</p>
         : null}
       {/* Provenance is shown, not stored quietly: R4.6 says every field names
           where it came from, and the rep is the one who can spot a wrong one. */}
@@ -103,6 +131,12 @@ function Verdict({ result }: { result: DebriefResult }): ReactElement {
         <ul>{Object.entries(n.provenance).map(([k, v]) => <li key={k}><span className="k">{k}</span> {v}</li>)}</ul>
       </details>
       <p className="draft-note">{t.draftPrepared}</p>
+
+      {/* S6.2.3. The only route to the CRM until the connector concludes, so
+          it is a button on the note rather than a menu somewhere. */}
+      {result.manualPaste ? <CopyForCrm text={result.manualPaste} /> : null}
+      {result.extractedBy === "patterns"
+        ? <p className="degraded">{t.extractedByPatterns}</p> : null}
     </section>
   );
 }

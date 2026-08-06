@@ -48,6 +48,10 @@ export interface Copy {
   emptyNoData: string;
   emptyNoDataHint: string;
   emptyNothingDue: string;
+  copyForCrm: string;
+  copied: string;
+  copyHint: string;
+  extractedByPatterns: string;
   whenRecording: string;
   afterVisit: string;
   afterVisitHint: string;
@@ -117,6 +121,10 @@ const fr: Copy = {
   emptyNoData: "Votre portefeuille n'a pas encore été chargé",
   emptyNoDataHint: "Aucun compte n'est enregistré pour vous. Contactez votre administrateur.",
   emptyNothingDue: "Aucune visite due aujourd'hui.",
+  copyForCrm: "Copier pour ProClient",
+  copied: "Copie. Collez dans ProClient.",
+  copyHint: "En attendant le connecteur, le compte rendu se colle a la main.",
+  extractedByPatterns: "Extraction simplifiee: verifiez les champs avant de coller.",
   whenRecording: "Quand dictez vous ?",
   afterVisit: "Après la visite",
   afterVisitHint: "Vous êtes seul, seule votre voix est captée.",
@@ -186,6 +194,10 @@ const en: Copy = {
   emptyNoData: "Your book has not been loaded yet",
   emptyNoDataHint: "No accounts are on record for you. Ask your administrator.",
   emptyNothingDue: "Nothing is due today.",
+  copyForCrm: "Copy for ProClient",
+  copied: "Copied. Paste into ProClient.",
+  copyHint: "Until the connector lands, the note is pasted by hand.",
+  extractedByPatterns: "Simplified extraction: check the fields before pasting.",
   whenRecording: "When are you dictating?",
   afterVisit: "After the visit",
   afterVisitHint: "You are alone; only your own voice is captured.",
