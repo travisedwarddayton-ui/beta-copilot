@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 
 const node = (s: string) => createHash("sha256").update(s).digest("hex");
 const cases = ["abc", "", "a".repeat(55), "a".repeat(56), "a".repeat(63), "a".repeat(64),
-  "a".repeat(65), "a".repeat(119), "a".repeat(1000), "Garage Dupont, freinage, eleve",
+  "a".repeat(65), "a".repeat(119), "a".repeat(1000), "Technic Pieces Auto, freinage, eleve",
   JSON.stringify({ repId: "carlini", isoWeek: "2026-W32", configVersion: "v1" })];
 
 let ok = 0;

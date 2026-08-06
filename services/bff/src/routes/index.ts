@@ -16,7 +16,7 @@ import {
   heldKarpOrder, tourCost, assertFixedStopsHeld,
   rankProspects, buildInjectionReason,
   durationMatrix, loadBook, dedupeAgainstBook,
-  scheduleDay, cadenceDebt, REQUIRED_VISITS,
+  scheduleDay, cadenceDebt, REQUIRED_VISITS, clusterDayCandidates,
   extractNote, verifyGrounding, persistNote,
   inferFrenchDueDate,
   routeIntent, fallbackToTask, buildServiceMemo, assertNoCommitment,
@@ -56,7 +56,11 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
   const today = new Date();
 
   const ranked = rankByDebt(mine, today);                    // R1.2
-  const candidates = takeDayCandidates(ranked, 4);           // R1.3, S3.4 floor
+  // R1.3, S3.4 floor of four qualified contacts a day, clustered so the day is
+  // drivable. Ranking by debt alone produced twenty hour days over a territory
+  // of fifteen departments.
+  const cluster = clusterDayCandidates(ranked, 4, req.origin ? { origin: req.origin } : {});
+  const candidates = cluster.accounts;
 
   // The matrix is built over the candidates, not over the book. An earlier
   // version measured every account and then ordered four, so the tour indices
@@ -159,6 +163,10 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
       // customer, because a day that silently starts at their door is wrong by
       // however long the rep's commute is.
       fromCurrentPosition: Boolean(req.origin),
+      // How far the day had to reach to be filled, so an unusually spread day
+      // is visible rather than just slow.
+      clusterRadiusKm: cluster.radiusKm,
+      shortOfTarget: cluster.shortOfTarget,
     },
   };
 

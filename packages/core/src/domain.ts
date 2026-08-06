@@ -166,6 +166,62 @@ export function takeDayCandidates(ranked: Account[], minPerDay: number): Account
   return ranked.slice(0, Math.max(minPerDay, Math.min(ranked.length, minPerDay)));
 }
 
+/**
+ * A day that can actually be driven.
+ *
+ * takeDayCandidates takes the most overdue accounts and nothing else, which is
+ * correct about cadence and silent about geography. Over a territory of fifteen
+ * departments, S2.1, the four most overdue accounts are routinely hundreds of
+ * kilometres apart: the first version of this planner produced a day with
+ * twenty hours of driving and minus fifteen hours of free time, and did it
+ * without complaint. That was invisible while every test account sat inside one
+ * city, which is the more useful lesson.
+ *
+ * So the day is a cluster, not a top four. The most overdue account anchors it,
+ * because cadence still decides what matters most; the rest of the day is the
+ * most overdue accounts near that anchor. The radius widens only if the day
+ * cannot otherwise be filled, and the result says how far it had to go.
+ *
+ * Specification: R1.3, R2.3. Evidence: S3.4, S2.1, S6.1.3.
+ */
+export interface DayCluster {
+  accounts: Account[];
+  /** The radius that was needed, so an unusually spread day is visible. */
+  radiusKm: number;
+  /** True when the territory could not fill the day inside a drivable radius. */
+  shortOfTarget: boolean;
+}
+
+export function clusterDayCandidates(
+  ranked: Account[],
+  minPerDay: number,
+  opts: { startRadiusKm?: number; maxRadiusKm?: number; origin?: { lat: number; lon: number } } = {},
+): DayCluster {
+  if (minPerDay < 1) throw new Error("minPerDay must be at least one");
+  const withGeo = ranked.filter((a) => a.geo);
+  if (withGeo.length === 0) return { accounts: [], radiusKm: 0, shortOfTarget: true };
+
+  // The anchor is the most overdue account, optionally the most overdue one
+  // near where the rep already is: driving ninety minutes before the first
+  // visit is a choice, and it should be a deliberate one.
+  const anchor = opts.origin
+    ? withGeo.find((a) => km(opts.origin!, a.geo!) <= (opts.startRadiusKm ?? 35)) ?? withGeo[0]!
+    : withGeo[0]!;
+
+  const start = opts.startRadiusKm ?? 35;
+  const max = opts.maxRadiusKm ?? 120;
+  for (let radius = start; ; radius = Math.min(radius * 2, max)) {
+    const near = withGeo.filter((a) => km(anchor.geo!, a.geo!) <= radius);
+    if (near.length >= minPerDay || radius >= max) {
+      return {
+        accounts: near.slice(0, minPerDay),
+        radiusKm: radius,
+        shortOfTarget: near.length < minPerDay,
+      };
+    }
+  }
+}
+
 export function computeSlack(order: Stop[], budget: DayBudget, travelMinutes: number): number {
   const dwell = order.reduce((n, s) => n + s.dwellMinutes, 0);
   return budget.workdayMinutes - travelMinutes - dwell;

@@ -28,7 +28,7 @@ services:
   # shipped with customers in it. Run with a profile so a normal "compose up"
   # never loads anything:
   #
-  #   docker compose --profile import run --rm import data/demo-lyon.json
+  #   docker compose --profile import run --rm import data/demo-rhone-alpes-sud-est.json
   import:
     build: .
     profiles: ["import"]

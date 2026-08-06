@@ -48,9 +48,9 @@ const testBook = [
   ...Array.from({ length: 23 }, (_, i) => ({
     id: `c${i}`, repId: "carlini", name: `C${i}`, klass: "C", visitsYtd: 0, geo: spread(i + 40) })),
   { id: "other", repId: "guine", name: "NotMine", klass: "A", visitsYtd: 0, geo: spread(3) },
-  // The specification's own worked account, so the debrief checks are the
-  // specification's example rather than one invented for the test, S6.2.2.
-  { id: "dupont", repId: "carlini", name: "Garage Dupont", klass: "A", visitsYtd: 4, geo: spread(5) },
+  // An account the specification names as one of Carlini's anchors, S4.1, so
+  // the debrief checks run against a real name rather than an invented one.
+  { id: "technic", repId: "carlini", name: "Technic Pieces Auto", klass: "A", visitsYtd: 4, geo: spread(5) },
 ];
 const testProspects = [
   { id: "p1", name: "Atelier Neuf", segment: "atelier", segmentPriority: 9, geo: { lat: 45.77, lon: 4.86 } },
@@ -79,7 +79,7 @@ async function main() {
 
   // The product master comes from the demonstration extract, which is a file
   // on disk rather than a list inside the application.
-  const demo = JSON.parse(readFileSync("data/demo-lyon.json", "utf8")) as {
+  const demo = JSON.parse(readFileSync("data/demo-rhone-alpes-sud-est.json", "utf8")) as {
     products: { ref: string; family?: string }[];
   };
   await owner.importReference({
@@ -135,14 +135,14 @@ async function main() {
      day.stops.every((s) => typeof s.arriveMinutes === "number" && s.departMinutes > s.arriveMinutes));
 
   // ------------------------------------------------------------------- UC2
-  const d = await debrief(carlini, { accountId: "dupont", accountName: "Garage Dupont",
-    transcript: "Visite chez Garage Dupont, tres interesse par la gamme freinage, objection sur le prix." });
+  const d = await debrief(carlini, { accountId: "technic", accountName: "Technic Pieces Auto",
+    transcript: "Visite chez Technic Pieces Auto, tres interesse par la gamme freinage, objection sur le prix." });
   ok("a debrief produces a note and a draft", "E1 post visit voice debrief",
      d.status === "drafted", `status ${d.status}`);
   if (d.status === "drafted") {
     ok("the note follows the locked field order", "S6.2.1", Object.keys(d.note)[0] === "compte");
     ok("the account comes from the book, not the transcript", "S6.2.2, R4.6",
-       d.note.provenance["compte"] === "book:dupont");
+       d.note.provenance["compte"] === "book:technic");
     ok("what was discussed is extracted", "S6.2.1",
        d.note.gammesEtProduitsDiscutes.includes("freinage"));
     ok("the objection is captured", "S6.2.1", d.note.objectionsSoulevees.includes("prix"));
@@ -154,8 +154,8 @@ async function main() {
 
   // R4.4. The gate is the point: an unsupported range must not become a draft,
   // and it is checked against the product master in the database.
-  const bad = await debrief(carlini, { accountId: "dupont", accountName: "Garage Dupont",
-    transcript: "Visite chez Garage Dupont, gamme inventee." });
+  const bad = await debrief(carlini, { accountId: "technic", accountName: "Technic Pieces Auto",
+    transcript: "Visite chez Technic Pieces Auto, gamme inventee." });
   ok("an unsupported range refuses instead of drafting", "S11.6, R4.4.a",
      bad.status === "ungrounded", `status ${bad.status}`);
   ok("and the refusal names what it could not support", "S11.6",
@@ -164,8 +164,8 @@ async function main() {
   // With no product master nothing can be grounded, which is the safe
   // direction and worth proving rather than assuming.
   await owner.rawForTest("DELETE FROM product");
-  const noMaster = await debrief(carlini, { accountId: "dupont", accountName: "Garage Dupont",
-    transcript: "Visite chez Garage Dupont, gamme freinage." });
+  const noMaster = await debrief(carlini, { accountId: "technic", accountName: "Technic Pieces Auto",
+    transcript: "Visite chez Technic Pieces Auto, gamme freinage." });
   ok("with no product master loaded, every range is refused", "R4.4.a fail closed",
      noMaster.status === "ungrounded");
   await owner.importReference({ products: demo.products, source: "test" });

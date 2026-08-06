@@ -109,8 +109,8 @@ refuses("a fixed appointment cannot be moved", "WK:217 was the customer free and
 
 // ---------------------------------------------- S9.3, a customer is not a prospect
 check("an existing customer is not offered as a prospect", "S9.3 deduplication against the client book is mandatory",
-  dedupeAgainstBook([{ id: "p1", name: "Garage Dupont" }, { id: "p2", name: "Atelier Neuf" }],
-    [{ id: "acc", name: "garage dupont" }]).map((p) => p.id), ["p2"]);
+  dedupeAgainstBook([{ id: "p1", name: "Technic Pieces Auto" }, { id: "p2", name: "Atelier Neuf" }],
+    [{ id: "acc", name: "technic pieces auto" }]).map((p) => p.id), ["p2"]);
 
 // ------------------------------------------------------ S6.4.1, French date inference
 const from = new Date(Date.UTC(2026, 7, 6));
@@ -159,14 +159,14 @@ refuses("a populated field with no provenance is refused", "S11.6 nothing is inv
 
 // ------------------------------------------- S6.2.1, what the visit produces
 const note = extractNote(
-  "Visite chez Garage Dupont, tres interesse par la gamme freinage, objection sur le prix.",
-  { accountId: "a0", accountName: "Garage Dupont", today: "2026-08-06" });
+  "Visite chez Technic Pieces Auto, tres interesse par la gamme freinage, objection sur le prix.",
+  { accountId: "a0", accountName: "Technic Pieces Auto", today: "2026-08-06" });
 check("the range discussed reaches the note", "S6.2.1 gammes et produits discutes",
   note.gammesEtProduitsDiscutes.some((g: string) => /freinage/i.test(g)), true);
 check("the objection reaches the note", "S6.2.1 objections soulevees",
   note.objectionsSoulevees.some((o: string) => /prix/i.test(o)), true);
 check("the stated interest is read", "S6.2.1 niveau d'interet", note.niveauDInteret, "eleve");
-check("the account comes from the book, not the transcript", "S6.2.2", note.compte, "Garage Dupont");
+check("the account comes from the book, not the transcript", "S6.2.1, R4.6", note.compte, "Technic Pieces Auto");
 
 console.log(results.join("\n"));
 console.log(`\nCORPUS VALIDATION  ${pass} passed, ${fail} failed, ${pass + fail} checks`);

@@ -51,7 +51,7 @@ async function main() {
   check("reference data is readable and starts where the import left it",
     typeof (await beta.referenceCounts()).accounts, "number");
 
-  const note = { compte: "Garage Dupont", gammesEtProduitsDiscutes: ["freinage"] };
+  const note = { compte: "Technic Pieces Auto", gammesEtProduitsDiscutes: ["freinage"] };
   await beta.saveApproval({ id: "ap:1", repId: "carlini", actionKind: "client_email", payloadHash: "h1" });
   const saved = await beta.saveNote({
     id: "note:1", repId: "carlini", accountId: "a0", note,

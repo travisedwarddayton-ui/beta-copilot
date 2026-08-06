@@ -1,0 +1,2161 @@
+{
+  "_comment": [
+    "A DEMONSTRATION extract. Not client data. Never load into a client tenant.",
+    "",
+    "Every structural figure traces to the client specification:",
+    "  S4.1  pilot perimeter, Rhone Alpes and Sud Est; representatives Frederic Carlini",
+    "        (automotive) and Sebastien Guine (industry); anchor accounts named below",
+    "  S3.4  Carlini 63 clients, 28 A / 12 B / 23 C. Guine 80 clients, 29 A / 13 B / 38 C",
+    "  S2.1  about thirty product families, roughly half automotive and half industry",
+    "  S9.2  prospects from the COFAQ reseller list and the activity code registries",
+    "",
+    "WHAT IS INVENTED, and must not be read as fact: the coordinates. The",
+    "specification says the client object carries address and geocode from the",
+    "ProClient class book (S13.2), but no extract has been provided, so no real",
+    "address is known. Accounts are placed near real towns inside the named",
+    "territory so distances and drive times are the right order of magnitude.",
+    "Account names other than the six the specification names are also invented.",
+    "",
+    "Load with: docker compose --profile import run --rm import data/demo-rhone-alpes-sud-est.json"
+  ],
+  "source": "demo",
+  "accounts": [
+    {
+      "id": "c000",
+      "repId": "carlini",
+      "name": "Technic Pieces Auto",
+      "klass": "A",
+      "visitsYtd": 7,
+      "geo": {
+        "lat": 45.7376,
+        "lon": 4.79602
+      }
+    },
+    {
+      "id": "c001",
+      "repId": "carlini",
+      "name": "Formule Pieces Auto",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 45.76151,
+        "lon": 4.8557
+      }
+    },
+    {
+      "id": "c002",
+      "repId": "carlini",
+      "name": "SFAC",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 45.39635,
+        "lon": 4.37736
+      }
+    },
+    {
+      "id": "c003",
+      "repId": "carlini",
+      "name": "Pieces Auto Grenoble 4",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 45.2303,
+        "lon": 5.75455
+      }
+    },
+    {
+      "id": "c004",
+      "repId": "carlini",
+      "name": "Distribution Valence 5",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 44.95992,
+        "lon": 4.86459
+      }
+    },
+    {
+      "id": "c005",
+      "repId": "carlini",
+      "name": "Distribution Chambery 6",
+      "klass": "A",
+      "visitsYtd": 7,
+      "geo": {
+        "lat": 45.56827,
+        "lon": 5.89547
+      }
+    },
+    {
+      "id": "c006",
+      "repId": "carlini",
+      "name": "Pieces Auto Annecy 7",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 45.86647,
+        "lon": 6.09002
+      }
+    },
+    {
+      "id": "c007",
+      "repId": "carlini",
+      "name": "Distribution Bourg-en-Bresse 8",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 46.17644,
+        "lon": 5.26835
+      }
+    },
+    {
+      "id": "c008",
+      "repId": "carlini",
+      "name": "Distribution Vienne 9",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 45.55849,
+        "lon": 4.90517
+      }
+    },
+    {
+      "id": "c009",
+      "repId": "carlini",
+      "name": "Pieces Auto Roanne 10",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 46.07004,
+        "lon": 4.03734
+      }
+    },
+    {
+      "id": "c010",
+      "repId": "carlini",
+      "name": "Distribution Vinay 11",
+      "klass": "A",
+      "visitsYtd": 7,
+      "geo": {
+        "lat": 45.18818,
+        "lon": 5.421
+      }
+    },
+    {
+      "id": "c011",
+      "repId": "carlini",
+      "name": "Distribution Montelimar 12",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 44.58119,
+        "lon": 4.78546
+      }
+    },
+    {
+      "id": "c012",
+      "repId": "carlini",
+      "name": "Pieces Auto Avignon 13",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 43.98731,
+        "lon": 4.76417
+      }
+    },
+    {
+      "id": "c013",
+      "repId": "carlini",
+      "name": "Distribution Aix-en-Provence 14",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 43.54029,
+        "lon": 5.46457
+      }
+    },
+    {
+      "id": "c014",
+      "repId": "carlini",
+      "name": "Distribution Marseille 15",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 43.2971,
+        "lon": 5.33758
+      }
+    },
+    {
+      "id": "c015",
+      "repId": "carlini",
+      "name": "Pieces Auto Toulon 16",
+      "klass": "A",
+      "visitsYtd": 7,
+      "geo": {
+        "lat": 43.12156,
+        "lon": 5.88693
+      }
+    },
+    {
+      "id": "c016",
+      "repId": "carlini",
+      "name": "Distribution Nice 17",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 43.75366,
+        "lon": 7.29855
+      }
+    },
+    {
+      "id": "c017",
+      "repId": "carlini",
+      "name": "Distribution Nimes 18",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 43.84146,
+        "lon": 4.34012
+      }
+    },
+    {
+      "id": "c018",
+      "repId": "carlini",
+      "name": "Pieces Auto Gap 19",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 44.60029,
+        "lon": 6.08664
+      }
+    },
+    {
+      "id": "c019",
+      "repId": "carlini",
+      "name": "Distribution Manosque 20",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 43.87153,
+        "lon": 5.8181
+      }
+    },
+    {
+      "id": "c020",
+      "repId": "carlini",
+      "name": "Distribution Lyon 21",
+      "klass": "A",
+      "visitsYtd": 7,
+      "geo": {
+        "lat": 45.76484,
+        "lon": 4.82709
+      }
+    },
+    {
+      "id": "c021",
+      "repId": "carlini",
+      "name": "Pieces Auto Villeurbanne 22",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 45.78179,
+        "lon": 4.8833
+      }
+    },
+    {
+      "id": "c022",
+      "repId": "carlini",
+      "name": "Distribution Saint-Etienne 23",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 45.40583,
+        "lon": 4.36771
+      }
+    },
+    {
+      "id": "c023",
+      "repId": "carlini",
+      "name": "Distribution Grenoble 24",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 45.21976,
+        "lon": 5.67882
+      }
+    },
+    {
+      "id": "c024",
+      "repId": "carlini",
+      "name": "Pieces Auto Valence 25",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 44.88803,
+        "lon": 4.90504
+      }
+    },
+    {
+      "id": "c025",
+      "repId": "carlini",
+      "name": "Distribution Chambery 26",
+      "klass": "A",
+      "visitsYtd": 7,
+      "geo": {
+        "lat": 45.54264,
+        "lon": 5.92126
+      }
+    },
+    {
+      "id": "c026",
+      "repId": "carlini",
+      "name": "Distribution Annecy 27",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 45.89632,
+        "lon": 6.11368
+      }
+    },
+    {
+      "id": "c027",
+      "repId": "carlini",
+      "name": "Pieces Auto Bourg-en-Bresse 28",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 46.25473,
+        "lon": 5.19516
+      }
+    },
+    {
+      "id": "c028",
+      "repId": "carlini",
+      "name": "Distribution Vienne 1",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.51688,
+        "lon": 4.84477
+      }
+    },
+    {
+      "id": "c029",
+      "repId": "carlini",
+      "name": "Distribution Roanne 2",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 46.05327,
+        "lon": 4.04563
+      }
+    },
+    {
+      "id": "c030",
+      "repId": "carlini",
+      "name": "Pieces Auto Vinay 3",
+      "klass": "B",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 45.19278,
+        "lon": 5.43299
+      }
+    },
+    {
+      "id": "c031",
+      "repId": "carlini",
+      "name": "Distribution Montelimar 4",
+      "klass": "B",
+      "visitsYtd": 2,
+      "geo": {
+        "lat": 44.54007,
+        "lon": 4.75585
+      }
+    },
+    {
+      "id": "c032",
+      "repId": "carlini",
+      "name": "Distribution Avignon 5",
+      "klass": "B",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 43.98973,
+        "lon": 4.7656
+      }
+    },
+    {
+      "id": "c033",
+      "repId": "carlini",
+      "name": "Pieces Auto Aix-en-Provence 6",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.48586,
+        "lon": 5.42029
+      }
+    },
+    {
+      "id": "c034",
+      "repId": "carlini",
+      "name": "Distribution Marseille 7",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.32302,
+        "lon": 5.38134
+      }
+    },
+    {
+      "id": "c035",
+      "repId": "carlini",
+      "name": "Distribution Toulon 8",
+      "klass": "B",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 43.09794,
+        "lon": 5.91111
+      }
+    },
+    {
+      "id": "c036",
+      "repId": "carlini",
+      "name": "Pieces Auto Nice 9",
+      "klass": "B",
+      "visitsYtd": 2,
+      "geo": {
+        "lat": 43.67795,
+        "lon": 7.2579
+      }
+    },
+    {
+      "id": "c037",
+      "repId": "carlini",
+      "name": "Distribution Nimes 10",
+      "klass": "B",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 43.79098,
+        "lon": 4.37983
+      }
+    },
+    {
+      "id": "c038",
+      "repId": "carlini",
+      "name": "Distribution Gap 11",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 44.59899,
+        "lon": 6.12487
+      }
+    },
+    {
+      "id": "c039",
+      "repId": "carlini",
+      "name": "Pieces Auto Manosque 12",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.85679,
+        "lon": 5.82929
+      }
+    },
+    {
+      "id": "c040",
+      "repId": "carlini",
+      "name": "Distribution Lyon 1",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 45.71582,
+        "lon": 4.8146
+      }
+    },
+    {
+      "id": "c041",
+      "repId": "carlini",
+      "name": "Distribution Villeurbanne 2",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.8185,
+        "lon": 4.91772
+      }
+    },
+    {
+      "id": "c042",
+      "repId": "carlini",
+      "name": "Pieces Auto Saint-Etienne 3",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.43074,
+        "lon": 4.43153
+      }
+    },
+    {
+      "id": "c043",
+      "repId": "carlini",
+      "name": "Distribution Grenoble 4",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.20055,
+        "lon": 5.75629
+      }
+    },
+    {
+      "id": "c044",
+      "repId": "carlini",
+      "name": "Distribution Valence 5",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 44.91274,
+        "lon": 4.86154
+      }
+    },
+    {
+      "id": "c045",
+      "repId": "carlini",
+      "name": "Pieces Auto Chambery 6",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 45.55901,
+        "lon": 5.88144
+      }
+    },
+    {
+      "id": "c046",
+      "repId": "carlini",
+      "name": "Distribution Annecy 7",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.88736,
+        "lon": 6.17558
+      }
+    },
+    {
+      "id": "c047",
+      "repId": "carlini",
+      "name": "Distribution Bourg-en-Bresse 8",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 46.18813,
+        "lon": 5.17654
+      }
+    },
+    {
+      "id": "c048",
+      "repId": "carlini",
+      "name": "Pieces Auto Vienne 9",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.48008,
+        "lon": 4.84146
+      }
+    },
+    {
+      "id": "c049",
+      "repId": "carlini",
+      "name": "Distribution Roanne 10",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 46.06837,
+        "lon": 4.05427
+      }
+    },
+    {
+      "id": "c050",
+      "repId": "carlini",
+      "name": "Distribution Vinay 11",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 45.18623,
+        "lon": 5.36801
+      }
+    },
+    {
+      "id": "c051",
+      "repId": "carlini",
+      "name": "Pieces Auto Montelimar 12",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 44.60617,
+        "lon": 4.7424
+      }
+    },
+    {
+      "id": "c052",
+      "repId": "carlini",
+      "name": "Distribution Avignon 13",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.92009,
+        "lon": 4.76143
+      }
+    },
+    {
+      "id": "c053",
+      "repId": "carlini",
+      "name": "Distribution Aix-en-Provence 14",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.48523,
+        "lon": 5.41427
+      }
+    },
+    {
+      "id": "c054",
+      "repId": "carlini",
+      "name": "Pieces Auto Marseille 15",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.31418,
+        "lon": 5.33476
+      }
+    },
+    {
+      "id": "c055",
+      "repId": "carlini",
+      "name": "Distribution Toulon 16",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 43.07829,
+        "lon": 5.92707
+      }
+    },
+    {
+      "id": "c056",
+      "repId": "carlini",
+      "name": "Distribution Nice 17",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.68511,
+        "lon": 7.31176
+      }
+    },
+    {
+      "id": "c057",
+      "repId": "carlini",
+      "name": "Pieces Auto Nimes 18",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.79893,
+        "lon": 4.36302
+      }
+    },
+    {
+      "id": "c058",
+      "repId": "carlini",
+      "name": "Distribution Gap 19",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 44.58678,
+        "lon": 6.07033
+      }
+    },
+    {
+      "id": "c059",
+      "repId": "carlini",
+      "name": "Distribution Manosque 20",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.88207,
+        "lon": 5.78108
+      }
+    },
+    {
+      "id": "c060",
+      "repId": "carlini",
+      "name": "Pieces Auto Lyon 21",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 45.73819,
+        "lon": 4.82676
+      }
+    },
+    {
+      "id": "c061",
+      "repId": "carlini",
+      "name": "Distribution Villeurbanne 22",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.72559,
+        "lon": 4.88232
+      }
+    },
+    {
+      "id": "c062",
+      "repId": "carlini",
+      "name": "Distribution Saint-Etienne 23",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.41456,
+        "lon": 4.42613
+      }
+    },
+    {
+      "id": "i000",
+      "repId": "guine",
+      "name": "Quincaillerie d'Aix",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 46.2381,
+        "lon": 5.22546
+      }
+    },
+    {
+      "id": "i001",
+      "repId": "guine",
+      "name": "Vinay Materiel",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 45.47877,
+        "lon": 4.84994
+      }
+    },
+    {
+      "id": "i002",
+      "repId": "guine",
+      "name": "Intermat",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 46.01424,
+        "lon": 4.03881
+      }
+    },
+    {
+      "id": "i003",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Vinay 4",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 45.18035,
+        "lon": 5.44527
+      }
+    },
+    {
+      "id": "i004",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Montelimar 5",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 44.52217,
+        "lon": 4.70513
+      }
+    },
+    {
+      "id": "i005",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Avignon 6",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 43.9921,
+        "lon": 4.81203
+      }
+    },
+    {
+      "id": "i006",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Aix-en-Provence 7",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 43.57876,
+        "lon": 5.4377
+      }
+    },
+    {
+      "id": "i007",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Marseille 8",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 43.3366,
+        "lon": 5.3852
+      }
+    },
+    {
+      "id": "i008",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Toulon 9",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 43.15329,
+        "lon": 5.95247
+      }
+    },
+    {
+      "id": "i009",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Nice 10",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 43.70963,
+        "lon": 7.22129
+      }
+    },
+    {
+      "id": "i010",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Nimes 11",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 43.80779,
+        "lon": 4.39748
+      }
+    },
+    {
+      "id": "i011",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Gap 12",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 44.59938,
+        "lon": 6.12186
+      }
+    },
+    {
+      "id": "i012",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Manosque 13",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 43.81696,
+        "lon": 5.79899
+      }
+    },
+    {
+      "id": "i013",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Lyon 14",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 45.79395,
+        "lon": 4.84995
+      }
+    },
+    {
+      "id": "i014",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Villeurbanne 15",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 45.80338,
+        "lon": 4.893
+      }
+    },
+    {
+      "id": "i015",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Saint-Etienne 16",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 45.45517,
+        "lon": 4.4058
+      }
+    },
+    {
+      "id": "i016",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Grenoble 17",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 45.16533,
+        "lon": 5.76678
+      }
+    },
+    {
+      "id": "i017",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Valence 18",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 44.97903,
+        "lon": 4.84984
+      }
+    },
+    {
+      "id": "i018",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Chambery 19",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 45.61171,
+        "lon": 5.96398
+      }
+    },
+    {
+      "id": "i019",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Annecy 20",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 45.91604,
+        "lon": 6.08385
+      }
+    },
+    {
+      "id": "i020",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Bourg-en-Bresse 21",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 46.2449,
+        "lon": 5.18836
+      }
+    },
+    {
+      "id": "i021",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Vienne 22",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 45.57245,
+        "lon": 4.89122
+      }
+    },
+    {
+      "id": "i022",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Roanne 23",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 45.99605,
+        "lon": 4.03473
+      }
+    },
+    {
+      "id": "i023",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Vinay 24",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 45.22072,
+        "lon": 5.41522
+      }
+    },
+    {
+      "id": "i024",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Montelimar 25",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 44.58265,
+        "lon": 4.79275
+      }
+    },
+    {
+      "id": "i025",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Avignon 26",
+      "klass": "A",
+      "visitsYtd": 5,
+      "geo": {
+        "lat": 43.92115,
+        "lon": 4.75583
+      }
+    },
+    {
+      "id": "i026",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Aix-en-Provence 27",
+      "klass": "A",
+      "visitsYtd": 4,
+      "geo": {
+        "lat": 43.57194,
+        "lon": 5.39871
+      }
+    },
+    {
+      "id": "i027",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Marseille 28",
+      "klass": "A",
+      "visitsYtd": 3,
+      "geo": {
+        "lat": 43.33414,
+        "lon": 5.33139
+      }
+    },
+    {
+      "id": "i028",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Toulon 29",
+      "klass": "A",
+      "visitsYtd": 6,
+      "geo": {
+        "lat": 43.15519,
+        "lon": 5.9563
+      }
+    },
+    {
+      "id": "i029",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Nice 1",
+      "klass": "B",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 43.74799,
+        "lon": 7.26706
+      }
+    },
+    {
+      "id": "i030",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Nimes 2",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.87457,
+        "lon": 4.33027
+      }
+    },
+    {
+      "id": "i031",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Gap 3",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 44.57655,
+        "lon": 6.06246
+      }
+    },
+    {
+      "id": "i032",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Manosque 4",
+      "klass": "B",
+      "visitsYtd": 2,
+      "geo": {
+        "lat": 43.87248,
+        "lon": 5.81066
+      }
+    },
+    {
+      "id": "i033",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Lyon 5",
+      "klass": "B",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 45.76115,
+        "lon": 4.83834
+      }
+    },
+    {
+      "id": "i034",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Villeurbanne 6",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.72454,
+        "lon": 4.84362
+      }
+    },
+    {
+      "id": "i035",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Saint-Etienne 7",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.44915,
+        "lon": 4.38608
+      }
+    },
+    {
+      "id": "i036",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Grenoble 8",
+      "klass": "B",
+      "visitsYtd": 2,
+      "geo": {
+        "lat": 45.22497,
+        "lon": 5.73531
+      }
+    },
+    {
+      "id": "i037",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Valence 9",
+      "klass": "B",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 44.89728,
+        "lon": 4.87866
+      }
+    },
+    {
+      "id": "i038",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Chambery 10",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.59136,
+        "lon": 5.9201
+      }
+    },
+    {
+      "id": "i039",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Annecy 11",
+      "klass": "B",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.85026,
+        "lon": 6.16317
+      }
+    },
+    {
+      "id": "i040",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Bourg-en-Bresse 12",
+      "klass": "B",
+      "visitsYtd": 2,
+      "geo": {
+        "lat": 46.23776,
+        "lon": 5.18411
+      }
+    },
+    {
+      "id": "i041",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Vienne 13",
+      "klass": "B",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 45.52994,
+        "lon": 4.86262
+      }
+    },
+    {
+      "id": "i042",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Roanne 1",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 46.06874,
+        "lon": 4.04912
+      }
+    },
+    {
+      "id": "i043",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Vinay 2",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.18057,
+        "lon": 5.40697
+      }
+    },
+    {
+      "id": "i044",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Montelimar 3",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 44.60463,
+        "lon": 4.70951
+      }
+    },
+    {
+      "id": "i045",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Avignon 4",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.91075,
+        "lon": 4.8176
+      }
+    },
+    {
+      "id": "i046",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Aix-en-Provence 5",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.56823,
+        "lon": 5.44865
+      }
+    },
+    {
+      "id": "i047",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Marseille 6",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.2899,
+        "lon": 5.40558
+      }
+    },
+    {
+      "id": "i048",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Toulon 7",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 43.15186,
+        "lon": 5.88469
+      }
+    },
+    {
+      "id": "i049",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Nice 8",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.74833,
+        "lon": 7.23159
+      }
+    },
+    {
+      "id": "i050",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Nimes 9",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.81693,
+        "lon": 4.39374
+      }
+    },
+    {
+      "id": "i051",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Gap 10",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 44.55165,
+        "lon": 6.10923
+      }
+    },
+    {
+      "id": "i052",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Manosque 11",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 43.80004,
+        "lon": 5.82073
+      }
+    },
+    {
+      "id": "i053",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Lyon 12",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.73164,
+        "lon": 4.80063
+      }
+    },
+    {
+      "id": "i054",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Villeurbanne 13",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.77133,
+        "lon": 4.87406
+      }
+    },
+    {
+      "id": "i055",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Saint-Etienne 14",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.44389,
+        "lon": 4.42761
+      }
+    },
+    {
+      "id": "i056",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Grenoble 15",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 45.20955,
+        "lon": 5.67506
+      }
+    },
+    {
+      "id": "i057",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Valence 16",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 44.91458,
+        "lon": 4.89689
+      }
+    },
+    {
+      "id": "i058",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Chambery 17",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.56325,
+        "lon": 5.93936
+      }
+    },
+    {
+      "id": "i059",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Annecy 18",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.89762,
+        "lon": 6.08697
+      }
+    },
+    {
+      "id": "i060",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Bourg-en-Bresse 19",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 46.17954,
+        "lon": 5.26036
+      }
+    },
+    {
+      "id": "i061",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Vienne 20",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.51128,
+        "lon": 4.90117
+      }
+    },
+    {
+      "id": "i062",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Roanne 21",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 46.08858,
+        "lon": 4.08067
+      }
+    },
+    {
+      "id": "i063",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Vinay 22",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.22487,
+        "lon": 5.41925
+      }
+    },
+    {
+      "id": "i064",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Montelimar 23",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 44.53933,
+        "lon": 4.79128
+      }
+    },
+    {
+      "id": "i065",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Avignon 24",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.946,
+        "lon": 4.84664
+      }
+    },
+    {
+      "id": "i066",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Aix-en-Provence 25",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.51027,
+        "lon": 5.48415
+      }
+    },
+    {
+      "id": "i067",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Marseille 26",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.32518,
+        "lon": 5.3811
+      }
+    },
+    {
+      "id": "i068",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Toulon 27",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 43.11841,
+        "lon": 5.89207
+      }
+    },
+    {
+      "id": "i069",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Nice 28",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.7373,
+        "lon": 7.24822
+      }
+    },
+    {
+      "id": "i070",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Nimes 29",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 43.85291,
+        "lon": 4.32343
+      }
+    },
+    {
+      "id": "i071",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Gap 30",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 44.51766,
+        "lon": 6.04379
+      }
+    },
+    {
+      "id": "i072",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Manosque 31",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 43.8642,
+        "lon": 5.75107
+      }
+    },
+    {
+      "id": "i073",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Lyon 32",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.80419,
+        "lon": 4.8229
+      }
+    },
+    {
+      "id": "i074",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Villeurbanne 33",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.7795,
+        "lon": 4.87524
+      }
+    },
+    {
+      "id": "i075",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Saint-Etienne 34",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.45178,
+        "lon": 4.34655
+      }
+    },
+    {
+      "id": "i076",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Grenoble 35",
+      "klass": "C",
+      "visitsYtd": 1,
+      "geo": {
+        "lat": 45.17875,
+        "lon": 5.76812
+      }
+    },
+    {
+      "id": "i077",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Valence 36",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 44.90137,
+        "lon": 4.90783
+      }
+    },
+    {
+      "id": "i078",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Chambery 37",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.54727,
+        "lon": 5.89786
+      }
+    },
+    {
+      "id": "i079",
+      "repId": "guine",
+      "name": "Fournitures Industrielles Annecy 38",
+      "klass": "C",
+      "visitsYtd": 0,
+      "geo": {
+        "lat": 45.85152,
+        "lon": 6.08141
+      }
+    }
+  ],
+  "prospects": [
+    {
+      "id": "p000",
+      "name": "Garage Independant Villeurbanne 1",
+      "segment": "garage independant",
+      "segmentPriority": 9,
+      "geo": {
+        "lat": 45.81684,
+        "lon": 4.92318
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p001",
+      "name": "Carrosserie Valence 2",
+      "segment": "carrosserie",
+      "segmentPriority": 7,
+      "geo": {
+        "lat": 44.96351,
+        "lon": 4.92313
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p002",
+      "name": "Concession Bourg-en-Bresse 3",
+      "segment": "concession",
+      "segmentPriority": 5,
+      "geo": {
+        "lat": 46.25033,
+        "lon": 5.19145
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p003",
+      "name": "Poids Lourd Vinay 4",
+      "segment": "poids lourd",
+      "segmentPriority": 8,
+      "geo": {
+        "lat": 45.21562,
+        "lon": 5.40782
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p004",
+      "name": "Moto Et Cycle Aix-en-Provence 5",
+      "segment": "moto et cycle",
+      "segmentPriority": 6,
+      "geo": {
+        "lat": 43.53709,
+        "lon": 5.49119
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p005",
+      "name": "Atelier Industriel Nice 6",
+      "segment": "atelier industriel",
+      "segmentPriority": 8,
+      "geo": {
+        "lat": 43.73623,
+        "lon": 7.30885
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p006",
+      "name": "Logistique Manosque 7",
+      "segment": "logistique",
+      "segmentPriority": 4,
+      "geo": {
+        "lat": 43.79498,
+        "lon": 5.79846
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p007",
+      "name": "Aeronautique Saint-Etienne 8",
+      "segment": "aeronautique",
+      "segmentPriority": 3,
+      "geo": {
+        "lat": 45.45724,
+        "lon": 4.41172
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p008",
+      "name": "Naval Et Plaisance Chambery 9",
+      "segment": "naval et plaisance",
+      "segmentPriority": 3,
+      "geo": {
+        "lat": 45.57639,
+        "lon": 5.95093
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p009",
+      "name": "Garage Independant Vienne 10",
+      "segment": "garage independant",
+      "segmentPriority": 9,
+      "geo": {
+        "lat": 45.50589,
+        "lon": 4.91728
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p010",
+      "name": "Carrosserie Montelimar 11",
+      "segment": "carrosserie",
+      "segmentPriority": 7,
+      "geo": {
+        "lat": 44.54861,
+        "lon": 4.7599
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p011",
+      "name": "Concession Marseille 12",
+      "segment": "concession",
+      "segmentPriority": 5,
+      "geo": {
+        "lat": 43.33619,
+        "lon": 5.39016
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p012",
+      "name": "Poids Lourd Nimes 13",
+      "segment": "poids lourd",
+      "segmentPriority": 8,
+      "geo": {
+        "lat": 43.81767,
+        "lon": 4.33314
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p013",
+      "name": "Moto Et Cycle Lyon 14",
+      "segment": "moto et cycle",
+      "segmentPriority": 6,
+      "geo": {
+        "lat": 45.74666,
+        "lon": 4.84838
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p014",
+      "name": "Atelier Industriel Grenoble 15",
+      "segment": "atelier industriel",
+      "segmentPriority": 8,
+      "geo": {
+        "lat": 45.23814,
+        "lon": 5.7644
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p015",
+      "name": "Logistique Annecy 16",
+      "segment": "logistique",
+      "segmentPriority": 4,
+      "geo": {
+        "lat": 45.88922,
+        "lon": 6.11947
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p016",
+      "name": "Aeronautique Roanne 17",
+      "segment": "aeronautique",
+      "segmentPriority": 3,
+      "geo": {
+        "lat": 46.07175,
+        "lon": 4.04638
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p017",
+      "name": "Naval Et Plaisance Avignon 18",
+      "segment": "naval et plaisance",
+      "segmentPriority": 3,
+      "geo": {
+        "lat": 43.94046,
+        "lon": 4.75682
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p018",
+      "name": "Garage Independant Toulon 19",
+      "segment": "garage independant",
+      "segmentPriority": 9,
+      "geo": {
+        "lat": 43.09259,
+        "lon": 5.93202
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p019",
+      "name": "Carrosserie Gap 20",
+      "segment": "carrosserie",
+      "segmentPriority": 7,
+      "geo": {
+        "lat": 44.57873,
+        "lon": 6.09088
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p020",
+      "name": "Concession Villeurbanne 21",
+      "segment": "concession",
+      "segmentPriority": 5,
+      "geo": {
+        "lat": 45.75833,
+        "lon": 4.93531
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p021",
+      "name": "Poids Lourd Valence 22",
+      "segment": "poids lourd",
+      "segmentPriority": 8,
+      "geo": {
+        "lat": 44.94572,
+        "lon": 4.85801
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p022",
+      "name": "Moto Et Cycle Bourg-en-Bresse 23",
+      "segment": "moto et cycle",
+      "segmentPriority": 6,
+      "geo": {
+        "lat": 46.16177,
+        "lon": 5.27298
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p023",
+      "name": "Atelier Industriel Vinay 24",
+      "segment": "atelier industriel",
+      "segmentPriority": 8,
+      "geo": {
+        "lat": 45.25598,
+        "lon": 5.4503
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p024",
+      "name": "Logistique Aix-en-Provence 25",
+      "segment": "logistique",
+      "segmentPriority": 4,
+      "geo": {
+        "lat": 43.54008,
+        "lon": 5.42862
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p025",
+      "name": "Aeronautique Nice 26",
+      "segment": "aeronautique",
+      "segmentPriority": 3,
+      "geo": {
+        "lat": 43.66933,
+        "lon": 7.23779
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p026",
+      "name": "Naval Et Plaisance Manosque 27",
+      "segment": "naval et plaisance",
+      "segmentPriority": 3,
+      "geo": {
+        "lat": 43.80552,
+        "lon": 5.82612
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p027",
+      "name": "Garage Independant Saint-Etienne 28",
+      "segment": "garage independant",
+      "segmentPriority": 9,
+      "geo": {
+        "lat": 45.47896,
+        "lon": 4.41499
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p028",
+      "name": "Carrosserie Chambery 29",
+      "segment": "carrosserie",
+      "segmentPriority": 7,
+      "geo": {
+        "lat": 45.52947,
+        "lon": 5.89163
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p029",
+      "name": "Concession Vienne 30",
+      "segment": "concession",
+      "segmentPriority": 5,
+      "geo": {
+        "lat": 45.50552,
+        "lon": 4.91929
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p030",
+      "name": "Poids Lourd Montelimar 31",
+      "segment": "poids lourd",
+      "segmentPriority": 8,
+      "geo": {
+        "lat": 44.52433,
+        "lon": 4.77904
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p031",
+      "name": "Moto Et Cycle Marseille 32",
+      "segment": "moto et cycle",
+      "segmentPriority": 6,
+      "geo": {
+        "lat": 43.31457,
+        "lon": 5.37451
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p032",
+      "name": "Atelier Industriel Nimes 33",
+      "segment": "atelier industriel",
+      "segmentPriority": 8,
+      "geo": {
+        "lat": 43.88263,
+        "lon": 4.33633
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p033",
+      "name": "Logistique Lyon 34",
+      "segment": "logistique",
+      "segmentPriority": 4,
+      "geo": {
+        "lat": 45.76644,
+        "lon": 4.80145
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p034",
+      "name": "Aeronautique Grenoble 35",
+      "segment": "aeronautique",
+      "segmentPriority": 3,
+      "geo": {
+        "lat": 45.14818,
+        "lon": 5.67767
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p035",
+      "name": "Naval Et Plaisance Annecy 36",
+      "segment": "naval et plaisance",
+      "segmentPriority": 3,
+      "geo": {
+        "lat": 45.88085,
+        "lon": 6.09158
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p036",
+      "name": "Garage Independant Roanne 37",
+      "segment": "garage independant",
+      "segmentPriority": 9,
+      "geo": {
+        "lat": 45.99613,
+        "lon": 4.11725
+      },
+      "signal": "COFAQ"
+    },
+    {
+      "id": "p037",
+      "name": "Carrosserie Avignon 38",
+      "segment": "carrosserie",
+      "segmentPriority": 7,
+      "geo": {
+        "lat": 43.92821,
+        "lon": 4.84452
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p038",
+      "name": "Concession Toulon 39",
+      "segment": "concession",
+      "segmentPriority": 5,
+      "geo": {
+        "lat": 43.1444,
+        "lon": 5.95113
+      },
+      "signal": "registre activite"
+    },
+    {
+      "id": "p039",
+      "name": "Poids Lourd Gap 40",
+      "segment": "poids lourd",
+      "segmentPriority": 8,
+      "geo": {
+        "lat": 44.57492,
+        "lon": 6.12466
+      },
+      "signal": "COFAQ"
+    }
+  ],
+  "products": [
+    {
+      "ref": "outillage a main",
+      "family": "automotive"
+    },
+    {
+      "ref": "cliquets et douilles",
+      "family": "automotive"
+    },
+    {
+      "ref": "serrage dynamometrique",
+      "family": "automotive"
+    },
+    {
+      "ref": "outillage electroportatif",
+      "family": "automotive"
+    },
+    {
+      "ref": "outillage pneumatique",
+      "family": "automotive"
+    },
+    {
+      "ref": "extraction et calage",
+      "family": "automotive"
+    },
+    {
+      "ref": "diagnostic electronique",
+      "family": "automotive"
+    },
+    {
+      "ref": "distribution moteur",
+      "family": "automotive"
+    },
+    {
+      "ref": "embrayage et boite",
+      "family": "automotive"
+    },
+    {
+      "ref": "freinage",
+      "family": "automotive"
+    },
+    {
+      "ref": "suspension et direction",
+      "family": "automotive"
+    },
+    {
+      "ref": "climatisation",
+      "family": "automotive"
+    },
+    {
+      "ref": "batterie et charge",
+      "family": "automotive"
+    },
+    {
+      "ref": "eclairage atelier",
+      "family": "automotive"
+    },
+    {
+      "ref": "levage et calage",
+      "family": "automotive"
+    },
+    {
+      "ref": "vidange et fluides",
+      "family": "automotive"
+    },
+    {
+      "ref": "carrosserie et redressage",
+      "family": "automotive"
+    },
+    {
+      "ref": "peinture et preparation",
+      "family": "automotive"
+    },
+    {
+      "ref": "pneumatique et equilibrage",
+      "family": "automotive"
+    },
+    {
+      "ref": "moto et cycle",
+      "family": "automotive"
+    },
+    {
+      "ref": "poids lourd",
+      "family": "automotive"
+    },
+    {
+      "ref": "mobilier d atelier",
+      "family": "industry"
+    },
+    {
+      "ref": "rangement et servantes",
+      "family": "industry"
+    },
+    {
+      "ref": "etabli et plan de travail",
+      "family": "industry"
+    },
+    {
+      "ref": "protection individuelle",
+      "family": "industry"
+    },
+    {
+      "ref": "consommables atelier",
+      "family": "industry"
+    },
+    {
+      "ref": "mesure et controle",
+      "family": "industry"
+    },
+    {
+      "ref": "coupe et percage",
+      "family": "industry"
+    },
+    {
+      "ref": "soudure",
+      "family": "industry"
+    },
+    {
+      "ref": "hydraulique et pneumatique",
+      "family": "industry"
+    }
+  ]
+}

@@ -235,6 +235,60 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R2.3": [
+    { name: "the day is drivable, not just the four most overdue", clause: "S3.4, S2.1", run: () => {
+      // A territory of fifteen departments, S2.1. The two most overdue accounts
+      // are at opposite ends of it, which is the ordinary case and not a
+      // contrived one: cadence debt has nothing to do with geography.
+      const far = [
+        acct("lyon-a", "A", 0), acct("marseille-a", "A", 0),
+        acct("nice-a", "A", 0), acct("lyon-b", "A", 1),
+        acct("lyon-c", "A", 1), acct("lyon-d", "A", 2),
+      ] as unknown as { id: string; geo: { lat: number; lon: number } }[];
+      const at: Record<string, [number, number]> = {
+        "lyon-a": [45.76, 4.84], "marseille-a": [43.30, 5.37], "nice-a": [43.71, 7.26],
+        "lyon-b": [45.78, 4.87], "lyon-c": [45.73, 4.81], "lyon-d": [45.80, 4.90],
+      };
+      for (const a of far) a.geo = { lat: at[a.id]![0], lon: at[a.id]![1] };
+
+      const cluster = I.clusterDayCandidates(far as never, 4);
+      eq(cluster.accounts.length, 4, "the day was not filled");
+      // Every stop within a radius somebody can drive between visits.
+      const ids = cluster.accounts.map((a: { id: string }) => a.id);
+      ok(!ids.includes("marseille-a") && !ids.includes("nice-a"),
+        `the day crosses the territory: ${ids.join(", ")}`);
+      ok(cluster.radiusKm <= 120, "the radius grew past anything drivable in a day");
+    }},
+    { name: "cadence still decides what the day is anchored on", clause: "R1.3", run: () => {
+      // The cluster must not become "the four nearest accounts". The most
+      // overdue account anchors it, and the ranking is what puts it first.
+      const near = ["p", "q", "r", "s", "t"].map((id, i) => {
+        const a = acct(id, "A", i) as unknown as { geo: { lat: number; lon: number } };
+        a.geo = { lat: 45.76 + i * 0.01, lon: 4.84 + i * 0.01 };
+        return a;
+      });
+      const cluster = I.clusterDayCandidates(near as never, 3);
+      eq(cluster.accounts[0].id, "p", "the day was not anchored on the most overdue account");
+    }},
+    { name: "a sparse territory says so rather than reaching across it", clause: "S3.4", run: () => {
+      const lonely = ["one", "two"].map((id, i) => {
+        const a = acct(id, "A", 0) as unknown as { geo: { lat: number; lon: number } };
+        a.geo = { lat: 45.76 + i * 4, lon: 4.84 + i * 4 };   // hundreds of km apart
+        return a;
+      });
+      const cluster = I.clusterDayCandidates(lonely as never, 4);
+      ok(cluster.shortOfTarget, "a day that could not be filled reported no shortfall");
+      ok(cluster.accounts.length < 4, "it filled the day by driving across the region anyway");
+    }},
+    { name: "an account with no geocode cannot be clustered", clause: "R2.2", run: () => {
+      // The helper gives every account a position, so it has to be taken away
+      // here: an account without one cannot be sequenced and must not be
+      // silently placed somewhere convenient.
+      const blind = { ...acct("nogeo", "A", 0) } as Record<string, unknown>;
+      delete blind["geo"];
+      const cluster = I.clusterDayCandidates([blind] as never, 4);
+      eq(cluster.accounts.length, 0, "an account with no position was placed in a day");
+      ok(cluster.shortOfTarget, "and the shortfall was not reported");
+    }},
     { name: "the day is a clock, and it starts where the representative is", clause: "S6.1.1", run: () => {
       const stops = [stop("a", 45.76, 4.84, 45), stop("b", 45.70, 4.90, 45), stop("c", 45.80, 4.78, 45)];
       const m = I.durationMatrix(stops.map((s: { geo: unknown }) => s.geo));
@@ -357,8 +411,10 @@ export const GATES: Record<string, Assertion[]> = {
       eq(out.map((p) => p.id), ["p2"], "an existing customer was offered as a prospect");
     }},
     { name: "a prospect matching a client by name is dropped", clause: "S9.3", run: () => {
-      const out = I.dedupeAgainstBook([{ id: "x", name: " Garage Dupont " }],
-                                      [{ id: "acc-9", name: "garage dupont" }]);
+      // The same business, written differently on each side: the prospect list
+      // and the book will not agree on case or padding, S9.3.
+      const out = I.dedupeAgainstBook([{ id: "x", name: " Technic Pieces Auto " }],
+                                      [{ id: "acc-9", name: "technic pieces auto" }]);
       eq(out.length, 0, "a known reseller was not recognised as a client");
     }},
     { name: "a genuine prospect survives", clause: "S9.3", run: () => {
@@ -560,8 +616,8 @@ export const GATES: Record<string, Assertion[]> = {
   "R4.3.a": [
     { name: "what the representative said reaches the note", clause: "S6.2.1", run: () => {
       const note = I.extractNote(
-        "Visite chez Garage Dupont, tres interesse par la gamme freinage, objection sur le prix.",
-        { accountId: "a1", accountName: "Garage Dupont", today: "2026-08-06" });
+        "Visite chez Technic Pieces Auto, tres interesse par la gamme freinage, objection sur le prix.",
+        { accountId: "a1", accountName: "Technic Pieces Auto", today: "2026-08-06" });
       ok(note.gammesEtProduitsDiscutes.some((g) => /freinage/i.test(g)),
         "the range discussed did not reach the note");
       ok(note.objectionsSoulevees.some((o) => /prix/i.test(o)),
@@ -570,8 +626,8 @@ export const GATES: Record<string, Assertion[]> = {
     }},
     { name: "the account is carried from the book, not from the transcript", clause: "S6.2.2", run: () => {
       const note = I.extractNote("Tout va bien",
-        { accountId: "a1", accountName: "Garage Dupont", today: "2026-08-06" });
-      eq(note.compte, "Garage Dupont", "the account did not come from context");
+        { accountId: "a1", accountName: "Technic Pieces Auto", today: "2026-08-06" });
+      eq(note.compte, "Technic Pieces Auto", "the account did not come from context");
     }},
     { name: "the note is emitted in the locked ProClient field order", clause: "S6.2.1", run: () => {
       const note = I.extractNote("Rencontre M Dupont, acheteur. Gamme cle dynamometrique.",
@@ -782,8 +838,8 @@ export const GATES: Record<string, Assertion[]> = {
       // The due date is the only part of "dans trois jours" that matters, and
       // it was parsed and then dropped: the reference carried neither the
       // title nor the date, so the task arrived with nothing on it.
-      const t = I.createTask("rep-1", { title: "Relancer Garage Dupont", dueAt: TODAY });
-      eq(t.title, "Relancer Garage Dupont", "the task keeps its title");
+      const t = I.createTask("rep-1", { title: "Relancer Technic Pieces Auto", dueAt: TODAY });
+      eq(t.title, "Relancer Technic Pieces Auto", "the task keeps its title");
       eq(t.dueAt, TODAY, "the task keeps its due date");
       throws(() => I.createTask("rep-1", { title: "   ", dueAt: TODAY }), "an empty task was created");
     }},

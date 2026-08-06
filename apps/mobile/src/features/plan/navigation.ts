@@ -54,10 +54,9 @@ const coord = (g: Geo) => `${g.lat.toFixed(6)},${g.lon.toFixed(6)}`;
 /**
  * Directions to one stop.
  *
- * The destination is given as a coordinate with the business name as the label,
- * rather than as a name to be searched: a search for "Garage Dupont" near Lyon
- * can find the wrong Garage Dupont, and the coordinate is the thing the plan
- * was actually built on.
+ * The destination is a coordinate rather than a name to be searched. A search
+ * for a distributor's name across a territory of fifteen departments can find
+ * the wrong one, and the coordinate is what the plan was actually built on.
  */
 export function directionsTo(destination: Geo, origin?: Geo, label?: string): string {
   const params = new URLSearchParams({

@@ -59,11 +59,11 @@ async function main() {
     e instanceof NoRecogniserConfigured, true); }
 
   // The happy path.
-  const ok = double({ text: "Visite chez Garage Dupont, gamme freinage." });
+  const ok = double({ text: "Visite chez Technic Pieces Auto, gamme freinage." });
   const p1 = await listen(ok.server);
   process.env["ASR_URL"] = `http://127.0.0.1:${p1}`;
   const r = await transcribe(audio, "audio/webm", 1000, clock);
-  check("the recognised text is returned unchanged", r.text, "Visite chez Garage Dupont, gamme freinage.");
+  check("the recognised text is returned unchanged", r.text, "Visite chez Technic Pieces Auto, gamme freinage.");
   check("the audio actually reached the recogniser", ok.seen().bytes > audio.byteLength, true);
   check("French is requested, not guessed at", ok.seen().lang, "fr");
   check("the elapsed time is measured, for R38's budget", r.elapsedMs > 0, true);
