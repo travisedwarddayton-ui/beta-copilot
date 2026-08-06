@@ -268,7 +268,7 @@ roster is corrected: the sector representatives are Guine and Carlini.</p>
 
 ARCH = """
 <h2>Architecture, layers and the credential boundary</h2>
-<p class="lead">Reasoning and execution are separated on purpose. <b>Claude reasons, n8n
+<p class="lead">Reasoning and execution are separated on purpose. <b>Claude reasons, the outbound service
 executes and holds every credential, and the browser holds none.</b> Every external action passes a
 one tap human approval gate. This is what makes the approval gate testable rather than a promise in
 prose.</p>
@@ -283,7 +283,7 @@ prose.</p>
     French drafting. Holds no credential and performs no send. Grounding rule is absolute: no
     product, price, reference, stock status, equivalence, promotion or document is ever fabricated,
     and missing data is stated plainly.</div></div>
-  <div class="layer"><div class="nm">n8n<span>Execution substrate</span></div>
+  <div class="layer"><div class="nm">the outbound service<span>Execution substrate</span></div>
     <div class="bd">Holds the credentials, performs the sends and the writes. Workflows live in the
     dedicated Beta project folder and are exported as version controlled JSON with declared inputs,
     outputs, grounding adapters and marked production swap points, each with a local
@@ -316,7 +316,7 @@ to accommodate later, it decides the hosting of every component that touches cli
     not acceptable for anything carrying Beta client data.</p></div>
   <div class="box on"><span class="tag">Production target</span>
     <div class="t">European by design</div>
-    <p>European Union hosted application and orchestration, a dedicated European n8n host at pilot
+    <p>European Union hosted application and orchestration, a dedicated European outbound service at pilot
     go live, European resident inference endpoints for the reasoning layer, and European hosted
     transcription and speech synthesis.</p></div>
 </div>
@@ -334,12 +334,12 @@ marked</span></h3>
   <li>The sending credential moves to Microsoft Graph.</li>
   <li>Routing moves from the demonstration provider to the self hosted routing engine.</li>
   <li>The voice stack moves to European hosted providers.</li>
-  <li>The n8n host moves from the shared plan to the dedicated European host, which also retires the
+  <li>The outbound service moves from the shared plan to the dedicated European host, which also retires the
   webhook token workaround below.</li>
   <li>The ProClient write back connector replaces manual paste.</li>
 </ul>
 <div class="seam"><div class="t">Recorded workarounds, both with an owner</div>
-  The webhook token is stored in node because the current shared n8n plan carries no environment
+  The webhook token is stored in node because the current shared the outbound service plan carries no environment
   variables. It resolves on the dedicated host. The exposed token identified earlier is rotated
   before the IT meeting, and that rotation is a precondition of the access conversation, not a
   cleanup task after it.</div>
@@ -542,7 +542,7 @@ SOR = """
     against the read only fallback. Graph scopes widen as agreed. Verification that ProClient can
     accept automated notes at all is the first task of the spike.</p></div>
 </div>
-<h2>n8n workflows</h2>
+<h2>the outbound service workflows</h2>
 <table>
   <tr><th style="width:38mm">Workflow</th><th>Contract</th></tr>
   <tr><td><b>intent route</b></td><td>The spine. Classifies and dispatches every voice
@@ -694,7 +694,7 @@ FOOT = """
   deadline from the business development call of the same morning. Nothing here is inferred from an
   earlier deliverable of mine. Where the specification and the call disagree, the disagreement is
   printed rather than resolved: the two scope seams under the scope boundary
-  and the briefing generator under the n8n workflows are open, and Rafael's written cut of the required items had not arrived at the time of
+  and the briefing generator under the outbound service workflows are open, and Rafael's written cut of the required items had not arrived at the time of
   writing.<br><br>
   <b>Classification.</b> Confidential, internal working document. Beta France engagement,
   Bartholdi Labs.

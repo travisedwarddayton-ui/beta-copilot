@@ -446,7 +446,7 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R7.3": [
-    { name: "n8n refuses a payload with no approval id", clause: "S11.6, design section 10", run: () => {
+    { name: "the outbound service refuses a payload with no approval id", clause: "S11.6, design section 10", run: () => {
       throws(() => I.execute({ intent: "service_memo", body: "x", requiresApproval: true }),
         "an unapproved payload executed");
     }},

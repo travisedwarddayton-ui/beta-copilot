@@ -1,6 +1,6 @@
 /**
  * Module map for the version one build, in the stack Travis named: Node and
- * React with TypeScript, a Fastify BFF, and n8n retained as the execution
+ * React with TypeScript, a Fastify BFF, and a small Node outbound service as the execution
  * substrate per ADR 4.
  *
  * This file is the bridge the verification actually checks. A requirement in
@@ -13,11 +13,11 @@
  *   bff      holds one identity, its own Entra app registration, and may not send
  *   graph    reasons; decides nothing that touches the outside world
  *   adapter  reads; phase one writes only to SharePoint
- *   n8n      holds the sending credentials; refuses a payload with no approval id
+ *   outbound holds the sending credentials; refuses a payload with no approval id
  *   ops      build and operations, not runtime
  */
 
-export type Layer = "pwa" | "bff" | "graph" | "adapter" | "n8n" | "ops";
+export type Layer = "pwa" | "bff" | "graph" | "adapter" | "outbound" | "ops";
 
 export interface ModuleSpec {
   id: string;
@@ -303,16 +303,28 @@ export const MODULES: ModuleSpec[] = [
     },
   },
 
-  // ------------------------------------------------------------------ n8n --
-  // n8n/send-approved-email was here. Removed: the requirement tree shows no
+  // ------------------------------------------------------------- outbound --
+  // Was n8n. Version one needs exactly one outbound path, the customer service
+  // memo, and it is synchronous: a representative taps approve and the memo
+  // goes. n8n is a workflow engine built for scheduled and webhook driven batch
+  // orchestration, so version one was carrying an engine, a licence, a
+  // dedicated host and a JSON in version control discipline to serve one call.
+  // Replaced by a small Node service in the same language as the rest.
+  //
+  // The credential boundary is unchanged and is the reason this is its own
+  // deployable rather than a function inside the BFF: the sending credential
+  // stays out of the process that serves interactive requests, and the browser,
+  // the graphs and the adapters still may never hold one.
+  //
+  // n8n/send-approved-email was here too. Removed earlier: the tree shows no
   // leaf claiming it, because nothing in the written scope asks the SYSTEM to
   // send the recap email. S6.1.5 puts the send with the representative in the
   // evening ritual. Keeping an unused outbound workflow would widen the
   // credential surface for no requirement.
   {
-    id: "n8n/service-memo",
-    layer: "n8n",
-    path: "workflows/service_memo.json",
+    id: "outbound/service-memo",
+    layer: "outbound",
+    path: "services/outbound/src/service-memo.ts",
     outbound: true,
     exports: {
       execute: "(payload: ActionEnvelope & { approvalId: ApprovalId }) => Promise<void>",
@@ -396,7 +408,7 @@ export const MODULE_BY_ID = new Map(MODULES.map((m) => [m.id, m]));
  */
 export const LAYER_RULES = {
   /** Only these layers may cause an action outside the system. */
-  outboundLayers: new Set<Layer>(["n8n"]),
+  outboundLayers: new Set<Layer>(["outbound"]),
   /** The browser may never hold a credential, so it may never be outbound. */
   neverOutbound: new Set<Layer>(["pwa", "graph", "adapter"]),
 } as const;

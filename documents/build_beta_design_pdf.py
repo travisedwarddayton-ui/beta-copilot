@@ -12,8 +12,7 @@ deliverable of mine:
 
     Rafael Zamora Riesco, email of 5 August 2026 16:13 CEST, subject
     "Beta Tools, inputs needed for your estimate", to travis.dayton@
-    realtimedata.ai, copying Thomas and Yves. Read through Proton Bridge,
-    Folders/RealTimeData UID 1368. AUTHORITATIVE ON SCOPE.
+    realtimedata.ai, copying Thomas and Yves. AUTHORITATIVE ON SCOPE.
 
     ~/Downloads/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx
         Version 2.0, Yves Cabanac. AUTHORITATIVE ON BEHAVIOUR.
@@ -159,7 +158,7 @@ INTRO = """
 <p class="lead">This document is the build contract for version one. It fixes the requirement
 baseline and traces every requirement to a component and a test, records the decisions that are
 expensive to reverse, and specifies the planner, the voice loop, the data contracts and the API
-surface at the level a developer implements from. <b>Three deployables plus the existing n8n
+surface at the level a developer implements from. <b>Three deployables plus the existing the outbound service
 substrate, hosted on Azure, reasoning in a LangGraph service, credentials never in the browser.</b>
 Sections 9 to 11 answer the three questions Rafael asked in writing: intellectual property,
 cybersecurity and data sovereignty, with the run cost model that goes under the price.</p>
@@ -176,11 +175,11 @@ it is an assumption, and section 1.3 lists those separately rather than mixing t
 <table>
   <tr><th style="width:14mm">Key</th><th>Source</th><th style="width:38mm">Authority</th></tr>
   <tr><td class="n">E1 to E4</td><td>Rafael Zamora Riesco, email of 5 August 2026 16:13 CEST, numbered
-      sections 1 to 4. Read through Proton Bridge, Folders/RealTimeData UID 1368.</td>
+      sections 1 to 4.</td>
       <td><b>Scope. Supersedes everything.</b></td></tr>
   <tr><td class="n">S n.n</td><td>Complete project specification version 2.0 of 3 August 2026, section
       numbers as printed in that document.</td><td>Behaviour, data, constraints</td></tr>
-  <tr><td class="n">T:line</td><td>Call transcript of 5 August 2026 13:16 to 13:29 CEST, line numbers as
+  <tr><td class="n">T:line</td><td>conversation of 5 August 2026 13:16 to 13:29 CEST, line numbers as
       recorded.</td><td>Intent only, superseded by E where they differ</td></tr>
 </table>
 
@@ -234,7 +233,7 @@ it is an assumption, and section 1.3 lists those separately rather than mixing t
   <tr><td class="n">R5.1</td><td>Recap email drafted into the representative's own mailbox</td>
       <td class="n">E1, S6.2.2</td><td>stated</td><td>bff.graph</td><td>T1, T5</td></tr>
   <tr><td class="n">R5.2</td><td>Never sent in the representative's name without the approval</td>
-      <td class="n">S6.1.5, S11.6</td><td>stated</td><td>approval ledger, n8n</td><td>T1</td></tr>
+      <td class="n">S6.1.5, S11.6</td><td>stated</td><td>approval ledger, the outbound service</td><td>T1</td></tr>
   <tr><td class="n">R5.3</td><td>Formal professional French, no dash or hyphen characters</td>
       <td class="n">S1.3, S11.1</td><td>stated</td><td>graph draft nodes</td><td>T2</td></tr>
 
@@ -350,7 +349,7 @@ ARCH = """
 <h2><span class="num">2</span> Architecture</h2>
 <p>Four processes. The split is drawn on two lines: <b>who may hold a credential</b>, and <b>what is
 deterministic</b>. The browser holds nothing, the reasoning service decides nothing that touches the
-outside world, and n8n performs every outbound action behind an approval.</p>
+outside world, and the outbound service performs every outbound action behind an approval.</p>
 <pre class="code">  Representative phone
         |
   [1] PWA   React, Vite, TypeScript, service worker, IndexedDB queue
@@ -361,7 +360,7 @@ outside world, and n8n performs every outbound action behind an approval.</p>
         |                       |
         |  internal             |  internal
         v                       v
-  [3] REASONING                [4] n8n
+  [3] REASONING                [4] the outbound service
       Python, FastAPI,             Execution substrate. Holds the sending
       LangGraph, Postgres          credentials. Send approved email,
       checkpointer.                memo to customer service, intent route.
@@ -386,7 +385,7 @@ outside world, and n8n performs every outbound action behind an approval.</p>
       <td>No secrets in the bundle</td></tr>
   <tr><td>BFF</td><td>Container Apps</td><td>Scale to zero out of hours</td></tr>
   <tr><td>Reasoning service</td><td>Container Apps</td><td>Internal ingress only</td></tr>
-  <tr><td>n8n</td><td>Container Apps, dedicated instance</td><td>Retires the shared plan and the
+  <tr><td>the outbound service</td><td>Container Apps, dedicated instance</td><td>Retires the shared plan and the
       webhook token workaround</td></tr>
   <tr><td>Graph state, approvals, audit</td><td>Database for PostgreSQL flexible server</td>
       <td>LangGraph checkpointer and the approval ledger</td></tr>
@@ -420,12 +419,12 @@ ADRS = """
   resumability, and one place where the no fabrication gate lives. Python rather than the TypeScript port,
   because the existing template library is Python and template reuse is worth more than one language
   across the stack.</p></div>
-<div class="adr"><div class="h"><span class="id">4</span><span class="t">n8n is retained as the execution
+<div class="adr"><div class="h"><span class="id">4</span><span class="t">the outbound service is retained as the execution
   substrate for version one</span><span class="v">Accepted, with exit</span></div>
   <p>It is built, it holds the credentials today, the approval gate tests are written against it, and it
   gives Yves a low code surface for the customer service memo. On Azure with Key Vault and managed
   identity the credential argument weakens, so the exit is recorded now: when Graph sending moves to the
-  application registration, n8n keeps only the memo path and is reviewed at industrialisation. Do not add
+  application registration, the outbound service keeps only the memo path and is reviewed at industrialisation. Do not add
   new logic to it in the meantime.</p></div>
 <div class="adr"><div class="h"><span class="id">5</span><span class="t">Exact tour ordering, no solver
   dependency, self hosted matrix</span><span class="v">Accepted</span></div>
@@ -510,7 +509,7 @@ listening --SILENCE(adaptive)-&gt; thinking
 listening --CANCEL----------&gt; idle
 thinking  --INTENT_OK-------&gt; speaking
 thinking  --NEEDS_CONFIRM---&gt; confirm        <span class="c"># any external action</span>
-confirm   --APPROVE---------&gt; speaking       <span class="c"># one tap, then n8n executes</span>
+confirm   --APPROVE---------&gt; speaking       <span class="c"># one tap, then the outbound service executes</span>
 confirm   --REJECT----------&gt; idle
 speaking  --AUDIO_ENDED-----&gt; idle           <span class="c"># ONLY here may the mic reopen</span>
 speaking  --BARGE_IN--------&gt; listening      <span class="c"># echo cancellation on</span>
@@ -572,7 +571,7 @@ guessed, which is the specification's rule expressed as control flow rather than
 intents: order_status | service_memo | client_email | task | appointment | manager_message
 fallback: unresolvable requests create a follow up task. Nothing dead ends.</pre>
 <p><span class="mono">build_action</span> emits a typed action envelope. <span class="mono">execute</span>
-never runs without an approval identifier issued by the BFF, and n8n rejects a payload that does not carry
+never runs without an approval identifier issued by the BFF, and the outbound service rejects a payload that does not carry
 one. That is the approval gate as an invariant of the wire format, not a promise in a system prompt.</p>
 """
 
@@ -681,7 +680,7 @@ FLOWS = """
     the account, and builds a typed action envelope.</div></div>
   <div class="st"><span class="i">3</span><div>BFF issues an approval identifier and shows the one tap
     confirmation with the resolved entity spelled out.</div></div>
-  <div class="st"><span class="i">4</span><div>On approval, n8n executes with the approval identifier
+  <div class="st"><span class="i">4</span><div>On approval, the outbound service executes with the approval identifier
     attached. Without one it refuses the payload.</div></div>
   <div class="st"><span class="i">5</span><div>Audit row written: actor, approval identifier, payload hash,
     outcome. This is the artifact the IT director will ask to see.</div></div>
@@ -739,14 +738,14 @@ the omission is the point:</p>
 <h3>Controls</h3>
 <ul>
   <li><b>Approval gate as an invariant.</b> Every outbound action requires an approval identifier issued
-  server side and bound to the payload hash. n8n rejects any payload without one, so the gate cannot be
+  server side and bound to the payload hash. the outbound service rejects any payload without one, so the gate cannot be
   bypassed by a bug in the front end.</li>
   <li><b>Tenant and representative isolation.</b> Every read is scoped by the representative identifier
   taken from the token, never from the request. Cross representative access is not a permission check that
   can be forgotten; there is no code path that accepts the alternative.</li>
   <li><b>Credential custody.</b> Key Vault plus managed identity. No secret in an image, an environment
   variable or the browser bundle. The exposed webhook token is rotated before the IT meeting and the
-  dedicated n8n host retires the workaround that made it necessary.</li>
+  dedicated outbound service retires the workaround that made it necessary.</li>
   <li><b>Audit.</b> Append only ledger of actor, action type, approval identifier, payload hash, target and
   outcome, retained and queryable. This is the evidence pack for the day ninety conversation as much as it
   is a control.</li>
@@ -877,13 +876,13 @@ TESTS = """
 <table>
   <tr><th style="width:10mm">Step</th><th>Work</th><th style="width:30mm">Gate to pass</th></tr>
   <tr><td class="n">0</td><td>Walking skeleton: PWA shell with Entra login, BFF health, one adapter on sample
-      data, one graph, one n8n workflow, all deployed to Azure.</td><td>End to end trace visible</td></tr>
+      data, one graph, one the outbound service workflow, all deployed to Azure.</td><td>End to end trace visible</td></tr>
   <tr><td class="n">1</td><td>Voice loop hardened against T6 on the representatives' actual phone model,
       before anything else is built on top of it.</td><td>T6 on target device</td></tr>
   <tr><td class="n">2</td><td>Debrief graph, note contract and provenance, SharePoint holding pattern.</td>
       <td>T2, T3</td></tr>
   <tr><td class="n">3</td><td>Planner, OSRM matrix, injection logging, Outlook two way sync.</td><td>T4, T5</td></tr>
-  <tr><td class="n">4</td><td>Action graph, approval ledger, n8n execution paths, audit.</td><td>T1, T8</td></tr>
+  <tr><td class="n">4</td><td>Action graph, approval ledger, the outbound service execution paths, audit.</td><td>T1, T8</td></tr>
   <tr><td class="n">5</td><td>Offline queue, morning cache, load harness, European stack cutover with latency
       instrumented.</td><td>T7, T9, budget held</td></tr>
 </table>
@@ -935,7 +934,7 @@ GATE = """
   <tr><td><b>7 Operationalisation</b></td><td>Deployed on the client's own Azure from step 0, latency and approval
       audit instrumented, workflows exported as version controlled JSON, every production swap point marked.</td></tr>
   <tr><td><b>8 Microservice</b></td><td>Four independently deployable processes with explicit contracts: the PWA,
-      the BFF, the reasoning service and n8n.</td></tr>
+      the BFF, the reasoning service and the outbound service.</td></tr>
 </table>
 <h3>Open questions that need an answer, not an assumption</h3>
 <ul>

@@ -14,7 +14,7 @@ Primary sources, in order of authority, matching the evidence keys the tree uses
             the authority. Where it and any other source disagree, it wins.
     E1..E4  Rafael Zamora Riesco, email of 5 August 2026 16:13 CEST.
     S n.n   Complete project specification v2.0 of 3 August 2026, Yves Cabanac.
-    T:line  Call transcript of 5 August 2026 13:16 to 13:29 CEST.
+    T:line  conversation of 5 August 2026 13:16 to 13:29 CEST.
     W n     Beta Proposal group thread, 5 August 2026, captured at 23:24 CEST.
             Yves Cabanac, Francois Hoehlinger and Rafael Zamora. The requests
             this revision answers: the conceptual target architecture, the
@@ -215,7 +215,7 @@ ROLES = [
     ("Back end and integration",
      ["Identity and adapter foundation", "ProClient write back connector",
       "Microsoft 365 and the voice actions"],
-     "The BFF, adapters, Graph, the connector, n8n, the voice actions, the approval ledger and "
+     "The BFF, adapters, Graph, the connector, the outbound service, the voice actions, the approval ledger and "
      "audit."),
     ("Reasoning, LangGraph", ["Planner: cadence, route, injection"],
      "The two graphs that carry version one, grounding verification, the French date and copy rules."),
@@ -619,7 +619,7 @@ def graph_action():
         p.append(arrow(90, 113, 124, yy + 15))
         p.append(arrow(258, yy + 15, 292, 113))
     p.append(gnode(294, 96, 86, 34, "approval", "R5.2.a", "gate"))
-    p.append(gnode(412, 58, 100, 32, "n8n outbound", "R7.3", "out"))
+    p.append(gnode(412, 58, 100, 32, "the outbound service outbound", "R7.3", "out"))
     p.append(gnode(412, 134, 100, 32, "fallback task", "R12.1.a", "fail"))
     p.append(gnode(556, 96, 100, 34, "audit row", "X7.a", "gate"))
     p.append(arrow(380, 106, 410, 76, "approved"))
@@ -678,7 +678,7 @@ def dataflow():
         p.append(gnode(570, yy, 134, 40, t, r, "out"))
         p.append(arrow(546, 118, 568, yy + 20))
     p.append(arrow(570, 44, 548, 108, "deltas back", dashed=True))
-    p.append(gnode(570, 226, 134, 34, "customer service|via n8n", "R7.3", "out"))
+    p.append(gnode(570, 226, 134, 34, "customer service|vian outbound service", "R7.3", "out"))
     p.append(arrow(546, 130, 568, 240, "approved memo"))
     p.append(arrow(426, 130, 460, 130))
     p.append('<defs><marker id="ahr" markerWidth="7" markerHeight="7" refX="6.5" refY="2.6" '
@@ -844,6 +844,9 @@ conversation and for the meeting of 27 or 28 August. Each says where it is argue
   <tr><td>Warranty and security fix commitments</td><td>Framing</td>
       <td>Phase F. P15 grants three months of correction and P9 and P15 both promise fixes without
       delay. The Run sizing is against the twenty four business hour response.</td></tr>
+  <tr><td><b>What makes an account A, B or C</b></td><td>Beta, framing interviews</td>
+      <td>Phase B. The rates and the counts are in S3.4, the rule is in no source. The class arrives
+      from the client book and the whole cadence engine inherits it.</td></tr>
   <tr><td><b>Fixed appointments and the drive home</b></td><td>Framing</td>
       <td>Phase A, beside H5. A stop carries no time so the optimiser can move an appointment the
       customer fixed, and the tour is an open path so the return leg is not costed.</td></tr>
@@ -1566,6 +1569,23 @@ carries. Foundation and assurance are owned by neither use case and required by 
 the row to watch:</b> those nodes are built and gated because the proposal sells them, and the written
 scope excludes them, so they must never be counted inside a version one estimate. The gate fails if one
 of them appears beneath UC1 or UC2.</p>
+<div class="seam"><div class="t">Nothing tells us what makes an account A, B or C</div>
+  The cadence engine is the first half of UC1 and every number it produces depends on the class. The
+  sources give the rates and the counts and never the rule. S3.4 sets eleven visits a year for A, four
+  for B and two for C, and counts the pilot book at twenty eight A, twelve B and twenty three C for one
+  sector and twenty nine, thirteen and thirty eight for the other. P6 sells a cadence engine by
+  customer class. <b>No source anywhere says what puts an account in a class.</b> Revenue is the usual
+  answer and it is a guess, which is why it is not written here.<br>
+  The architecture handles this correctly and deliberately: the class is an input. It arrives on the
+  account from the client book at node X2.a, and nothing in the tree computes or overrides it. That is
+  the right call, because a classification rule invented by us would be a commercial decision wearing
+  an algorithm.<br>
+  <b>It still has to be asked, because the plan inherits whatever the rule is.</b> If the book is
+  classified on last year's revenue, the engine will faithfully protect a cadence built on a stale
+  view, and the day ninety numbers will measure our obedience to it rather than the value of the
+  product. One question at the framing interviews: what makes an account A, and when was it last
+  reviewed.</div>
+
 <h3>Business capabilities</h3>
 <div class="grid3">
   <div class="box"><div class="t">Cadence management</div><p>Who is owed a visit and how badly.
@@ -1719,7 +1739,7 @@ representative's own delegated scope rather than by a service account.</p>
       <td>Read, reconciled back into the plan</td><td>Personal</td><td>R10.2.a</td></tr>
   <tr><td class="n">12</td><td>BFF to SharePoint</td><td>The note, until the connector exists</td>
       <td>Write</td><td>Commercial</td><td>R4.7.a</td></tr>
-  <tr><td class="n">13</td><td>n8n to customer service</td><td>The approved memo</td>
+  <tr><td class="n">13</td><td>the outbound service to customer service</td><td>The approved memo</td>
       <td>Outbound, refused without a bound approval</td><td>Commercial</td><td>R7.3</td></tr>
   <tr><td class="n">14</td><td>Reasoning to the inference endpoint</td><td>Prompt and context</td>
       <td>Read and write, European resident, metered per subsidiary</td><td>Commercial</td>
@@ -1744,7 +1764,7 @@ assessment is run with the Beta DPO and node R24 refuses to process a purpose th
 agreed register, which is the register itself acting as a control rather than a filing cabinet.</p>
 <h3>Application architecture</h3>
 <p class="mono">PWA (React, Vite) &rarr; BFF (Node, Fastify) &rarr; reasoning service (LangGraph)
-&nbsp;&nbsp;&nbsp; BFF &rarr; n8n (execution, holds the sending credentials)</p>
+&nbsp;&nbsp;&nbsp; BFF &rarr; the outbound service (execution, holds the sending credentials)</p>
 
 <h3>The technical solution: the reasoning graphs</h3>
 <p>The reasoning layer is LangGraphs rather than prompts. Two of the three below carry version one:
@@ -1783,7 +1803,7 @@ different terminal rather than a different graph.</p></div>
 matching nothing becomes a follow up task, so a request never dies quietly. Order status passes the no
 commitment guard before it is spoken, which is how the prohibition on price, stock and delivery
 promises becomes a code path rather than a line in a prompt. <b>Every branch converges on the same
-approval node</b>, and n8n refuses a payload whose approval identifier does not bind to the payload
+approval node</b>, and the outbound service refuses a payload whose approval identifier does not bind to the payload
 hash, so a tampered action cannot ride a valid approval. The audit row closes the turn with actor,
 action, approval and payload hash.</p></div>
 <div class="seam"><div class="t">French date inference reads digits and not yet words</div>
@@ -1825,7 +1845,7 @@ sentence and the ADM coverage table cannot say different things.</p>
 <div class="grid2">
   <div class="box"><div class="t">The credential boundary, stated as an application rule</div>
     <p>The browser holds nothing. The reasoning service decides nothing that touches the outside world.
-    The BFF holds one identity, its own registration, and cannot send. Only n8n acts outbound, and it
+    The BFF holds one identity, its own registration, and cannot send. Only the outbound service acts outbound, and it
     refuses a payload with no approval identifier bound to the payload hash.</p></div>
   <div class="box"><div class="t">Why this survives contact with the IT director</div>
     <p>Because it is checkable. The layer rule is data in the module map, the gate refuses a module in
@@ -1851,7 +1871,7 @@ PHASE_D = """
       hosting dependency disappears. <b>Worth knowing precisely: the deck never names Azure. This
       decision rests on the scope email and on the Microsoft native commitment, so the IT meeting is
       the first time Beta confirms it in its own words.</b></td></tr>
-  <tr><td>Compute</td><td>Container Apps for the BFF, the reasoning service and a dedicated n8n host,
+  <tr><td>Compute</td><td>Container Apps for the BFF, the reasoning service and a dedicated outbound service,
       which also retires the shared plan and the webhook token workaround.</td></tr>
   <tr><td>State</td><td>Database for PostgreSQL flexible server: graph checkpoints, the approval
       ledger, the audit trail.</td></tr>
@@ -1899,7 +1919,7 @@ PHASE_D = """
 <h3>Production swap points</h3>
 <p>Every one is marked, which is what makes the handover mechanical: the recipient and notification
 locks, the sending credential to Microsoft Graph, routing from the demonstration provider to the self
-hosted engine, the voice stack to European providers, the n8n host, and the ProClient write back
+hosted engine, the voice stack to European providers, the outbound service, and the ProClient write back
 replacing manual paste.</p>
 """
 
@@ -2538,7 +2558,7 @@ FOOT = """
   <b>Basis.</b> Authority is the client facing proposal PROP BETA 2026 001 of 5 August 2026, received
   by Taildrop at 17:27 the same day, cited as P by slide. Below it the scope email of Rafael Zamora
   Riesco of 5 August 2026 16:13 CEST, the complete project specification version 2.0 of 3 August 2026,
-  and the call transcript of 5 August 2026. Node identifiers, counts and the coherence and assertion
+  and the conversation of 5 August 2026. Node identifiers, counts and the coherence and assertion
   figures are taken from the run of <span class="mono">beta/requirements-graph</span> on 5 August 2026, which is reproducible
   with one command. Every node count, coverage percentage and phase node list in this document is
   generated from that run rather than typed, and this document refuses to build if node, phase or

@@ -14,7 +14,7 @@
  *             These are implementations, not stubs.
  *
  *   contract  Boundaries we do not own yet: Microsoft Graph, ProClient, the
- *             catalogue, OSRM, n8n. These enforce the INVARIANT the requirement
+ *             catalogue, OSRM, the outbound service. These enforce the INVARIANT the requirement
  *             cares about and return a shaped result. createMailDraft can never
  *             return sent, execute can never run without an approval, the
  *             ProClient adapter can never write. The invariant is the point;
@@ -284,7 +284,7 @@ export function micMayOpen(state: TurnState): boolean {
 }
 
 // ============================================================== graph/action
-// real classification and guards; the send itself is n8n.
+// real classification and guards; the send itself is the outbound service.
 
 const INTENT_PATTERNS: [Intent, RegExp][] = [
   ["order_status", /\b(commande|livraison|statut|suivi)\b/i],
@@ -546,11 +546,11 @@ export function streamTranscript(
   return acc;
 }
 
-// ====================================================================== n8n
+// ================================================================= outbound
 // contract. The invariant: no approval id, no action.
 
 export function execute(payload: ActionEnvelope & { approvalId?: ApprovalId }) {
-  if (!payload.approvalId) throw new Error("n8n refuses a payload with no approval id");
+  if (!payload.approvalId) throw new Error("the outbound service refuses a payload with no approval id");
   const expected = approvalHash(payload.approvalId);
   const { approvalId, ...action } = payload;
   if (!expected || expected !== sha(action)) {
@@ -876,7 +876,7 @@ export const IMPL: Record<string, Record<string, unknown>> = {
   "voice/machine": { reduceTurn, SILENCE_COMPLETE_MS, SILENCE_INCOMPLETE_MS },
   "voice/capture": { startCapture },
   "voice/transcribe": { streamTranscript },
-  "n8n/service-memo": { execute },
+  "outbound/service-memo": { execute },
   "ops/onboarding": { renderOnePager },
   "ops/sizing": { assertConcurrency },
 };

@@ -58,7 +58,7 @@ const OVERRIDE: Record<string, { phases: AdmPhase[]; why: string }> = {
   "X1.a":    { phases: ["PRELIM", "G"], why: "identity from token claims only is the security principle, and the audit depends on it" },
   "R5.2.a":  { phases: ["PRELIM", "G"], why: "the approval identifier is the invariant the whole governance model rests on" },
   "X7.a":    { phases: ["G"], why: "the audit trail is the compliance surface for the IT director" },
-  "R7.3":    { phases: ["PRELIM", "G"], why: "the layer rule that only n8n acts outbound is enforced here" },
+  "R7.3":    { phases: ["PRELIM", "G"], why: "the layer rule that only the outbound service acts outbound is enforced here" },
   "R6.3.a":  { phases: ["G"], why: "the read only posture is a governance gate, released by acceptance" },
   "R15.1":   { phases: ["E", "F"], why: "the write back connector is the decisive work package and dates the plan" },
   "R15.2":   { phases: ["E", "F"], why: "the documented fallback is what keeps the pilot date off the connector" },
@@ -94,7 +94,7 @@ function baseFor(n: TreeNode): AdmPhase[] {
   if (m.startsWith("planner/")) return ["B", "C_APP"];
   if (m.startsWith("graph/")) return ["B", "C_APP"];
   if (m.startsWith("voice/") || m.startsWith("pwa/")) return ["C_APP"];
-  if (m.startsWith("n8n/")) return ["C_APP"];
+  if (m.startsWith("outbound/")) return ["C_APP"];
   if (m.startsWith("bff/")) return ["C_APP"];
   return [];
 }

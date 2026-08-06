@@ -1373,7 +1373,7 @@
       "evidence": [],
       "derivationOnly": true,
       "derivation": "The memo is the one V1 path where the SYSTEM acts outbound. The recap email is sent by the representative in the evening ritual, S6.1.5, so no send workflow is needed for it.",
-      "module": "n8n/service-memo",
+      "module": "outbound/service-memo",
       "fn": "execute",
       "test": "T1-approval",
       "adm": [

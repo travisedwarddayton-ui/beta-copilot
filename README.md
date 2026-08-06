@@ -57,7 +57,7 @@ refuses one that carries neither a source key nor a written derivation.
 | `P n` | `Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx`, slide n. PROP BETA 2026 001, 5 Aug 2026, Yves Cabanac | **The client facing proposal. Where it and any other source disagree, it wins.** |
 | `E1`..`E4` | Rafael Zamora Riesco, email of 5 Aug 2026 16:13 CEST | Scope, where the proposal is silent |
 | `S n.n` | Complete project specification v2.0 of 3 Aug 2026 | Behaviour, data, constraints |
-| `T:line` | Call transcript of 5 Aug 2026 13:16 to 13:29 CEST | Intent only |
+| `T:line` | Conversation of 5 Aug 2026, 13:16 to 13:29 CEST | Intent only |
 | `W n` | Beta Proposal group thread, 5 Aug 2026, by message | Instruction about the document, never scope |
 | `WK:line` | Weekly call of 31 Jul 2026, by line | Internal direction: subcontracting, IP, platformisation |
 | `BD:line` | Business development call of 5 Aug 2026 12:16, by line | Internal, the Friday pricing deadline |

@@ -245,7 +245,7 @@ export const NODES: TreeNode[] = [
   F("R7.2", "Route order intents to customer service rather than actioning them", "followup", "R7",
     "graph/action", "routeIntent", "T1-approval", ["S10.2"]),
   F("R7.3", "Execute the approved memo outbound, refusing any payload with no approval id", "followup", "R7",
-    "n8n/service-memo", "execute", "T1-approval", [],
+    "outbound/service-memo", "execute", "T1-approval", [],
     "The memo is the one V1 path where the SYSTEM acts outbound. The recap email is sent by the representative in the evening ritual, S6.1.5, so no send workflow is needed for it."),
 
   R("R6", "Order status from the representative's own portfolio", "followup", "P.followup",
