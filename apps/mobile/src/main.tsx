@@ -14,6 +14,8 @@ import { installFrenchLocale } from "./platform/i18n/index.js";
 import { reduceTurn, type TurnState } from "./features/voice/turnMachine.js";
 import { selectInputMode } from "./features/voice/capture.js";
 import { startRecording, canRecord, type RecorderHandle } from "./features/voice/recorder.js";
+import { currentPosition, type Geo } from "./features/plan/navigation.js";
+import { t } from "./ui/copy.js";
 import { useRef } from "react";
 import "./ui/styles.css";
 
@@ -40,7 +42,7 @@ let token: string | null = null;
 async function authorised(): Promise<Record<string, string>> {
   if (!token) {
     const r = await fetch(`${API}/dev-login`, { method: "POST" });
-    if (!r.ok) throw new Error("Session expiree, reconnectez vous");
+    if (!r.ok) throw new Error(t.sessionExpired);
     token = (await r.json()).token as string;
   }
   return { "content-type": "application/json", authorization: `Bearer ${token}` };
@@ -59,6 +61,7 @@ function App() {
   const [tab, setTab] = useState<"plan" | "visit">("plan");
   const [plan, setPlan] = useState<DayPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [origin, setOrigin] = useState<Geo | null>(null);
   const [turn, setTurn] = useState<TurnState>("idle");
   const [partial, setPartial] = useState("");
   const [noiseDb] = useState(45);
@@ -120,10 +123,25 @@ function App() {
     // The client asks for its own day and nothing more. It carried a literal
     // book here, which meant the screen could show a plan the server had never
     // agreed to, and the field names had already drifted from the domain's.
-    authorised()
+    // The position is asked for before the plan, because the plan is built
+    // around it. A refusal is not an error: the day is planned without a
+    // starting point and the screen says the morning drive is not counted.
+    void (async () => {
+      const pos = await currentPosition();
+      const here = "geo" in pos ? pos.geo : null;
+      setOrigin(here);
+      await requestPlan(here);
+    })();
+  }, []);
+
+  async function requestPlan(here: Geo | null) {
+    return authorised()
       .then((headers) => fetch(`${API}/plan`, {
         method: "POST", headers,
-        body: JSON.stringify({ isoWeek: isoWeekOf(new Date()) }),
+        body: JSON.stringify({
+          isoWeek: isoWeekOf(new Date()),
+          ...(here ? { origin: here } : {}),
+        }),
       }))
       .then((r) => (r.ok ? r.json() : r.json().then((e) => Promise.reject(e))))
       .then((d) => setPlan({
@@ -131,25 +149,28 @@ function App() {
         slackMinutes: d.slackMinutes,
         // Order is the tour, so the stops render in the sequence the day is
         // driven in rather than in the order cadence happened to rank them.
+        empty: d.empty,
+        travelMinutes: d.travelMinutes,
+        schedule: d.schedule,
+        // Everything the card needs comes through. It used to be flattened to
+        // an id and a name here, so the screen could not have shown the times
+        // even after the server started sending them.
         stops: (d.order ?? []).map((i: number) => d.stops[i]).filter(Boolean)
-          .map((s: { id: string; name?: string }) => ({
-            id: s.id, name: s.name ?? s.id, reason: "cadence",
-          })),
+          .map((s: Record<string, unknown>) => ({ ...s, reason: "cadence" })),
         injected: (d.injected ?? []).map(
-          (x: { id: string; name?: string; reason: unknown }) =>
-            ({ id: x.id, name: x.name ?? x.id, reason: x.reason }),
+          (x: Record<string, unknown>) => ({ ...x, name: x["name"] ?? x["id"] }),
         ),
       }))
       .then(() => undefined)
-      .catch((e) => { setError(e?.refused ?? "Plan indisponible"); setPlan(null); });
-  }, []);
+      .catch((e) => { setError(e?.refused ?? t.planUnavailable); setPlan(null); });
+  }
 
   return (
     <>
       {tab === "plan"
         ? plan
           ? <Plan
-              plan={plan}
+              plan={{ ...plan, origin }}
               onOpen={(id, name) => { setAccount({ id, name }); setResult(null); setPartial(""); setTab("visit"); }}
               onDecision={(id, decision) => {
                 // R3.4. The decision is recorded, because adoption is measured
@@ -169,7 +190,7 @@ function App() {
               <h1>Ma journee</h1>
               {/* A refusal is shown, not swallowed. The rep needs to know the
                   difference between a slow plan and no plan. */}
-              <p className="sub">{error ?? "Chargement"}</p>
+              <p className="sub">{error ?? t.loading}</p>
             </main>
         : <Visit
             state={turn}
@@ -186,8 +207,8 @@ function App() {
           />}
       {/* Two tabs. No fifth bottom tab, S11.3. */}
       <nav className="tabs">
-        <button className={tab === "plan" ? "on" : ""} onClick={() => setTab("plan")}>Plan</button>
-        <button className={tab === "visit" ? "on" : ""} onClick={() => setTab("visit")}>Visite</button>
+        <button className={tab === "plan" ? "on" : ""} onClick={() => setTab("plan")}>{t.tabPlan}</button>
+        <button className={tab === "visit" ? "on" : ""} onClick={() => setTab("visit")}>{t.tabVisit}</button>
       </nav>
     </>
   );

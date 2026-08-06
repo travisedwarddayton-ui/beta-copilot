@@ -1,0 +1,228 @@
+/**
+ * Every word on the screen, in one place.
+ *
+ * The product is French. Its users are French, S11.1 governs its generated
+ * prose, and nothing about that changes here: `fr` is the default and the only
+ * locale a deployment serves.
+ *
+ * English exists so the interface can be read while it is being designed. It is
+ * reached with `?lang=en`, remembered afterwards, and never selected from the
+ * browser's own language: a French rep whose handset is set to English must
+ * still get the French product, because the copy is the product's voice and not
+ * an accessibility preference.
+ *
+ * Keeping both in one table also makes a missing translation a type error
+ * rather than a sentence that silently stays in the wrong language.
+ */
+
+export type Locale = "fr" | "en";
+
+export interface Copy {
+  dayTitle: string;
+  visits: (n: number) => string;
+  free: string;
+  drive: string;
+  ret: string;
+  overrun: (d: string) => string;
+  behind: (n: number) => string;
+  behindOne: string;
+  visitsOf: (done: number, required: number) => string;
+  plannedVisit: string;
+  until: (t: string) => string;
+  fixedAt: (t: string) => string;
+  remove: string;
+  nearby: string;
+  nearbyHint: string;
+  segmentOnRoute: (segment: string) => string;
+  segmentOffRoute: (segment: string, km: string) => string;
+  costs: (min: number, left: string) => string;
+  add: string;
+  noThanks: string;
+  toTime: string;
+  navigate: string;
+  navigateDay: string;
+  navigateTruncated: (n: number) => string;
+  noPosition: string;
+  demo: string;
+  demoTitle: string;
+  emptyNoData: string;
+  emptyNoDataHint: string;
+  emptyNothingDue: string;
+
+  visitTitle: string;
+  visitTitleFor: (name: string) => string;
+  tapToDictate: string;
+  tapToFinish: string;
+  listening: string;
+  thinking: string;
+  confirm: string;
+  tooNoisy: string;
+  dictatePlaceholder: string;
+  save: string;
+  saving: string;
+  notStored: string;
+  ungroundedLead: string;
+  interest: Record<string, string>;
+  ranges: string;
+  objections: string;
+  contact: string;
+  competitor: string;
+  next: string;
+  provenance: string;
+  draftPrepared: string;
+
+  loading: string;
+  planUnavailable: string;
+  sessionExpired: string;
+  tabPlan: string;
+  tabVisit: string;
+}
+
+const fr: Copy = {
+  dayTitle: "Ma journée",
+  visits: (n) => `${n} visite${n > 1 ? "s" : ""}`,
+  free: "Libre",
+  drive: "Route",
+  ret: "Retour",
+  overrun: (d) => `La journée dépasse de ${d}. Retirez une visite.`,
+  behind: (n) => `${n} visites de retard`,
+  behindOne: "Une visite de retard",
+  visitsOf: (done, required) => `${done} visites sur ${required} cette année`,
+  plannedVisit: "Visite prévue",
+  until: (t) => `jusqu'à ${t}`,
+  fixedAt: (t) => `Rendez vous fixé à ${t}`,
+  remove: "Retirer",
+  nearby: "À proximité",
+  nearbyHint: "Prospects sur votre trajet. Rien n'est ajouté sans votre accord.",
+  segmentOnRoute: (s) => `Segment ${s}, sur votre trajet`,
+  segmentOffRoute: (s, k) => `Segment ${s}, à ${k} du trajet`,
+  costs: (min, left) => `Environ ${min} min, il resterait ${left} de libre`,
+  add: "Ajouter",
+  noThanks: "Non merci",
+  toTime: "à",
+  navigate: "Y aller",
+  navigateDay: "Ouvrir la tournée dans Maps",
+  navigateTruncated: (n) => ` (${n} premiers arrêts)`,
+  noPosition: "Position indisponible, le trajet du matin n'est pas compté.",
+  demo: "démo",
+  demoTitle: "Donnée de démonstration, pas une donnée client",
+  emptyNoData: "Votre portefeuille n'a pas encore été chargé",
+  emptyNoDataHint: "Aucun compte n'est enregistré pour vous. Contactez votre administrateur.",
+  emptyNothingDue: "Aucune visite due aujourd'hui.",
+
+  visitTitle: "Compte rendu",
+  visitTitleFor: (n) => `Compte rendu, ${n}`,
+  tapToDictate: "Appuyez pour dicter",
+  tapToFinish: "Appuyez pour terminer",
+  listening: "Je vous écoute",
+  thinking: "Un instant",
+  confirm: "Confirmez",
+  tooNoisy: "Trop de bruit pour la dictée. Saisissez le compte rendu.",
+  dictatePlaceholder: "Ce que vous dictez apparaît ici",
+  save: "Enregistrer",
+  saving: "Traitement",
+  notStored: "Compte rendu non enregistré",
+  ungroundedLead: "Ces termes ne correspondent à rien de connu. Corrigez ou reformulez.",
+  interest: { eleve: "Intérêt élevé", moyen: "Intérêt moyen", faible: "Intérêt faible", inconnu: "Intérêt non exprimé" },
+  ranges: "Gammes",
+  objections: "Objections",
+  contact: "Interlocuteur",
+  competitor: "Concurrence",
+  next: "Suite",
+  provenance: "Provenance",
+  draftPrepared: "Brouillon préparé. Rien ne part sans votre validation.",
+
+  loading: "Chargement",
+  planUnavailable: "Plan indisponible",
+  sessionExpired: "Session expirée, reconnectez vous",
+  tabPlan: "Plan",
+  tabVisit: "Visite",
+};
+
+const en: Copy = {
+  dayTitle: "My day",
+  visits: (n) => `${n} visit${n > 1 ? "s" : ""}`,
+  free: "Free",
+  drive: "Driving",
+  ret: "Return",
+  overrun: (d) => `The day runs ${d} over. Drop a visit.`,
+  behind: (n) => `${n} visits behind`,
+  behindOne: "One visit behind",
+  visitsOf: (done, required) => `${done} of ${required} visits this year`,
+  plannedVisit: "Visit planned",
+  until: (t) => `until ${t}`,
+  fixedAt: (t) => `Appointment fixed for ${t}`,
+  remove: "Remove",
+  nearby: "Nearby",
+  nearbyHint: "Prospects on your route. Nothing is added without your say so.",
+  segmentOnRoute: (s) => `${s} segment, on your route`,
+  segmentOffRoute: (s, k) => `${s} segment, ${k} off route`,
+  costs: (min, left) => `About ${min} min, ${left} free would remain`,
+  add: "Add",
+  noThanks: "No thanks",
+  toTime: "to",
+  navigate: "Directions",
+  navigateDay: "Open the day in Maps",
+  navigateTruncated: (n) => ` (first ${n} stops)`,
+  noPosition: "Position unavailable, the morning drive is not counted.",
+  demo: "demo",
+  demoTitle: "Seeded row, not client data",
+  emptyNoData: "Your book has not been loaded yet",
+  emptyNoDataHint: "No accounts are on record for you. Ask your administrator.",
+  emptyNothingDue: "Nothing is due today.",
+
+  visitTitle: "Visit note",
+  visitTitleFor: (n) => `Visit note, ${n}`,
+  tapToDictate: "Tap to dictate",
+  tapToFinish: "Tap to finish",
+  listening: "Listening",
+  thinking: "One moment",
+  confirm: "Confirm",
+  tooNoisy: "Too noisy to dictate. Type the note instead.",
+  dictatePlaceholder: "What you dictate appears here",
+  save: "Save",
+  saving: "Working",
+  notStored: "Note not stored",
+  ungroundedLead: "These terms match nothing on record. Correct them or rephrase.",
+  interest: { eleve: "High interest", moyen: "Moderate interest", faible: "Low interest", inconnu: "Interest not stated" },
+  ranges: "Ranges",
+  objections: "Objections",
+  contact: "Contact",
+  competitor: "Competitor",
+  next: "Next",
+  provenance: "Provenance",
+  draftPrepared: "Draft prepared. Nothing is sent without your approval.",
+
+  loading: "Loading",
+  planUnavailable: "Plan unavailable",
+  sessionExpired: "Session expired, sign in again",
+  tabPlan: "Plan",
+  tabVisit: "Visit",
+};
+
+const TABLE: Record<Locale, Copy> = { fr, en };
+
+const KEY = "beta.uiLocale";
+
+/**
+ * The locale in force.
+ *
+ * `?lang=en` selects and remembers it; `?lang=fr` puts it back. The browser's
+ * own language is deliberately not consulted.
+ */
+export function currentLocale(): Locale {
+  if (typeof window === "undefined") return "fr";
+  const asked = new URLSearchParams(window.location.search).get("lang");
+  if (asked === "en" || asked === "fr") {
+    try { window.localStorage.setItem(KEY, asked); } catch { /* private browsing */ }
+    return asked;
+  }
+  try {
+    const saved = window.localStorage.getItem(KEY);
+    if (saved === "en" || saved === "fr") return saved;
+  } catch { /* private browsing */ }
+  return "fr";
+}
+
+export const t: Copy = TABLE[currentLocale()];
+export const locale: Locale = currentLocale();

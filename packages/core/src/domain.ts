@@ -612,6 +612,100 @@ export function durationMatrix(points: { lat: number; lon: number }[]): number[]
   return points.map((a) => points.map((b) => Math.round(km(a, b) * 1.4)));
 }
 
+/**
+ * The day as a clock, not as a list.
+ *
+ * A representative at seven in the morning is not asking which four accounts
+ * scored highest. They are asking where they are going, in what order, and
+ * whether they will make the last one before it closes. The plan held the tour
+ * and the total travel and neither of those answers that, so the screen showed
+ * four identical cards and left the arithmetic to the driver.
+ *
+ * Times are minutes from midnight, so this stays free of a timezone and the
+ * edge formats them in the rep's locale.
+ *
+ * Specification: R2.1, R2.3, R35.1. Evidence: S6.1.1, S3.4.
+ */
+export interface ScheduledStop {
+  id: string;
+  seq: number;
+  /** Travel from the previous stop, or from home for the first. */
+  legMinutes: number;
+  legKm: number;
+  arriveMinutes: number;
+  departMinutes: number;
+}
+
+export interface DaySchedule {
+  stops: ScheduledStop[];
+  /** The drive home, which is why the tour is closed, R36.2. */
+  returnMinutes: number;
+  endMinutes: number;
+  overrunMinutes: number;
+}
+
+export function scheduleDay(
+  order: number[],
+  stops: Stop[],
+  matrix: number[][],
+  opts: {
+    startMinutes?: number;
+    workdayMinutes?: number;
+    /** Where the rep actually is. Without it the first drive is unknown, so it
+     *  was counted as zero and the day appeared to begin at the first customer's
+     *  door. With it, the morning drive is part of the day like any other. */
+    origin?: { lat: number; lon: number };
+  } = {},
+): DaySchedule {
+  const start = opts.startMinutes ?? 8 * 60;
+  const workday = opts.workdayMinutes ?? 480;
+  const out: ScheduledStop[] = [];
+  let clock = start;
+
+  order.forEach((idx, seq) => {
+    const stop = stops[idx];
+    if (!stop) throw new Error(`the tour names stop ${idx}, which the day does not contain`);
+    // The first leg is the drive out from home, which is the first row of the
+    // matrix against itself: zero. Treating it as zero is honest rather than
+    // inventing a commute nobody told us about.
+    const from = seq === 0 ? idx : order[seq - 1]!;
+    const prev = seq === 0 ? undefined : stops[from];
+    const fromGeo = seq === 0 ? opts.origin : prev?.geo;
+    const legKm = fromGeo ? Math.round(km(fromGeo, stop.geo) * 10) / 10 : 0;
+    // The matrix already holds stop to stop times; the drive from the rep's own
+    // position is not in it, so it is measured the same way the matrix was.
+    const legMinutes = seq === 0
+      ? (opts.origin ? Math.round(km(opts.origin, stop.geo) * 1.4) : 0)
+      : (matrix[from]?.[idx] ?? 0);
+    clock += legMinutes;
+    const arriveMinutes = clock;
+    clock += stop.dwellMinutes;
+    out.push({ id: stop.id, seq: seq + 1, legMinutes, legKm, arriveMinutes, departMinutes: clock });
+  });
+
+  // Home, if we know where that is, and otherwise back to where the day
+  // started. R36.2 closes the tour either way, because the drive home is time
+  // the rep does not have for a visit.
+  const last = order[order.length - 1];
+  const first = order[0];
+  const lastStop = last === undefined ? undefined : stops[last];
+  const returnMinutes = lastStop && opts.origin
+    ? Math.round(km(lastStop.geo, opts.origin) * 1.4)
+    : last === undefined || first === undefined ? 0 : (matrix[last]?.[first] ?? 0);
+  const endMinutes = clock + returnMinutes;
+  return {
+    stops: out, returnMinutes, endMinutes,
+    overrunMinutes: Math.max(0, endMinutes - (start + workday)),
+  };
+}
+
+/** Minutes from midnight as a clock a French reader expects. */
+export function asClock(minutes: number): string {
+  const h = Math.floor(minutes / 60) % 24;
+  const m = Math.round(minutes % 60);
+  return `${String(h).padStart(2, "0")}h${String(m).padStart(2, "0")}`;
+}
+
 export function loadProspectUniverse(region: string, all: (Prospect & { region: string })[]) {
   const seen = new Set<string>();
   return all.filter((p) => p.region === region && !seen.has(p.id) && seen.add(p.id));

@@ -19,6 +19,7 @@ COPY services ./services
 COPY apps ./apps
 COPY ops ./ops
 COPY validation ./validation
+COPY data ./data
 COPY requirements-graph ./requirements-graph
 
 RUN npm install --workspaces --include-workspace-root
@@ -46,6 +47,8 @@ COPY package.json package-lock.json* ./
 COPY --from=build /srv/dist ./dist
 COPY --from=build /srv/apps/mobile/dist ./apps/mobile/dist
 COPY --from=build /srv/gate.txt ./gate.txt
+# Extracts, for the import job. Not read by the serving process.
+COPY --from=build /srv/data ./data
 
 # Runtime dependencies only. The bundler and the type checker stay behind.
 RUN npm install --omit=dev --no-workspaces \

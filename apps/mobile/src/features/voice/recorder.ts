@@ -53,7 +53,7 @@ export async function startRecording(
   apiBase: string, cb: RecorderCallbacks, authHeader?: string,
 ): Promise<RecorderHandle | null> {
   if (!canRecord()) {
-    cb.onFailure("unsupported", "Ce navigateur ne permet pas la dictee.");
+    cb.onFailure("unsupported", "Ce navigateur ne permet pas la dictée.");
     return null;
   }
 
@@ -64,7 +64,7 @@ export async function startRecording(
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
   } catch {
-    cb.onFailure("denied", "Acces au microphone refuse. Saisissez le compte rendu.");
+    cb.onFailure("denied", "Accès au microphone refusé. Saisissez le compte rendu.");
     return null;
   }
 
@@ -82,7 +82,7 @@ export async function startRecording(
         try {
           const blob = new Blob(chunks, { type: mime });
           if (blob.size === 0) {
-            cb.onFailure("failed", "Rien n a ete enregistre.");
+            cb.onFailure("failed", "Rien n'a été enregistré.");
             return;
           }
           const res = await fetch(`${apiBase}/transcribe`, {
@@ -92,16 +92,16 @@ export async function startRecording(
               : { "content-type": mime },
           });
           if (res.status === 401) {
-            cb.onFailure("failed", "Session expiree, reconnectez vous.");
+            cb.onFailure("failed", "Session expirée, reconnectez vous.");
             return;
           }
           const body = await res.json().catch(() => ({}));
           if (res.status === 501) {
-            cb.onFailure("no-recogniser", body.refused ?? "Dictee indisponible.");
+            cb.onFailure("no-recogniser", body.refused ?? "Dictée indisponible.");
             return;
           }
           if (!res.ok || !body.text) {
-            cb.onFailure("failed", body.refused ?? "La transcription a echoue.");
+            cb.onFailure("failed", body.refused ?? "La transcription a échoué.");
             return;
           }
           cb.onText(body.text as string);

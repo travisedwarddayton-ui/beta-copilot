@@ -21,6 +21,27 @@ services:
         condition: service_healthy
     restart: "no"
 
+  # Reference data, loaded deliberately and never automatically.
+  #
+  # The book, the prospect universe and the product master arrive through here.
+  # They used to live in the application's own source, which meant the product
+  # shipped with customers in it. Run with a profile so a normal "compose up"
+  # never loads anything:
+  #
+  #   docker compose --profile import run --rm import data/demo-lyon.json
+  import:
+    build: .
+    profiles: ["import"]
+    entrypoint: ["node", "dist/ops/import.js"]
+    environment:
+      LEDGER_ADMIN_URL: "postgres://beta:${POSTGRES_PASSWORD:-beta}@ledger:5432/beta"
+      TENANT_ID: "${TENANT_ID:-beta}"
+    volumes:
+      - ./data:/srv/data:ro
+    depends_on:
+      ledger:
+        condition: service_healthy
+
   app:
     build: .
     ports:

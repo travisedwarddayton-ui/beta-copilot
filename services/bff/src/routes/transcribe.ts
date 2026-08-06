@@ -25,8 +25,8 @@ export interface TranscriptResult {
 export class NoRecogniserConfigured extends Error {
   constructor() {
     super(
-      "Aucun moteur de transcription configure. Saisissez le compte rendu, " +
-      "il sera traite de la meme maniere.",
+      "Aucun moteur de transcription configuré. Saisissez le compte rendu, " +
+      "il sera traité de la même manière.",
     );
     this.name = "NoRecogniserConfigured";
   }
@@ -61,7 +61,7 @@ export async function transcribe(
 
   const res = await fetch(url, { method: "POST", body: form });
   if (!res.ok) {
-    throw new Error(`le moteur de transcription a repondu ${res.status}`);
+    throw new Error(`le moteur de transcription a répondu ${res.status}`);
   }
   const body = (await res.json()) as { text?: string };
   const text = (body.text ?? "").trim();

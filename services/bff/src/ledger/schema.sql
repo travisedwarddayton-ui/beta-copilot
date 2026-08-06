@@ -81,6 +81,59 @@ CREATE TABLE IF NOT EXISTS day_plan (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
+-- The book, the prospect universe and the product master.
+--
+-- These lived in a TypeScript file inside the application, which made the
+-- product carry its own customers: the plan route imported them and fell back
+-- to them, so it always had something to show whether or not anything had been
+-- loaded. That is a demonstration wearing an application's clothes. Data lives
+-- here, arrives through an explicit import, and when there is none the product
+-- says so rather than inventing a day.
+--
+-- Source is kept per row because these arrive from different systems and a
+-- reader needs to know which: ProClient owns the book, SAP owns the products.
+CREATE TABLE IF NOT EXISTS account (
+  id           text NOT NULL,
+  tenant_id    text NOT NULL,
+  rep_id       text NOT NULL,
+  name         text NOT NULL,
+  klass        text NOT NULL CHECK (klass IN ('A', 'B', 'C')),
+  visits_ytd   integer NOT NULL DEFAULT 0,
+  lat          double precision,
+  lon          double precision,
+  source       text NOT NULL DEFAULT 'import',
+  loaded_at    timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, id)
+);
+CREATE INDEX IF NOT EXISTS account_rep ON account (tenant_id, rep_id);
+
+CREATE TABLE IF NOT EXISTS prospect (
+  id                text NOT NULL,
+  tenant_id         text NOT NULL,
+  name              text NOT NULL,
+  segment           text NOT NULL,
+  segment_priority  integer NOT NULL DEFAULT 0,
+  lat               double precision,
+  lon               double precision,
+  region            text,
+  signal            text,
+  source            text NOT NULL DEFAULT 'import',
+  loaded_at         timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, id)
+);
+
+-- The grounding gate checks against this, so what is missing here is refused
+-- on the visit screen. An empty table refuses everything, which is the correct
+-- direction for that mistake to fail in.
+CREATE TABLE IF NOT EXISTS product (
+  ref        text NOT NULL,
+  tenant_id  text NOT NULL,
+  family     text,
+  source     text NOT NULL DEFAULT 'import',
+  loaded_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, ref)
+);
+
 -- The boot check writes here and nowhere else.
 --
 -- Isolation is proved by writing a row as one tenant and confirming another
@@ -105,18 +158,25 @@ ALTER TABLE approval            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_row           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE injection_decision  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE day_plan            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE account             ENABLE ROW LEVEL SECURITY;
+ALTER TABLE prospect            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE product             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE isolation_probe     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE visit_note          FORCE  ROW LEVEL SECURITY;
 ALTER TABLE approval            FORCE  ROW LEVEL SECURITY;
 ALTER TABLE audit_row           FORCE  ROW LEVEL SECURITY;
 ALTER TABLE injection_decision  FORCE  ROW LEVEL SECURITY;
 ALTER TABLE day_plan            FORCE  ROW LEVEL SECURITY;
+ALTER TABLE account             FORCE  ROW LEVEL SECURITY;
+ALTER TABLE prospect            FORCE  ROW LEVEL SECURITY;
+ALTER TABLE product             FORCE  ROW LEVEL SECURITY;
 ALTER TABLE isolation_probe     FORCE  ROW LEVEL SECURITY;
 
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['visit_note','approval','audit_row','injection_decision','day_plan','isolation_probe'] LOOP
+  FOREACH t IN ARRAY ARRAY['visit_note','approval','audit_row','injection_decision','day_plan','isolation_probe',
+                     'account','prospect','product'] LOOP
     EXECUTE format(
       'DROP POLICY IF EXISTS tenant_isolation ON %I', t);
     EXECUTE format(
@@ -150,6 +210,9 @@ END $$;
 
 GRANT USAGE ON SCHEMA public TO beta_app;
 GRANT SELECT, INSERT ON visit_note, approval, injection_decision, day_plan TO beta_app;
+-- Reference data is read by the application and written only by the import,
+-- which runs as the owner. The serving process cannot alter the book.
+GRANT SELECT ON account, prospect, product TO beta_app;
 GRANT SELECT, INSERT ON audit_row TO beta_app;
 GRANT SELECT ON schema_version TO beta_app;
 GRANT UPDATE (consumed_at) ON approval TO beta_app;
@@ -159,4 +222,4 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO beta_app;
 REVOKE UPDATE, DELETE ON audit_row FROM beta_app;
 REVOKE DELETE ON visit_note, approval, injection_decision, day_plan FROM beta_app;
 
-INSERT INTO schema_version (version) VALUES (1) ON CONFLICT DO NOTHING;
+INSERT INTO schema_version (version) VALUES (2) ON CONFLICT DO NOTHING;

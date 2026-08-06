@@ -14,6 +14,7 @@
  */
 import type { ReactElement } from "react";
 import type { TurnState } from "../features/voice/turnMachine.js";
+import { t } from "./copy.js";
 
 /** What the debrief route returns, as the screen needs it. */
 export interface VisitNoteView {
@@ -50,16 +51,11 @@ export interface VisitProps {
 }
 
 const LABEL: Record<TurnState, string> = {
-  idle: "Appuyez pour dicter",
-  listening: "Je vous ecoute",
-  thinking: "Un instant",
-  speaking: "…",
-  confirm: "Confirmez",
+  idle: t.tapToDictate, listening: t.listening, thinking: t.thinking,
+  speaking: "…", confirm: t.confirm,
 };
 
-const INTEREST: Record<string, string> = {
-  eleve: "Interet eleve", moyen: "Interet moyen", faible: "Interet faible", inconnu: "Interet non exprime",
-};
+const INTEREST = t.interest;
 
 /**
  * R4.4. The grounding verdict, on the face of the screen.
@@ -72,8 +68,8 @@ function Verdict({ result }: { result: DebriefResult }): ReactElement {
   if (result.status === "ungrounded") {
     return (
       <section className="verdict refused">
-        <h2>Compte rendu non enregistre</h2>
-        <p>Ces termes ne correspondent a rien de connu, corrigez ou reformulez.</p>
+        <h2>{t.notStored}</h2>
+        <p>{t.ungroundedLead}</p>
         <ul>{result.report.ungrounded.map((u) => <li key={u}>{u}</li>)}</ul>
       </section>
     );
@@ -84,25 +80,25 @@ function Verdict({ result }: { result: DebriefResult }): ReactElement {
       <h2>{n.compte}</h2>
       <p className="interest">{INTEREST[n.niveauDInteret] ?? n.niveauDInteret}</p>
       {n.gammesEtProduitsDiscutes.length > 0 ? (
-        <p><span className="k">Gammes</span> {n.gammesEtProduitsDiscutes.join(", ")}</p>
+        <p><span className="k">{t.ranges}</span> {n.gammesEtProduitsDiscutes.join(", ")}</p>
       ) : null}
       {n.objectionsSoulevees.length > 0 ? (
-        <p><span className="k">Objections</span> {n.objectionsSoulevees.join(", ")}</p>
+        <p><span className="k">{t.objections}</span> {n.objectionsSoulevees.join(", ")}</p>
       ) : null}
       {n.interlocuteurEtFonction
-        ? <p><span className="k">Interlocuteur</span> {n.interlocuteurEtFonction}</p> : null}
+        ? <p><span className="k">{t.contact}</span> {n.interlocuteurEtFonction}</p> : null}
       {n.intelligenceConcurrentielle
-        ? <p><span className="k">Concurrence</span> {n.intelligenceConcurrentielle}</p> : null}
+        ? <p><span className="k">{t.competitor}</span> {n.intelligenceConcurrentielle}</p> : null}
       {n.prochaineActionEtDate
-        ? <p><span className="k">Suite</span> {n.prochaineActionEtDate.action}, {n.prochaineActionEtDate.dueAt}</p>
+        ? <p><span className="k">{t.next}</span> {n.prochaineActionEtDate.action}, {n.prochaineActionEtDate.dueAt}</p>
         : null}
       {/* Provenance is shown, not stored quietly: R4.6 says every field names
           where it came from, and the rep is the one who can spot a wrong one. */}
       <details className="prov">
-        <summary>Provenance</summary>
+        <summary>{t.provenance}</summary>
         <ul>{Object.entries(n.provenance).map(([k, v]) => <li key={k}><span className="k">{k}</span> {v}</li>)}</ul>
       </details>
-      <p className="draft-note">Brouillon prepare. Rien ne part sans votre validation.</p>
+      <p className="draft-note">{t.draftPrepared}</p>
     </section>
   );
 }
@@ -110,7 +106,7 @@ function Verdict({ result }: { result: DebriefResult }): ReactElement {
 export function Visit(
   { state, partial, inputMode, account, result, pending, voiceNote, canRecord, onTap, onText, onSubmit }: VisitProps,
 ): ReactElement {
-  const heading = account ? `Compte rendu, ${account.name}` : "Compte rendu";
+  const heading = account ? t.visitTitleFor(account.name) : t.visitTitle;
 
   // R37.1. Above the noise floor voice is not offered at all, S11.3: offering
   // an input that cannot work is how a tool gets abandoned in week two.
@@ -118,11 +114,11 @@ export function Visit(
     return (
       <main className="visit">
         <h1>{heading}</h1>
-        <p className="sub">Trop de bruit pour la dictee, saisissez le compte rendu</p>
+        <p className="sub">{t.tooNoisy}</p>
         <textarea className="fallback" rows={8} value={partial}
           onChange={(e) => onText(e.target.value)} />
         <button className="tap accept" disabled={pending || !partial.trim()} onClick={onSubmit}>
-          {pending ? "Traitement" : "Enregistrer"}
+          {pending ? t.saving : t.save}
         </button>
         {result ? <Verdict result={result} /> : null}
       </main>
@@ -132,13 +128,13 @@ export function Visit(
     <main className="visit">
       <h1>{heading}</h1>
       <button className={`talk ${state}`} onClick={onTap} aria-live="polite"
-        disabled={!canRecord}>{state === "listening" ? "Appuyez pour terminer" : LABEL[state]}</button>
+        disabled={!canRecord}>{state === "listening" ? t.tapToFinish : LABEL[state]}</button>
       {voiceNote ? <p className="voice-note">{voiceNote}</p> : null}
       <textarea className="partial-edit" rows={4} value={partial}
-        placeholder="Ce que vous dictez apparait ici"
+        placeholder={t.dictatePlaceholder}
         onChange={(e) => onText(e.target.value)} />
       <button className="tap accept" disabled={pending || !partial.trim()} onClick={onSubmit}>
-        {pending ? "Traitement" : "Enregistrer"}
+        {pending ? t.saving : t.save}
       </button>
       {result ? <Verdict result={result} /> : null}
     </main>

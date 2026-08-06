@@ -18,7 +18,7 @@ import { Pool, type PoolClient } from "pg";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as path from "node:path";
-import { sha256 } from "../../../../packages/core/src/domain.js";
+import { sha256, type Account, type Prospect } from "../../../../packages/core/src/domain.js";
 
 const SCHEMA = path.join(path.dirname(fileURLToPath(import.meta.url)), "schema.sql");
 
@@ -279,6 +279,125 @@ export class Ledger {
       await probe.clearProbe(id).catch(() => undefined);
       await probe.close();
     }
+  }
+
+  /**
+   * The rep's book, from the system of record.
+   *
+   * Returns nothing when nothing has been imported, and that is the point: the
+   * application used to import a TypeScript file of accounts and fall back to
+   * it, so it always had a day to show whether or not any client data existed.
+   */
+  async accountsFor(repId: string): Promise<Account[]> {
+    return this.tx(async (c) => {
+      const r = await c.query<{
+        id: string; rep_id: string; name: string; klass: "A" | "B" | "C";
+        visits_ytd: number; lat: number | null; lon: number | null; source: string;
+      }>(
+        "SELECT id, rep_id, name, klass, visits_ytd, lat, lon, source FROM account WHERE rep_id = $1 ORDER BY id",
+        [repId],
+      );
+      return r.rows.map((a) => ({
+        id: a.id, repId: a.rep_id, name: a.name, klass: a.klass, visitsYtd: a.visits_ytd,
+        source: a.source,
+        ...(a.lat !== null && a.lon !== null ? { geo: { lat: a.lat, lon: a.lon } } : {}),
+      })) as Account[];
+    });
+  }
+
+  async prospects(region?: string): Promise<Prospect[]> {
+    return this.tx(async (c) => {
+      const r = await c.query<{
+        id: string; name: string; segment: string; segment_priority: number;
+        lat: number | null; lon: number | null; signal: string | null; source: string;
+      }>(
+        `SELECT id, name, segment, segment_priority, lat, lon, signal, source FROM prospect
+         ${region ? "WHERE region = $1" : ""} ORDER BY segment_priority DESC, id`,
+        region ? [region] : [],
+      );
+      return r.rows
+        .filter((p) => p.lat !== null && p.lon !== null)
+        .map((p) => ({
+          id: p.id, name: p.name, segment: p.segment, segmentPriority: p.segment_priority,
+          geo: { lat: p.lat!, lon: p.lon! }, source: p.source,
+          ...(p.signal ? { signal: p.signal } : {}),
+        })) as Prospect[];
+    });
+  }
+
+  /** What grounding is allowed to consult. Empty means everything is refused. */
+  async products(): Promise<{ ref: string; family?: string }[]> {
+    return this.tx(async (c) => {
+      const r = await c.query<{ ref: string; family: string | null }>(
+        "SELECT ref, family FROM product ORDER BY ref");
+      return r.rows.map((p) => ({ ref: p.ref, ...(p.family ? { family: p.family } : {}) }));
+    });
+  }
+
+  /** How much reference data exists, so the interface can explain an empty day. */
+  async referenceCounts(): Promise<{ accounts: number; prospects: number; products: number }> {
+    return this.tx(async (c) => {
+      const r = await c.query<{ a: string; p: string; pr: string }>(`
+        SELECT (SELECT count(*) FROM account) AS a,
+               (SELECT count(*) FROM prospect) AS p,
+               (SELECT count(*) FROM product) AS pr`);
+      return {
+        accounts: Number(r.rows[0]!.a), prospects: Number(r.rows[0]!.p), products: Number(r.rows[0]!.pr),
+      };
+    });
+  }
+
+  /**
+   * Load reference data. Runs as the owner, never as the serving process.
+   *
+   * Upsert rather than replace, so a partial extract does not delete the rest
+   * of a rep's book, and re running the same file changes nothing.
+   */
+  async importReference(data: {
+    accounts?: Account[]; prospects?: Prospect[]; products?: { ref: string; family?: string }[];
+    source?: string;
+  }): Promise<{ accounts: number; prospects: number; products: number }> {
+    const source = data.source ?? "import";
+    return this.tx(async (c) => {
+      for (const a of data.accounts ?? []) {
+        await c.query(
+          `INSERT INTO account (id, tenant_id, rep_id, name, klass, visits_ytd, lat, lon, source)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+           ON CONFLICT (tenant_id, id) DO UPDATE SET
+             rep_id = EXCLUDED.rep_id, name = EXCLUDED.name, klass = EXCLUDED.klass,
+             visits_ytd = EXCLUDED.visits_ytd, lat = EXCLUDED.lat, lon = EXCLUDED.lon,
+             source = EXCLUDED.source, loaded_at = now()`,
+          [a.id, this.tenantId, a.repId, a.name, a.klass, a.visitsYtd,
+           a.geo?.lat ?? null, a.geo?.lon ?? null, source],
+        );
+      }
+      for (const p of data.prospects ?? []) {
+        await c.query(
+          `INSERT INTO prospect (id, tenant_id, name, segment, segment_priority, lat, lon, signal, source)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+           ON CONFLICT (tenant_id, id) DO UPDATE SET
+             name = EXCLUDED.name, segment = EXCLUDED.segment,
+             segment_priority = EXCLUDED.segment_priority, lat = EXCLUDED.lat,
+             lon = EXCLUDED.lon, signal = EXCLUDED.signal, source = EXCLUDED.source,
+             loaded_at = now()`,
+          [p.id, this.tenantId, p.name ?? p.id, p.segment, p.segmentPriority,
+           p.geo?.lat ?? null, p.geo?.lon ?? null, p.signal ?? null, source],
+        );
+      }
+      for (const pr of data.products ?? []) {
+        await c.query(
+          `INSERT INTO product (ref, tenant_id, family, source) VALUES ($1,$2,$3,$4)
+           ON CONFLICT (tenant_id, ref) DO UPDATE SET
+             family = EXCLUDED.family, source = EXCLUDED.source, loaded_at = now()`,
+          [pr.ref, this.tenantId, pr.family ?? null, source],
+        );
+      }
+      return {
+        accounts: (data.accounts ?? []).length,
+        prospects: (data.prospects ?? []).length,
+        products: (data.products ?? []).length,
+      };
+    });
   }
 
   /** Used only by the boot isolation check. */

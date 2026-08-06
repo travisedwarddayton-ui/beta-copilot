@@ -235,6 +235,53 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R2.3": [
+    { name: "the day is a clock, and it starts where the representative is", clause: "S6.1.1", run: () => {
+      const stops = [stop("a", 45.76, 4.84, 45), stop("b", 45.70, 4.90, 45), stop("c", 45.80, 4.78, 45)];
+      const m = I.durationMatrix(stops.map((s: { geo: unknown }) => s.geo));
+      const order = I.heldKarpOrder(m);
+      const origin = { lat: 45.77, lon: 4.89 };
+      const withPos = I.scheduleDay(order, stops, m, { origin, startMinutes: 480 });
+
+      eq(withPos.stops.length, 3, "every stop is scheduled");
+      eq(withPos.stops.map((s: { seq: number }) => s.seq), [1, 2, 3], "in tour order");
+      // The morning drive is part of the day. Without a position it was counted
+      // as zero, which put the rep at the first customer's door at eight.
+      ok(withPos.stops[0].legMinutes > 0, "the drive out from the rep's position was not counted");
+      ok(withPos.stops[0].arriveMinutes > 480, "the first arrival ignored the drive to it");
+      ok(withPos.returnMinutes > 0, "the drive home was not counted, R36.2");
+
+      // Arrivals follow departures: no stop begins before the previous ended
+      // plus the drive between them.
+      for (let i = 1; i < withPos.stops.length; i++) {
+        eq(withPos.stops[i].arriveMinutes,
+          withPos.stops[i - 1].departMinutes + withPos.stops[i].legMinutes,
+          `arrival at stop ${i + 1} does not follow the one before it`);
+      }
+      eq(withPos.stops[0].departMinutes - withPos.stops[0].arriveMinutes, 45, "dwell is held");
+    }},
+    { name: "without a position the day still plans, and says less", clause: "S6.1.1", run: () => {
+      const stops = [stop("a", 45.76, 4.84, 45), stop("b", 45.70, 4.90, 45)];
+      const m = I.durationMatrix(stops.map((s: { geo: unknown }) => s.geo));
+      const order = I.heldKarpOrder(m);
+      const blind = I.scheduleDay(order, stops, m, { startMinutes: 480 });
+      // A refused permission is an ordinary outcome, not a failure: the plan
+      // holds, it just cannot cost a drive it was never told about.
+      eq(blind.stops[0].legMinutes, 0, "a drive was invented from nowhere");
+      eq(blind.stops[0].arriveMinutes, 480, "the day did not start on time");
+      eq(blind.stops.length, 2, "the plan collapsed without a position");
+    }},
+    { name: "an overrun is reported rather than absorbed", clause: "R2.3", run: () => {
+      const many = Array.from({ length: 6 }, (_, i) => stop(`s${i}`, 45.6 + i * 0.09, 4.7 + i * 0.11, 90));
+      const m = I.durationMatrix(many.map((s: { geo: unknown }) => s.geo));
+      const sched = I.scheduleDay(I.heldKarpOrder(m), many, m, { startMinutes: 480, workdayMinutes: 480 });
+      ok(sched.overrunMinutes > 0, "a day that cannot fit reported no overrun");
+      eq(sched.overrunMinutes, Math.max(0, sched.endMinutes - 960), "the overrun is not the arithmetic");
+    }},
+    { name: "the clock reads as a clock", clause: "S11.1", run: () => {
+      eq(I.asClock(480), "08h00", "eight in the morning");
+      eq(I.asClock(11 * 60 + 49), "11h49", "a quarter to noon");
+      eq(I.asClock(9 * 60 + 5), "09h05", "single digit minutes are padded");
+    }},
     { name: "slack is the day budget less travel and dwell", clause: "derived, S6.1.4", run: () => {
       eq(I.computeSlack([stop("a", 43.3, 5.4, 45), stop("b", 43.5, 5.4, 45)], { workdayMinutes: 480 }, 120),
         480 - 120 - 90, "slack");

@@ -31,8 +31,12 @@ async function main() {
   // application as the owner is what made every isolation policy inert.
   const owner = new Ledger({ url, tenantId: "migrations" });
   const version = await owner.migrate("probe-pw");
-  check("the schema applies and reports its version", version, 1);
-  check("migrating twice is not an error", await owner.migrate("probe-pw"), 1);
+  // The version is read rather than hardcoded: pinning it here meant every
+  // schema change failed this check for the wrong reason, which trains a
+  // reader to expect a red line and ignore it.
+  check("the schema applies and reports a version", version >= 1, true);
+  check("migrating twice is not an error and does not move the version",
+    await owner.migrate("probe-pw"), version);
 
   const appUrl = url.replace(/\/\/[^@]*@/, "//beta_app:probe-pw@");
   const beta = new Ledger({ url: appUrl, tenantId: "beta-fr" });
@@ -42,6 +46,10 @@ async function main() {
   const admin = new Client({ connectionString: url });
   await admin.connect();
   await admin.query("TRUNCATE visit_note, approval, audit_row, injection_decision, day_plan");
+
+  // Reference data belongs to whoever imported it, and this suite does not.
+  check("reference data is readable and starts where the import left it",
+    typeof (await beta.referenceCounts()).accounts, "number");
 
   const note = { compte: "Garage Dupont", gammesEtProduitsDiscutes: ["freinage"] };
   await beta.saveApproval({ id: "ap:1", repId: "carlini", actionKind: "client_email", payloadHash: "h1" });

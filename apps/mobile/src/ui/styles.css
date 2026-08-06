@@ -1,58 +1,477 @@
-/* Mobility first, S11.3: one hand, a phone, often in a moving car. Targets are
-   large, contrast is high, and nothing depends on a precise tap. */
-:root { --navy:#11243a; --accent:#0179a1; --hair:#dfe2e8; --ink:#1d2436; --off:#f6f7f9; }
+/*
+ * Mobility first, S11.3, and that has a consequence on a desktop.
+ *
+ * The layout had no width limit, so on a laptop the cards ran the full window,
+ * every button stretched to a metre wide, and a screen designed for one thumb
+ * read as an unstyled form. A mobile first layout is not "a layout that also
+ * works on a phone": it is a column, and on a wide screen it stays a column.
+ *
+ * The rest follows from the car park: 44px targets, high contrast for
+ * sunlight, type that survives a glance, and no information that needs a
+ * second look to decode.
+ */
+
+:root {
+  --ink: #0d2233;
+  --ink-soft: #52657a;
+  --ink-faint: #8496a8;
+  --line: #dfe6ed;
+  --paper: #ffffff;
+  --canvas: #f4f7fa;
+  --brand: #12496f;
+  --brand-deep: #0d2233;
+  --accent: #0f7ea8;
+  --warn: #a3271c;
+  --warn-soft: #fdf3f2;
+  --ok: #1c6b45;
+  --radius: 14px;
+  --shell: 30rem;
+  --tabs: 4.5rem;
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
 * { box-sizing: border-box; }
-body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink);
-       padding-bottom:72px; }
-main { padding:16px; }
-h1 { font-size:24px; margin:8px 0 2px; color:var(--navy); }
-h2 { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:22px 0 8px; }
-.sub { color:#6b7280; margin:0 0 8px; }
-.stops { list-style:none; padding:0; margin:0; }
-.stop { border:1px solid var(--hair); border-left:4px solid var(--navy); border-radius:8px;
-        padding:12px 14px; margin-bottom:10px; background:#fff; }
-.stop.injected { border-left-color:var(--accent); background:var(--off); }
-.stop-head { display:flex; justify-content:space-between; align-items:baseline; }
-.stop-name { font-weight:600; font-size:17px; }
-.fixed { font-size:12px; color:var(--accent); }
-.reason { margin:4px 0 10px; color:#4b5563; font-size:14px; }
-/* 48px minimum: a thumb in a car park is not precise. */
-.tap { min-height:48px; min-width:120px; border-radius:8px; border:1px solid var(--navy);
-       background:#fff; font-size:16px; }
-.tap-row { display:flex; gap:10px; }
-.tap.accept { background:var(--navy); color:#fff; flex:1; }
-.tap.decline { flex:1; }
-/* The talk button is the screen. */
-.talk { display:block; width:100%; min-height:220px; margin-top:24px; border-radius:16px;
-        border:2px solid var(--navy); background:#fff; font-size:20px; color:var(--navy); }
-.talk.listening { background:var(--navy); color:#fff; }
-.partial { min-height:60px; color:#4b5563; }
-.fallback { width:100%; font-size:16px; padding:12px; border:1px solid var(--hair); border-radius:8px; }
-.tabs { position:fixed; bottom:0; left:0; right:0; display:flex; border-top:1px solid var(--hair);
-        background:#fff; }
-.tabs button { flex:1; min-height:64px; border:0; background:#fff; font-size:16px; color:#6b7280; }
-.tabs button.on { color:var(--navy); font-weight:600; box-shadow:inset 0 3px 0 var(--accent); }
 
-/* The stop name is the way into the visit, so it has to look tappable and
-   meet the 44px target the mobility first rule implies, S11.3. */
-.stop-name { background:none; border:0; padding:0; font:inherit; font-weight:700;
-  color:var(--ink,#0f2233); text-align:left; min-height:44px; cursor:pointer; }
-.partial-edit, .fallback { width:100%; box-sizing:border-box; margin:.75rem 0;
-  font:inherit; padding:.6rem; border:1px solid #cfd8e0; border-radius:8px; }
-.verdict { margin-top:1rem; padding:.9rem; border-radius:10px; }
-.verdict.ok { background:#f2f7fb; border-left:4px solid #12496f; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The column. Centred, capped, and on a wide screen it sits on the canvas as a
+   panel rather than dissolving into the window. */
+#root {
+  max-width: var(--shell);
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--paper);
+  position: relative;
+}
+@media (min-width: 40rem) {
+  #root {
+    box-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgba(13, 34, 51, 0.4);
+  }
+}
+
+.plan, .visit { padding: 1.25rem 1.25rem calc(var(--tabs) + 1.5rem); }
+
+/* ------------------------------------------------------------ the day head */
+
+.day-head { margin-bottom: 1.5rem; }
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.sub {
+  margin: 0.35rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Three numbers a rep checks before starting the engine. */
+.day-stats {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+}
+.day-stats > div {
+  flex: 1;
+  background: var(--canvas);
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+}
+.day-stats dt {
+  margin: 0;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+.day-stats dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.overrun {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.85rem;
+  background: var(--warn-soft);
+  border-left: 4px solid var(--warn);
+  border-radius: 8px;
+  color: var(--warn);
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+
+/* ------------------------------------------------------------- the itinerary */
+
+.stops { list-style: none; margin: 0; padding: 0; }
+
+/* Time on the left, account on the right, and a rail joining them so the day
+   reads downwards as a journey rather than as four unrelated cards. */
+.stop {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.stop-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding-top: 0.9rem;
+}
+.stop-seq {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--brand-deep);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.stop-time time {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.plus {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1.5px dashed var(--accent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.stop-body {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.85rem 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.stop-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  letter-spacing: -0.01em;
+}
+.stop-name.static { cursor: default; }
+.stop-name span:first-child { flex: 1; }
+
+/* The class is the whole basis of the cadence, so it is on the card rather
+   than in a legend somewhere. */
+.klass {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.klass-A { background: #0d2233; color: #fff; }
+.klass-B { background: #d7e4ee; color: #12496f; }
+.klass-C { background: var(--canvas); color: var(--ink-faint); }
+
+/* Visible enough that nobody mistakes seeded rows for the client's book,
+   quiet enough that the business name is still the thing you read. */
+.seed {
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+  background: #fff4d6;
+  color: #8a6100;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  vertical-align: 0.1em;
+}
+
+.reason {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+/* Two visits behind is the difference between a full day and a problem. */
+.reason.urgent { color: var(--warn); font-weight: 600; }
+
+.cost {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The time, the map link and the remove control, on one line where they fit
+   and wrapped as whole items where they do not. Without the nowrap the time
+   broke across two lines mid phrase as soon as the link appeared beside it. */
+.stop-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.7rem;
+}
+.until, .fixed { white-space: nowrap; }
+.until, .fixed {
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.fixed { color: var(--brand); font-weight: 600; }
+
+/* The drive, as the connector between two stops. */
+.leg {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.25rem;
+}
+.leg-rail {
+  justify-self: center;
+  width: 2px;
+  height: 100%;
+  min-height: 2rem;
+  background: repeating-linear-gradient(
+    to bottom, var(--line) 0 4px, transparent 4px 8px
+  );
+}
+.leg-text {
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------- suggestions */
+
+.suggestions { margin-top: 1.75rem; }
+.suggestions h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.hint {
+  margin: 0.2rem 0 0.9rem;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+.stop.injected .stop-body {
+  background: var(--canvas);
+  border-style: dashed;
+}
+
+/* Accepting spends the day's free time; declining costs nothing. The buttons
+   are weighted to say so, and sized to their words rather than to the window. */
+.tap-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.tap {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.tap.accept { background: var(--brand-deep); color: #fff; }
+.tap.decline { background: transparent; color: var(--ink-soft); border-color: var(--line); }
+.tap:disabled { opacity: 0.45; cursor: default; }
+
+/* Removing a stop is a quiet action, not a second primary button. */
+.ghost {
+  min-height: 36px;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.ghost:hover { background: var(--canvas); color: var(--ink-soft); }
+
+/* ------------------------------------------------------------------ visite */
+
+.talk {
+  width: 100%;
+  min-height: 9rem;
+  margin-top: 1rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--brand-deep);
+  background: var(--paper);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.talk.listening { background: var(--brand-deep); color: #fff; border-color: var(--brand-deep); }
+.talk:disabled { opacity: 0.4; }
+
+.partial-edit, .fallback {
+  width: 100%;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.voice-note {
+  margin: 0.6rem 0;
+  padding: 0.7rem 0.85rem;
+  background: #fff8e6;
+  border-left: 4px solid #b8860b;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.verdict {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+}
+.verdict.ok { background: var(--canvas); border-left: 4px solid var(--ok); }
 /* A refusal has to read as a refusal at a glance, not as a quieter success. */
-.verdict.refused { background:#fdf3f2; border-left:4px solid #a3271c; }
-.verdict h2 { margin:0 0 .3rem; font-size:1.05rem; }
-.verdict p { margin:.25rem 0; }
-.verdict .k { color:#5b6b7a; font-size:.8rem; text-transform:uppercase;
-  letter-spacing:.04em; margin-right:.4rem; }
-.verdict .interest { font-weight:600; }
-.prov { margin-top:.6rem; font-size:.85rem; color:#5b6b7a; }
-.prov ul, .verdict.refused ul { margin:.4rem 0 0; padding-left:1.1rem; }
-.draft-note { margin-top:.7rem; font-size:.85rem; color:#5b6b7a; }
+.verdict.refused { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+.verdict h2 { margin: 0 0 0.4rem; font-size: 1.1rem; letter-spacing: -0.01em; }
+.verdict p { margin: 0.3rem 0; font-size: 0.95rem; }
+.verdict .k {
+  display: inline-block;
+  min-width: 6.5rem;
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.verdict .interest { font-weight: 650; }
+.prov { margin-top: 0.8rem; font-size: 0.85rem; color: var(--ink-soft); }
+.prov ul, .verdict.refused ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+.draft-note { margin-top: 0.8rem; font-size: 0.85rem; color: var(--ink-soft); }
 
-/* Dictation unavailable is a statement of fact, not an error the rep caused. */
-.voice-note { margin:.5rem 0; padding:.6rem .75rem; background:#fff8e6;
-  border-left:4px solid #b8860b; border-radius:6px; font-size:.9rem; }
-.talk:disabled { opacity:.45; }
+/* ------------------------------------------------------------------- tabs */
+
+/* Two tabs. No fifth bottom tab, S11.3. */
+.tabs {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--shell);
+  height: var(--tabs);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs button {
+  background: none;
+  border: 0;
+  border-top: 3px solid transparent;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.tabs button.on { color: var(--brand-deep); border-top-color: var(--accent); }
+
+/* Handing off to Maps. A link, not a button: it leaves the application, and
+   the rep should be able to long press it like any other link. */
+.nav {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 0 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--brand);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.nav:hover { background: var(--canvas); }
+.foot-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.foot-actions .ghost { margin-left: 0; }
+
+.nav-day {
+  display: block;
+  margin-top: 0.9rem;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: var(--brand-deep);
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+  text-decoration: none;
+  min-height: 44px;
+}
+.nav-note { display: block; font-size: 0.75rem; font-weight: 400; opacity: 0.75; }
+
+/* Position refused is a statement about the plan's accuracy, not a warning. */
+.pos-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+}
+
+/* An empty day is a screen in its own right, not an absence of cards. */
+.empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  background: var(--canvas);
+  border-radius: var(--radius);
+}
+.empty h2 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+.empty p { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.9rem; }

@@ -16,34 +16,42 @@ import {
   heldKarpOrder, tourCost, assertFixedStopsHeld,
   rankProspects, buildInjectionReason,
   durationMatrix, loadBook, dedupeAgainstBook,
+  scheduleDay, cadenceDebt, REQUIRED_VISITS,
   extractNote, verifyGrounding, persistNote,
   inferFrenchDueDate,
   routeIntent, fallbackToTask, buildServiceMemo, assertNoCommitment,
   generatePlan, recordInjectionOutcome,
   issueApproval, writeAuditRow, createMailDraft, createTask,
   assertActive, sha,
-  type Account, type Stop, type Prospect, type RepIdentity,
+  type Stop, type Prospect, type RepIdentity,
 } from "../../../../packages/core/src/domain.js";
-import { seedRows, seedProspects, seedSources } from "../../../../packages/adapters/src/seed.js";
 import { openLedger } from "../ledger/index.js";
 
 export interface DayRequest {
   isoWeek: string;
-  /** Optional. Absent means load the rep's book here, which is the normal path. */
-  book?: Account[];
-  geocodes?: { lat: number; lon: number }[];
-  prospects?: Prospect[];
   fixed?: Stop[];
+  /** Where the rep is, from the handset. Optional: a plan is still a plan
+   *  without it, it just cannot cost the morning drive. */
+  origin?: { lat: number; lon: number };
 }
 
 /** UC1. Cadence, then order, then inject into what is left. */
 export async function planDay(who: RepIdentity, req: DayRequest) {
   const repId = who.repId;
   assertActive(repId);
-  // The book is loaded here, not posted by the client. A client that carries
-  // its own book is a client that can plan a day against accounts the rep does
-  // not own, and the R1 cadence means nothing if its input is caller supplied.
-  const rows = req.book ?? seedRows();
+  // The book comes from the system of record through the ledger. It used to
+  // fall back to a TypeScript file of accounts inside the application, which
+  // meant the product always had a day to show whether or not any client data
+  // had ever been loaded. There is no fallback now: no data, no day.
+  // The book comes from the system of record and from nowhere else. It could
+  // also be posted in the request, which was the same hole as the identity one
+  // in miniature: a caller could hand over a book it invented and get back a
+  // plan over accounts that do not exist.
+  const ledger = openLedger();
+  if (!ledger) {
+    throw new Error("no ledger configured: the book cannot be loaded, and this product does not carry one");
+  }
+  const rows = await ledger.accountsFor(repId);
   const mine = loadBook(repId, rows);
   const today = new Date();
 
@@ -54,15 +62,17 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
   // version measured every account and then ordered four, so the tour indices
   // addressed book positions while the stops were a subset: the order returned
   // was valid for a journey nobody was making.
-  // A representative with nothing in their book gets an empty day, not a
-  // crash. This threw "empty matrix" from the tour solver, so a new rep on
-  // their first morning, or one whose book had not synced, took the endpoint
-  // down rather than being told there was nothing to plan.
+  // An empty day is a real answer, not a crash. It threw "empty matrix" from
+  // the tour solver, so a new rep on their first morning took the endpoint
+  // down. The reason is named, because "nothing to do today" and "nobody has
+  // loaded your book" are different problems with different fixes.
   if (candidates.length === 0) {
+    const counts = await ledger.referenceCounts();
     return {
       repId, date: req.isoWeek, planKey: sha({ repId, isoWeek: req.isoWeek, empty: true }),
       stops: [], order: [], travelMinutes: 0, slackMinutes: 480, injected: [],
-      note: "Aucun compte a visiter. Verifiez que votre portefeuille est a jour.",
+      empty: counts.accounts === 0 ? "no-data" : "nothing-due",
+      reference: counts,
     };
   }
 
@@ -81,26 +91,79 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
   const matrix = durationMatrix(geoOf);                      // R2.2
   const order = heldKarpOrder(matrix);                       // R2.1
   const travel = tourCost(matrix, order, true);              // R36.2, closed tour
-  const slack = computeSlack(stops, { workdayMinutes: 480 } as never, travel);  // R2.3
+  const schedulePreview = scheduleDay(order, stops, matrix, {
+    workdayMinutes: 480, ...(req.origin ? { origin: req.origin } : {}),
+  });
+  // Driving is what the day actually drives. tourCost measures stop to stop and
+  // knows nothing about the rep's own position, so with a starting point the
+  // morning and evening legs were left out and the free time was overstated by
+  // exactly the length of the commute.
+  const drivingMinutes = req.origin
+    ? schedulePreview.stops.reduce((n, s) => n + s.legMinutes, 0) + schedulePreview.returnMinutes
+    : travel;
+  const slack = computeSlack(stops, { workdayMinutes: 480 } as never, drivingMinutes);  // R2.3
   if (req.fixed?.length) assertFixedStopsHeld(req.fixed, stops);                // R36.1
 
   // R3. Injection spends the slack, and only on what the book does not own.
-  const eligible = dedupeAgainstBook(req.prospects ?? seedProspects(), mine as never) as Prospect[];
+  const universe = await ledger.prospects();
+  const eligible = dedupeAgainstBook(universe, mine as never) as Prospect[];
   const injected = rankProspects(eligible, stops)
     .slice(0, Math.max(0, Math.floor(slack / 60)))
-    .map((p) => ({ id: p.id, name: p.name ?? p.id, reason: buildInjectionReason(p, stops) }));
+    .map((p) => {
+      const reason = buildInjectionReason(p, stops);
+      // What accepting costs, in the only currency the rep is spending: the
+      // free time on the card above. A detour with no price is not a decision.
+      const detourMinutes = Math.round((reason.distanceKm ?? 0) * 1.4 * 2) + 30;
+      return {
+        id: p.id, name: p.name ?? p.id, reason,
+        source: (p as { source?: string }).source ?? "import",
+        detourMinutes, slackAfterMinutes: Math.max(0, slack - detourMinutes),
+      };
+    });
 
   const plan = generatePlan(                                  // R2.4, idempotent
-    repId, req.isoWeek, sha(rows), sha(req.prospects ?? seedProspects()), "v1", stops,
+    repId, req.isoWeek, sha(rows), sha(universe), "v1", stops,
   );
-  // Named, because the screen shows a rep the accounts they are visiting and
-  // an id is not an account. The domain works in ids; the edge adds the label.
-  const named = stops.map((s, i) => ({ ...s, name: candidates[i]!.name, klass: candidates[i]!.klass }));
-  const out = { ...plan, order, travelMinutes: travel, slackMinutes: slack, stops: named, injected };
+  // Everything the screen needs to answer "where am I going, when, and why
+  // this one". It used to send an id, a name and one generic sentence repeated
+  // on every card, which is a list rather than a plan.
+  const schedule = schedulePreview;
+  const byId = new Map(schedule.stops.map((s) => [s.id, s]));
+  const named = stops.map((s, i) => {
+    const a = candidates[i]!;
+    const sched = byId.get(a.id);
+    const debt = cadenceDebt(a, today);
+    return {
+      ...s, name: a.name, klass: a.klass,
+      // Where the row came from, so the screen can mark demonstration data
+      // without the extract having to deface the business name to say so.
+      source: (a as { source?: string }).source ?? "import",
+      visitsYtd: a.visitsYtd,
+      visitsRequired: REQUIRED_VISITS[a.klass],
+      // Rounded to whole visits, because "2,7 visites de retard" is arithmetic
+      // showing through and a rep counts visits in whole numbers.
+      visitsBehind: Math.round(debt),
+      seq: sched?.seq ?? 0,
+      arriveMinutes: sched?.arriveMinutes ?? 0,
+      departMinutes: sched?.departMinutes ?? 0,
+      legMinutes: sched?.legMinutes ?? 0,
+      legKm: sched?.legKm ?? 0,
+    };
+  });
+  const out = {
+    ...plan, order, travelMinutes: drivingMinutes, slackMinutes: slack, stops: named, injected,
+    schedule: {
+      startMinutes: 8 * 60, endMinutes: schedule.endMinutes,
+      returnMinutes: schedule.returnMinutes, overrunMinutes: schedule.overrunMinutes,
+      // The screen says whether the drive times include getting to the first
+      // customer, because a day that silently starts at their door is wrong by
+      // however long the rep's commute is.
+      fromCurrentPosition: Boolean(req.origin),
+    },
+  };
 
   // R2.4. The plan is stored under its key, so the same day asked for twice is
   // the same day rather than two plans that happen to agree.
-  const ledger = openLedger();
   if (ledger) {
     await ledger.savePlan({
       planKey: (plan as { key?: string }).key ?? sha(out),
@@ -128,9 +191,13 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
   const note = extractNote(req.transcript, {                  // R4.3.a
     accountId: req.accountId, accountName: req.accountName, today,
   });
-  // The references come from the adapters, not from the request. A caller that
-  // supplies its own allowed list decides its own verdict, which is not a gate.
-  const sources = seedSources(loadBook(repId, seedRows()));
+  // The references come from the system of record, not from the request and
+  // not from a list inside the application. A caller that supplies its own
+  // allowed list decides its own verdict, which is not a gate; an application
+  // that carries its own product catalogue grounds against itself.
+  const ledger = openLedger();
+  if (!ledger) throw new Error("no ledger configured: grounding cannot be checked against anything");
+  const sources = { products: await ledger.products() };
   const grounding = verifyGrounding(note, sources);                 // R4.4.a
   if (!grounding.ok) {
     return { status: "ungrounded" as const, report: grounding, note };
@@ -152,7 +219,6 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
   // The note, its approval and its audit row go down together or not at all.
   // An action that happened without evidence is the failure this ordering
   // exists to prevent, X7.
-  const ledger = openLedger();
   let persisted: { id: string; auditHash: string } | null = null;
   if (ledger) {
     await ledger.saveApproval({
