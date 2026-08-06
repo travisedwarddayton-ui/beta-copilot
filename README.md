@@ -9,6 +9,7 @@ pricing structure and the proposal's own commitments.
 ```bash
 cd requirements-graph && npm install && npm run gate   # the requirement gate
 cd documents && python3 build_beta_togaf_pdf.py        # the architecture document
+cd documents && python3 build_mobile_html.py           # the phone readable version
 ```
 
 The gate must be green before the document builds. That is deliberate: the
@@ -22,7 +23,8 @@ one, or over a coverage figure below one hundred percent.
 | `requirements-graph/` | The requirement database. A LangGraph whose nodes are the requirements, decomposed into a tree, executed in the product's runtime order, with a quality gate of executable assertions on every leaf. |
 | `documents/build_beta_engineering_pdf.py` | Engineering specification: the build contract, layers, contracts, tests, dates. |
 | `documents/build_beta_design_pdf.py` | Engineering design: code level design, ADRs, the planner algorithm, the run cost model. |
-| `documents/build_beta_togaf_pdf.py` | The TOGAF ADM walkthrough, every phase, generated from the gate run. |
+| `documents/build_beta_togaf_pdf.py` | The TOGAF ADM walkthrough, generated from the gate run. Title page, contents, then **one page per section**: each phase, plus the four things the group thread asked for by name. The detail every page refers to sits in the annex behind it, under the phase that owned it. |
+| `documents/build_mobile_html.py` | Phone readable projection of the same build. Reflows `beta_togaf.html`, so it cannot say anything the PDF does not. |
 | `documents/claims.py` | Every falsifiable token in the prose must resolve to a register entry. |
 | `documents/verify_claims.py` | Every register entry must resolve to the source text it cites. |
 | `documents/*.pdf` | What was actually sent. |

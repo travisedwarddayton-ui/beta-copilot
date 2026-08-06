@@ -31,6 +31,9 @@ if not body:
     sys.exit("no body in beta_togaf.html")
 doc = body.group(1)
 
+# Page breaks and fixed sheet heights are print mechanics with no meaning here.
+doc = doc.replace('class="rule"', 'class="rule" style="height:3px;background:#8a6234;width:64mm"')
+
 # Column widths are set in millimetres for A4 and mean nothing on a handset.
 doc = re.sub(r'\s*style="width:[\d.]+mm"', "", doc)
 
@@ -155,6 +158,14 @@ li{margin-bottom:7px}
 .foot{border-top:1px solid var(--navy);padding-top:14px;margin-top:34px;font-size:14px;
   color:var(--grey)}
 
+.meta{font-size:13.5px;color:var(--grey);margin:18px 0 0;border-top:1px solid var(--hair);
+  padding-top:12px}
+.meta b{display:block;color:var(--navy);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.meta p{margin:0 0 8px}
+.cls{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze);font-weight:700}
+.toc{display:block}
+.toc .k{font-family:var(--mono);font-size:12px;color:var(--bronze);font-weight:700;display:block}
+.toc .w{display:none}
 nav{margin:0 0 8px;padding:14px 0 4px;border-bottom:1px solid var(--hair)}
 nav .nt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);
   font-weight:700;margin-bottom:9px}
@@ -168,8 +179,12 @@ TOC = (f'<nav><div class="nt">Contents</div>{nav}</nav>'
        '<p class="note">Confidential. Beta France and Bartholdi Labs under mutual NDA. '
        'Wide tables and diagrams scroll sideways inside their own frame.</p>')
 
-# Contents goes directly under the masthead, where a thumb reaches it.
-cover_end = doc.index("</div>", doc.index('<div class="cover">')) + len("</div>")
+# Contents goes directly under the masthead, where a thumb reaches it. The print
+# title page is a full A4 sheet with metadata at its foot; on a handset it is a
+# masthead, so it keeps the title and drops the sheet.
+doc = doc.replace('<div class="titlepage">', '<div class="cover">', 1)
+doc = doc.replace('<div class="mid">', "", 1)
+cover_end = doc.index('<div class="meta">')
 doc = doc[:cover_end] + TOC + doc[cover_end:]
 
 OUT.write_text(
