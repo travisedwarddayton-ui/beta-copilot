@@ -39,6 +39,19 @@ services:
       DATA_DIR: /data
       # Migrations are the migrate service's job, not this one's.
       MIGRATE_ON_BOOT: "0"
+      # X1. Identity comes from the token. Point AUTH_JWKS_URL at the identity
+      # provider for a deployment; AUTH_SECRET is for an installation that has
+      # none yet. With neither, the process refuses to start rather than let
+      # every caller choose their own identity.
+      AUTH_JWKS_URL: "${AUTH_JWKS_URL:-}"
+      AUTH_SECRET: "${AUTH_SECRET:-}"
+      AUTH_AUDIENCE: "${AUTH_AUDIENCE:-}"
+      AUTH_ISSUER: "${AUTH_ISSUER:-}"
+      # Mints local tokens. Must not be set in a deployment, and the process
+      # says so in the log on every start and on every token it issues.
+      DEV_LOGIN: "${DEV_LOGIN:-0}"
+      DEV_REP_ID: "${DEV_REP_ID:-carlini}"
+
       # Dictation is off unless a recogniser is given. The product says so on
       # the visit screen and falls back to typing rather than inventing a note.
       ASR_URL: "${ASR_URL:-}"

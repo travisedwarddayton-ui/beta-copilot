@@ -22,13 +22,12 @@ import {
   generatePlan, recordInjectionOutcome,
   issueApproval, writeAuditRow, createMailDraft, createTask,
   assertActive, sha,
-  type Account, type Stop, type Prospect,
+  type Account, type Stop, type Prospect, type RepIdentity,
 } from "../../../../packages/core/src/domain.js";
 import { seedRows, seedProspects, seedSources } from "../../../../packages/adapters/src/seed.js";
 import { openLedger } from "../ledger/index.js";
 
 export interface DayRequest {
-  repId: string;
   isoWeek: string;
   /** Optional. Absent means load the rep's book here, which is the normal path. */
   book?: Account[];
@@ -38,13 +37,14 @@ export interface DayRequest {
 }
 
 /** UC1. Cadence, then order, then inject into what is left. */
-export async function planDay(req: DayRequest) {
-  assertActive(req.repId);
+export async function planDay(who: RepIdentity, req: DayRequest) {
+  const repId = who.repId;
+  assertActive(repId);
   // The book is loaded here, not posted by the client. A client that carries
   // its own book is a client that can plan a day against accounts the rep does
   // not own, and the R1 cadence means nothing if its input is caller supplied.
   const rows = req.book ?? seedRows();
-  const mine = loadBook(req.repId, rows);
+  const mine = loadBook(repId, rows);
   const today = new Date();
 
   const ranked = rankByDebt(mine, today);                    // R1.2
@@ -54,6 +54,18 @@ export async function planDay(req: DayRequest) {
   // version measured every account and then ordered four, so the tour indices
   // addressed book positions while the stops were a subset: the order returned
   // was valid for a journey nobody was making.
+  // A representative with nothing in their book gets an empty day, not a
+  // crash. This threw "empty matrix" from the tour solver, so a new rep on
+  // their first morning, or one whose book had not synced, took the endpoint
+  // down rather than being told there was nothing to plan.
+  if (candidates.length === 0) {
+    return {
+      repId, date: req.isoWeek, planKey: sha({ repId, isoWeek: req.isoWeek, empty: true }),
+      stops: [], order: [], travelMinutes: 0, slackMinutes: 480, injected: [],
+      note: "Aucun compte a visiter. Verifiez que votre portefeuille est a jour.",
+    };
+  }
+
   // From the account, not from a lookup table. A candidate with no geocode is
   // refused rather than defaulted, because a default silently plans a day that
   // drives to the wrong places.
@@ -79,7 +91,7 @@ export async function planDay(req: DayRequest) {
     .map((p) => ({ id: p.id, name: p.name ?? p.id, reason: buildInjectionReason(p, stops) }));
 
   const plan = generatePlan(                                  // R2.4, idempotent
-    req.repId, req.isoWeek, sha(rows), sha(req.prospects ?? seedProspects()), "v1", stops,
+    repId, req.isoWeek, sha(rows), sha(req.prospects ?? seedProspects()), "v1", stops,
   );
   // Named, because the screen shows a rep the accounts they are visiting and
   // an id is not an account. The domain works in ids; the edge adds the label.
@@ -92,14 +104,13 @@ export async function planDay(req: DayRequest) {
   if (ledger) {
     await ledger.savePlan({
       planKey: (plan as { key?: string }).key ?? sha(out),
-      repId: req.repId, isoWeek: req.isoWeek, plan: out,
+      repId: repId, isoWeek: req.isoWeek, plan: out,
     });
   }
   return out;
 }
 
 export interface DebriefRequest {
-  repId: string;
   accountId: string;
   accountName: string;
   transcript: string;
@@ -110,29 +121,32 @@ export interface DebriefRequest {
  * verification against what the adapters actually hold, and a note that cannot
  * be grounded does not become a draft.
  */
-export async function debrief(req: DebriefRequest) {
-  assertActive(req.repId);
+export async function debrief(who: RepIdentity, req: DebriefRequest) {
+  const repId = who.repId;
+  assertActive(repId);
   const today = new Date().toISOString().slice(0, 10);
   const note = extractNote(req.transcript, {                  // R4.3.a
     accountId: req.accountId, accountName: req.accountName, today,
   });
   // The references come from the adapters, not from the request. A caller that
   // supplies its own allowed list decides its own verdict, which is not a gate.
-  const sources = seedSources(loadBook(req.repId, seedRows()));
+  const sources = seedSources(loadBook(repId, seedRows()));
   const grounding = verifyGrounding(note, sources);                 // R4.4.a
   if (!grounding.ok) {
     return { status: "ungrounded" as const, report: grounding, note };
   }
 
-  const stored = persistNote(req.repId, note);                // R4.7.a
-  const draft = createMailDraft(req.repId, {                  // R5.1.a, never sent
-    to: `${req.repId}@beta.fr`, body: "Compte rendu de visite disponible",
+  const stored = persistNote(repId, note);                // R4.7.a
+  const draft = createMailDraft(repId, {                  // R5.1.a, never sent
+    // The verified address from the token, not one assembled from an id. A
+    // guessed mailbox is a draft that lands nowhere or, worse, somewhere else.
+    to: who.upn, body: "Compte rendu de visite disponible",
   });
-  const approval = issueApproval(req.repId, {                 // R5.2.a
+  const approval = issueApproval(repId, {                 // R5.2.a
     kind: "client_email", payload: { draft: draft.id },
   } as never);
   const audit = writeAuditRow({                               // X7.a
-    actor: req.repId, action: "debrief", approvalId: approval,
+    actor: repId, action: "debrief", approvalId: approval,
     payloadHash: sha(note), outcome: "drafted",
   });
   // The note, its approval and its audit row go down together or not at all.
@@ -142,11 +156,11 @@ export async function debrief(req: DebriefRequest) {
   let persisted: { id: string; auditHash: string } | null = null;
   if (ledger) {
     await ledger.saveApproval({
-      id: approval as unknown as string, repId: req.repId,
+      id: approval as unknown as string, repId: repId,
       actionKind: "client_email", payloadHash: sha(note),
     });
     persisted = await ledger.saveNote({
-      id: (stored as { id: string }).id, repId: req.repId, accountId: req.accountId,
+      id: (stored as { id: string }).id, repId: repId, accountId: req.accountId,
       note: note as unknown as Record<string, unknown>,
       provenance: note.provenance as Record<string, string>,
       approvalId: approval as unknown as string, payloadHash: sha(note),
@@ -159,7 +173,8 @@ export async function debrief(req: DebriefRequest) {
 }
 
 /** The supporting voice actions, S6.4.1. Six handlers and no seventh path. */
-export function voiceAction(repId: string, utterance: string, today = new Date()) {
+export function voiceAction(who: RepIdentity, utterance: string, today = new Date()) {
+  const repId = who.repId;
   assertActive(repId);
   assertNoCommitment(utterance);                              // R6.4
   const intent = routeIntent(utterance);                      // R12.1
@@ -181,8 +196,9 @@ export function voiceAction(repId: string, utterance: string, today = new Date()
 
 /** R3.4. Recorded in memory for the running process and in the ledger for good. */
 export async function decideInjection(
-  repId: string, prospectId: string, decision: "accepted" | "declined", reason?: unknown,
+  who: RepIdentity, prospectId: string, decision: "accepted" | "declined", reason?: unknown,
 ) {
+  const repId = who.repId;
   assertActive(repId);
   const inMemory = recordInjectionOutcome(repId, prospectId, decision);
   const ledger = openLedger();

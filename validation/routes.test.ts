@@ -10,7 +10,13 @@
  * exists to catch, so it is worth naming here.
  */
 import { planDay, debrief, voiceAction } from "../services/bff/src/routes/index.js";
-import type { Account, Prospect } from "../packages/core/src/domain.js";
+import type { Account, Prospect, RepIdentity } from "../packages/core/src/domain.js";
+
+// The routes take a verified identity, not a name in the body. They used to
+// take repId from the request, so this argument is the fix as much as it is
+// test setup: there is no longer a way to ask on somebody else's behalf.
+const carlini: RepIdentity = { repId: "carlini", upn: "carlini@beta.fr" };
+const solo: RepIdentity = { repId: "solo", upn: "solo@beta.fr" };
 
 let pass = 0, fail = 0;
 const log: string[] = [];
@@ -44,8 +50,8 @@ const prospects: Prospect[] = [
 
 async function main() {
   // ------------------------------------------------------------------- UC1
-  const req = { repId: "carlini", isoWeek: "2026-W32", book, prospects };
-  const day = await planDay(req);
+  const req = { isoWeek: "2026-W32", book, prospects };
+  const day = await planDay(carlini, req);
 
   ok("a day comes out of the system", "E1 planning and route", day.stops.length === 4,
      `${day.stops.length} stops, ${day.travelMinutes} min travel, ${day.slackMinutes} min slack`);
@@ -53,13 +59,20 @@ async function main() {
      day.stops.every((s) => s.id !== "other"));
   ok("the class mix drives the choice, not the file order", "S3.4",
      day.stops.every((s) => book.find((a) => a.id === s.id)?.repId === "carlini"));
+  // This check used to be vacuous: the caller named itself in the body, so it
+  // was asserting that the book we asked for is the book we got. The identity
+  // is now the argument, and there is no field to put another name in.
+  const asSomebodyElse = await planDay(solo, { isoWeek: "2026-W32", book, prospects });
+  ok("a different identity gets a different book, not the one it asks for", "X1, S14.1",
+     asSomebodyElse.stops.length === 0 || asSomebodyElse.stops.every((s) => s.id !== day.stops[0]!.id),
+     `solo got ${asSomebodyElse.stops.length} stops`);
 
   // The same request twice is the same plan. A retry after a crash must not
   // create a second day, which is what the idempotency key of R2.4 is for.
-  const again = await planDay({ repId: "carlini", isoWeek: "2026-W32", book, prospects });
+  const again = await planDay(carlini, { isoWeek: "2026-W32", book, prospects });
   ok("the same request twice is the same plan", "R2.4 keyed, not regenerated",
      again.planKey === day.planKey, `key ${String(day.planKey).slice(0, 16)}`);
-  const nextWeek = await planDay({ repId: "carlini", isoWeek: "2026-W33", book, prospects });
+  const nextWeek = await planDay(carlini, { isoWeek: "2026-W33", book, prospects });
   ok("a different week is a different plan", "R2.4", nextWeek.planKey !== day.planKey);
   // The field is planKey. Asserting on day.key compared undefined with
   // undefined, so both idempotency checks passed while testing nothing.
@@ -79,12 +92,12 @@ async function main() {
   // An account with no location cannot be sequenced, and must not be defaulted
   // to somewhere convenient.
   await refuses("an account with no geocode is refused, not placed at a default", "R2.2",
-    () => planDay({ repId: "solo", isoWeek: "2026-W32", prospects: [],
+    () => planDay(solo, { isoWeek: "2026-W32", prospects: [],
       book: Array.from({ length: 5 }, (_, i) => (
         { id: `n${i}`, repId: "solo", name: `N${i}`, klass: "A", visitsYtd: 0 })) as Account[] }));
 
   // ------------------------------------------------------------------- UC2
-  const d = await debrief({ repId: "carlini", accountId: "a0", accountName: "Garage Dupont",
+  const d = await debrief(carlini, { accountId: "a0", accountName: "Garage Dupont",
     transcript: "Visite chez Garage Dupont, tres interesse par la gamme freinage, objection sur le prix." });
   ok("a debrief produces a note and a draft", "E1 post visit voice debrief",
      d.status === "drafted", `status ${d.status}`);
@@ -101,7 +114,7 @@ async function main() {
   }
 
   // R4.4. The gate is the point: an unsupported range must not become a draft.
-  const bad = await debrief({ repId: "carlini", accountId: "a0", accountName: "Garage Dupont",
+  const bad = await debrief(carlini, { accountId: "a0", accountName: "Garage Dupont",
     transcript: "Visite chez Garage Dupont, gamme inventee." });
   ok("an unsupported range refuses instead of drafting", "S11.6, R4.4.a",
      bad.status === "ungrounded", `status ${bad.status}`);
@@ -109,14 +122,14 @@ async function main() {
      bad.status === "ungrounded" && bad.report.ungrounded.includes("inventee"));
 
   // ---------------------------------------------------------- supporting
-  const t = voiceAction("carlini", "cree une tache dans trois jours", new Date(Date.UTC(2026, 7, 6)));
+  const t = voiceAction(carlini, "cree une tache dans trois jours", new Date(Date.UTC(2026, 7, 6)));
   ok("a spoken task infers a French date written as a word", "S6.4.1",
      t.action !== undefined && "dueAt" in (t.action as object), `intent ${t.intent}`);
-  const unresolved = voiceAction("carlini", "quelque chose d'incomprehensible");
+  const unresolved = voiceAction(carlini, "quelque chose d'incomprehensible");
   ok("an unresolvable request becomes a task rather than being lost", "S6.4.1",
      unresolved.intent === "unresolved" && unresolved.action !== undefined);
   await refuses("a spoken commitment is refused before it is spoken", "S4.4, S10.3",
-     () => voiceAction("carlini", "je vous garantis que ce sera livre demain"));
+     () => voiceAction(carlini, "je vous garantis que ce sera livre demain"));
 
   console.log(log.join("\n"));
   console.log(`\nUSE CASE VALIDATION  ${pass} passed, ${fail} failed, ${pass + fail} checks`);

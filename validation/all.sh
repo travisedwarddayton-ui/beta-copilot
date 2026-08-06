@@ -18,6 +18,7 @@ run() {
 
 run "requirement gate"        npx tsx requirements-graph/src/index.ts
 run "corpus figures"          npx tsx validation/corpus.test.ts
+run "identity"               npx tsx validation/auth.test.ts
 run "use cases end to end"    npx tsx validation/routes.test.ts
 run "portable sha256"         npx tsx validation/hash.test.ts
 run "transcription path"      npx tsx validation/transcribe.test.ts

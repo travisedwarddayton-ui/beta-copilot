@@ -23,6 +23,29 @@ import "./ui/styles.css";
 // The dev server sets VITE_API, since there the two are on different ports.
 const API = import.meta.env["VITE_API"] ?? "";
 
+/**
+ * The bearer token, obtained once and sent on every call.
+ *
+ * The handset used to name its own representative in each request body, which
+ * meant the server took the caller's word for who they were. Identity now comes
+ * from the token and the body carries none, so a request that tries to name
+ * somebody is refused rather than honoured.
+ *
+ * In a deployment this comes from the identity provider's redirect. Locally it
+ * comes from the development endpoint, which only exists when it is switched on
+ * deliberately.
+ */
+let token: string | null = null;
+
+async function authorised(): Promise<Record<string, string>> {
+  if (!token) {
+    const r = await fetch(`${API}/dev-login`, { method: "POST" });
+    if (!r.ok) throw new Error("Session expiree, reconnectez vous");
+    token = (await r.json()).token as string;
+  }
+  return { "content-type": "application/json", authorization: `Bearer ${token}` };
+}
+
 /** ISO 8601 week, which is what R2.4 keys a plan on. */
 function isoWeekOf(d: Date): string {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -63,12 +86,13 @@ function App() {
       return;
     }
     setVoiceNote(null);
+    const headers = await authorised().catch(() => null);
     const handle = await startRecording(API, {
       onText: (t) => setPartial((cur) => (cur ? `${cur} ${t}` : t)),
       // A failure is told to the rep in French and the typed path stays open,
       // which is the same fallback R37.1 opens for a noisy workshop.
       onFailure: (_kind, message) => setVoiceNote(message),
-    });
+    }, headers?.["authorization"]);
     if (handle) { recorder.current = handle; setTurn((t) => reduceTurn(t, "TAP")); }
   }
 
@@ -77,14 +101,13 @@ function App() {
     if (!account || !partial.trim()) return;
     setPending(true); setResult(null);
     setTurn((t) => reduceTurn(t, "TAP"));
-    fetch(`${API}/debrief`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        repId: "carlini", accountId: account.id, accountName: account.name,
-        transcript: partial,
-      }),
-    })
+    authorised()
+      .then((headers) => fetch(`${API}/debrief`, {
+        method: "POST", headers,
+        body: JSON.stringify({
+          accountId: account.id, accountName: account.name, transcript: partial,
+        }),
+      }))
       .then((r) => r.json())
       .then((d) => setResult(d?.refused ? null : d))
       .catch(() => setResult(null))
@@ -97,11 +120,11 @@ function App() {
     // The client asks for its own day and nothing more. It carried a literal
     // book here, which meant the screen could show a plan the server had never
     // agreed to, and the field names had already drifted from the domain's.
-    fetch(`${API}/plan`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ repId: "carlini", isoWeek: isoWeekOf(new Date()) }),
-    })
+    authorised()
+      .then((headers) => fetch(`${API}/plan`, {
+        method: "POST", headers,
+        body: JSON.stringify({ isoWeek: isoWeekOf(new Date()) }),
+      }))
       .then((r) => (r.ok ? r.json() : r.json().then((e) => Promise.reject(e))))
       .then((d) => setPlan({
         date: d.date,
@@ -131,10 +154,12 @@ function App() {
               onDecision={(id, decision) => {
                 // R3.4. The decision is recorded, because adoption is measured
                 // on the ratio and a decision that is not sent is not measured.
-                fetch(`${API}/injection`, {
-                  method: "POST", headers: { "content-type": "application/json" },
-                  body: JSON.stringify({ repId: "carlini", prospectId: id, decision }),
-                }).catch(() => undefined);
+                void authorised()
+                  .then((headers) => fetch(`${API}/injection`, {
+                    method: "POST", headers,
+                    body: JSON.stringify({ prospectId: id, decision }),
+                  }))
+                  .catch(() => undefined);
                 setPlan((cur) => cur ? { ...cur, injected: cur.injected.filter((x) => x.id !== id) } : cur);
               }}
               onRefuse={(id) => setPlan((cur) =>

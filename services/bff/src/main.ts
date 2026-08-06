@@ -17,6 +17,11 @@ import { readiness } from "../../../ops/packaging/image.js";
 import { planDay, debrief, voiceAction, decideInjection } from "./routes/index.js";
 import { transcribe, asrUrl, NoRecogniserConfigured } from "./routes/transcribe.js";
 import { openLedger } from "./ledger/index.js";
+import {
+  bearerFrom, verifyToken, assertBodyClaimsNoIdentity, assertAuthConfigured,
+  authConfig, Unauthenticated,
+} from "./auth/identity.js";
+import { createHmac } from "node:crypto";
 import { accessSync, constants as fsConstants, existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as nodePath from "node:path";
@@ -165,6 +170,35 @@ export function createServer() {
       return;
     }
 
+    // A token for local running, and only when it is asked for explicitly.
+    //
+    // There is no identity provider on a laptop, so without this the product
+    // cannot be run at all outside a deployment. It exists only when DEV_LOGIN
+    // is set and a shared secret is configured, and it says so in the log every
+    // time it mints one, because an authentication bypass that is quiet is an
+    // authentication bypass that ships.
+    if (req.method === "POST" && url.pathname === "/dev-login") {
+      const cfg = authConfig();
+      if (process.env["DEV_LOGIN"] !== "1" || !cfg.secret) {
+        res.statusCode = 404;
+        res.end(JSON.stringify({ error: "not found" }));
+        return;
+      }
+      const repId = process.env["DEV_REP_ID"] ?? "carlini";
+      const upn = process.env["DEV_REP_UPN"] ?? `${repId}@beta.fr`;
+      const claims = {
+        oid: repId, upn, aud: cfg.audience, iss: cfg.issuer,
+        exp: Math.floor(Date.now() / 1000) + 8 * 3600,
+      };
+      const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+      const signed = `${b64({ alg: "HS256", typ: "JWT" })}.${b64(claims)}`;
+      const token = `${signed}.${createHmac("sha256", cfg.secret).update(signed).digest("base64url")}`;
+      console.warn(`DEV_LOGIN issued a token for ${upn}. This must not be set in a deployment.`);
+      res.statusCode = 200;
+      res.end(JSON.stringify({ token, repId, upn }));
+      return;
+    }
+
     // Audio is its own route because it is bytes rather than JSON, and because
     // it is the one payload that must never be written down here, S14.3.
     if (req.method === "POST" && url.pathname === "/transcribe") {
@@ -174,6 +208,9 @@ export function createServer() {
       req.on("end", () => {
         void (async () => {
           try {
+            // Audio is identified too. An unauthenticated upload endpoint is
+            // an open door to whatever the recogniser costs per minute.
+            await verifyToken(bearerFrom(req.headers));
             const audio = new Uint8Array(Buffer.concat(chunks));
             const out = await transcribe(
               audio, req.headers["content-type"] ?? "audio/webm", startedAt, () => Date.now(),
@@ -183,7 +220,8 @@ export function createServer() {
           } catch (e) {
             // 501 for "this deployment has no recogniser", which is a
             // configuration fact, not a bad request from the handset.
-            res.statusCode = e instanceof NoRecogniserConfigured ? 501 : 422;
+            res.statusCode = e instanceof Unauthenticated ? 401
+              : e instanceof NoRecogniserConfigured ? 501 : 422;
             res.end(JSON.stringify({ refused: (e as Error).message }));
           }
         })();
@@ -201,26 +239,30 @@ export function createServer() {
         void (async () => {
         try {
           const input = body ? JSON.parse(body) : {};
+          // Identity first, before the body is believed about anything.
+          const who = await verifyToken(bearerFrom(req.headers));
+          assertBodyClaimsNoIdentity(input);
           const out = await (
-            url.pathname === "/plan" ? planDay(input) :
-            url.pathname === "/debrief" ? debrief(input) :
+            url.pathname === "/plan" ? planDay(who, input) :
+            url.pathname === "/debrief" ? debrief(who, input) :
             // R3.4. Accepted or declined, the decision is recorded. The
             // injection ratio is how adoption is measured, and a decision that
             // never leaves the handset is a decision nobody can measure.
             url.pathname === "/injection"
               ? decideInjection(
-                  input.repId, input.prospectId,
+                  who, input.prospectId,
                   // The screen speaks in verbs and the ledger in outcomes.
                   input.decision === "accept" ? "accepted"
                     : input.decision === "decline" ? "declined"
                     : input.decision,
                   input.reason,
                 ) :
-            voiceAction(input.repId, input.utterance));
+            voiceAction(who, input.utterance));
           res.statusCode = 200;
           res.end(JSON.stringify(out, null, 2));
         } catch (e) {
-          res.statusCode = 422;
+          // 401 for "we do not know who you are", 422 for "we know, and no".
+          res.statusCode = e instanceof Unauthenticated ? 401 : 422;
           res.end(JSON.stringify({ refused: (e as Error).message }, null, 2));
         }
         })();
@@ -245,6 +287,13 @@ export function createServer() {
 
 export async function main(): Promise<void> {
   bootChecks();
+  // X1. Refuse to start rather than serve requests that choose their own
+  // identity. This was the shape of the hole: the routes read repId from the
+  // body while the domain beside them stated the opposite invariant.
+  assertAuthConfigured();
+  if (process.env["DEV_LOGIN"] === "1") {
+    console.warn("DEV_LOGIN is on: /dev-login will mint tokens. Not for a deployment.");
+  }
 
   const ledger = openLedger();
   if (ledger) {

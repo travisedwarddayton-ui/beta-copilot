@@ -50,7 +50,7 @@ function pickMime(): string {
  * come back or a failure has been reported, so the caller can await the turn.
  */
 export async function startRecording(
-  apiBase: string, cb: RecorderCallbacks,
+  apiBase: string, cb: RecorderCallbacks, authHeader?: string,
 ): Promise<RecorderHandle | null> {
   if (!canRecord()) {
     cb.onFailure("unsupported", "Ce navigateur ne permet pas la dictee.");
@@ -86,8 +86,15 @@ export async function startRecording(
             return;
           }
           const res = await fetch(`${apiBase}/transcribe`, {
-            method: "POST", headers: { "content-type": mime }, body: blob,
+            method: "POST", body: blob,
+            headers: authHeader
+              ? { "content-type": mime, authorization: authHeader }
+              : { "content-type": mime },
           });
+          if (res.status === 401) {
+            cb.onFailure("failed", "Session expiree, reconnectez vous.");
+            return;
+          }
           const body = await res.json().catch(() => ({}));
           if (res.status === 501) {
             cb.onFailure("no-recogniser", body.refused ?? "Dictee indisponible.");
