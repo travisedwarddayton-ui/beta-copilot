@@ -407,18 +407,51 @@ export function micMayOpen(state: TurnState): boolean {
 // ============================================================== graph/action
 // real classification and guards; the send itself is the outbound service.
 
-const INTENT_PATTERNS: [Intent, RegExp][] = [
-  ["order_status", /\b(commande|livraison|statut|suivi)\b/i],
-  ["service_memo", /\b(service client|adv|nadine|memo)\b/i],
-  ["client_email", /\b(mail|courriel|email|ecrire)\b/i],
-  ["appointment", /\b(rendez[- ]?vous|rdv|reunion)\b/i],
-  ["task", /\b(tache|rappel|penser a|relancer)\b/i],
-  ["manager_message", /\b(mathias|directeur|manager)\b/i],
+/**
+ * What a representative asked for, scored rather than ordered.
+ *
+ * This was first match wins down a fixed list, so "note pour le service client,
+ * palette abimee a la livraison" was routed to order status: the word
+ * "livraison" appeared, order status happened to be first in the array, and the
+ * memo the rep actually dictated went to the wrong place. Ordering a list is
+ * not a way of expressing which signal is stronger.
+ *
+ * Naming a recipient is a strong signal about what the rep wants done, because
+ * they said who it is for. A topic word is a weak one, because it can appear
+ * inside any of the six. So each pattern carries a weight and the strongest
+ * total wins, with the list order used only to break a genuine tie.
+ *
+ * Specification: R12.1. Evidence: S6.4.1.
+ */
+const INTENT_PATTERNS: [Intent, RegExp, number][] = [
+  // Addressed to somebody: the rep has said where this goes.
+  ["service_memo", /\b(service client|adv|nadine)\b/i, 10],
+  ["manager_message", /\b(mathias|directeur|manager|au chef)\b/i, 10],
+  ["client_email", /\b(mail|courriel|email)\s+(au|pour|a)\b/i, 10],
+  // Asking for a thing to be made.
+  ["appointment", /\b(rendez[- ]?vous|rdv|reunion)\b/i, 8],
+  ["task", /\b(t[a\u00e2]che|rappel|rappelle[rz]?|penser a|relancer)\b/i, 8],
+  ["client_email", /\b(ecrire|redige[rz]?|prepare[rz]? un (mail|courriel))\b/i, 8],
+  ["service_memo", /\bmemo\b/i, 8],
+  // Topic words, which can appear inside any of the above.
+  ["order_status", /\b(commande|statut|suivi)\b/i, 5],
+  ["order_status", /\b(ou en est|livraison)\b/i, 3],
+  ["client_email", /\b(mail|courriel|email)\b/i, 3],
 ];
 
 export function routeIntent(utterance: string): Intent {
-  for (const [intent, re] of INTENT_PATTERNS) if (re.test(utterance)) return intent;
-  return "unresolved";
+  const score = new Map<Intent, number>();
+  let order = 0;
+  const first = new Map<Intent, number>();
+  for (const [intent, re, weight] of INTENT_PATTERNS) {
+    order += 1;
+    if (!re.test(utterance)) continue;
+    score.set(intent, (score.get(intent) ?? 0) + weight);
+    if (!first.has(intent)) first.set(intent, order);
+  }
+  if (score.size === 0) return "unresolved";
+  return [...score.entries()].sort((a, b) =>
+    b[1] - a[1] || (first.get(a[0]) ?? 0) - (first.get(b[0]) ?? 0))[0]![0];
 }
 
 export function buildServiceMemo(utterance: string, accountId: string): ActionEnvelope {

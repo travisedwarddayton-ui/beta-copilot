@@ -80,6 +80,10 @@ services:
       REASONING_URL: "${REASONING_URL:-}"
       REASONING_MODEL: "${REASONING_MODEL:-qwen3-30b}"
 
+      # S6.4.1, the message to the manager. Without it that action becomes a
+      # follow up task rather than being lost, which is the specified fallback.
+      MANAGER_ADDRESS: "${MANAGER_ADDRESS:-}"
+
       # Dictation is off unless a recogniser is given. The product says so on
       # the visit screen and falls back to typing rather than inventing a note.
       ASR_URL: "${ASR_URL:-}"

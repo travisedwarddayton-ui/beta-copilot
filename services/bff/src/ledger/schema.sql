@@ -145,6 +145,24 @@ CREATE TABLE IF NOT EXISTS product (
   PRIMARY KEY (tenant_id, ref)
 );
 
+-- Orders, for the order status voice action of S6.4.1 and R9.2.
+--
+-- Read only in phase one like everything else from the system of record, and
+-- empty until an extract loads it. An empty portfolio is a real answer, so the
+-- action reports it rather than pretending the feature is missing.
+CREATE TABLE IF NOT EXISTS sales_order (
+  id          text NOT NULL,
+  tenant_id   text NOT NULL,
+  rep_id      text NOT NULL,
+  account_id  text,
+  state       text NOT NULL,
+  ordered_at  timestamptz,
+  source      text NOT NULL DEFAULT 'import',
+  loaded_at   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, id)
+);
+CREATE INDEX IF NOT EXISTS sales_order_rep ON sales_order (tenant_id, rep_id);
+
 -- The boot check writes here and nowhere else.
 --
 -- Isolation is proved by writing a row as one tenant and confirming another
@@ -172,6 +190,7 @@ ALTER TABLE day_plan            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE account             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE prospect            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE product             ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sales_order         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE isolation_probe     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE visit_note          FORCE  ROW LEVEL SECURITY;
 ALTER TABLE approval            FORCE  ROW LEVEL SECURITY;
@@ -181,13 +200,14 @@ ALTER TABLE day_plan            FORCE  ROW LEVEL SECURITY;
 ALTER TABLE account             FORCE  ROW LEVEL SECURITY;
 ALTER TABLE prospect            FORCE  ROW LEVEL SECURITY;
 ALTER TABLE product             FORCE  ROW LEVEL SECURITY;
+ALTER TABLE sales_order         FORCE  ROW LEVEL SECURITY;
 ALTER TABLE isolation_probe     FORCE  ROW LEVEL SECURITY;
 
 DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['visit_note','approval','audit_row','injection_decision','day_plan','isolation_probe',
-                     'account','prospect','product'] LOOP
+                     'account','prospect','product','sales_order'] LOOP
     EXECUTE format(
       'DROP POLICY IF EXISTS tenant_isolation ON %I', t);
     EXECUTE format(
@@ -223,7 +243,7 @@ GRANT USAGE ON SCHEMA public TO beta_app;
 GRANT SELECT, INSERT ON visit_note, approval, injection_decision, day_plan TO beta_app;
 -- Reference data is read by the application and written only by the import,
 -- which runs as the owner. The serving process cannot alter the book.
-GRANT SELECT ON account, prospect, product TO beta_app;
+GRANT SELECT ON account, prospect, product, sales_order TO beta_app;
 GRANT SELECT, INSERT ON audit_row TO beta_app;
 GRANT SELECT ON schema_version TO beta_app;
 GRANT UPDATE (consumed_at) ON approval TO beta_app;
@@ -233,7 +253,7 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO beta_app;
 REVOKE UPDATE, DELETE ON audit_row FROM beta_app;
 REVOKE DELETE ON visit_note, approval, injection_decision, day_plan FROM beta_app;
 
-INSERT INTO schema_version (version) VALUES (4) ON CONFLICT DO NOTHING;
+INSERT INTO schema_version (version) VALUES (5) ON CONFLICT DO NOTHING;
 
 -- Added at version 3, so an existing install gains the columns rather than
 -- needing the table rebuilt.

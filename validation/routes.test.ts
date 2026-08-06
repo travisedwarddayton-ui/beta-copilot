@@ -171,14 +171,34 @@ async function main() {
   await owner.importReference({ products: demo.products, source: "test" });
 
   // ---------------------------------------------------------- supporting
-  const t = voiceAction(carlini, "cree une tache dans trois jours", new Date(Date.UTC(2026, 7, 6)));
+  const t = await voiceAction(carlini, "cree une tache dans trois jours", new Date(Date.UTC(2026, 7, 6)));
   ok("a spoken task infers a French date written as a word", "S6.4.1",
      t.action !== undefined && "dueAt" in (t.action as object), `intent ${t.intent}`);
-  const unresolved = voiceAction(carlini, "quelque chose d'incomprehensible");
+  const unresolved = await voiceAction(carlini, "quelque chose d'incomprehensible");
   ok("an unresolvable request becomes a task rather than being lost", "S6.4.1",
      unresolved.intent === "unresolved" && unresolved.action !== undefined);
   await refuses("a spoken commitment is refused before it is spoken", "S4.4, S10.3",
      () => voiceAction(carlini, "je vous garantis que ce sera livre demain"));
+
+  // S6.4.1 lists six guided actions. Three returned { queued: true } and a
+  // fourth built a task when the rep asked for an appointment, so only task
+  // capture did what it said.
+  const appt = await voiceAction(carlini, "prends un rendez vous jeudi prochain",
+    new Date(Date.UTC(2026, 7, 6)));
+  ok("an appointment is a calendar entry, not a task", "S6.4.1, R10.2",
+     appt.intent === "appointment" && String((appt.action as { id?: string }).id).startsWith("event:"),
+     `got ${JSON.stringify(appt.action)}`);
+  const memo = await voiceAction(carlini, "note pour le service client, palette abimee a la livraison");
+  ok("a memo naming its recipient is not routed by a topic word", "S6.4.1, R12.1",
+     memo.intent === "service_memo", `intent ${memo.intent}`);
+  const orders = await voiceAction(carlini, "ou en est la commande de Technic Pieces Auto");
+  ok("order status answers from the portfolio rather than queueing", "S6.4.1, R9.2",
+     orders.intent === "order_status" && "orders" in (orders.action as object),
+     `got ${JSON.stringify(orders.action)}`);
+  const mail = await voiceAction(carlini, "prepare un mail pour le client sur la gamme freinage");
+  ok("a client email is drafted and never sent", "S6.4.1, R5.1.a",
+     mail.intent === "client_email" && (mail.action as { sent?: boolean }).sent === false,
+     `got ${JSON.stringify(mail.action)}`);
 
   await owner.close();
   console.log(log.join("\n"));

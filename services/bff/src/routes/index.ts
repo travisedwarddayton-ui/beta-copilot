@@ -20,6 +20,7 @@ import {
   extractNote, verifyGrounding, persistNote,
   inferFrenchDueDate,
   routeIntent, fallbackToTask, buildServiceMemo, assertNoCommitment,
+  createAppointment, messageToManager, portfolioOrderStatus,
   generatePlan, recordInjectionOutcome,
   issueApproval, writeAuditRow, createMailDraft, createTask,
   assertActive, sha, noteForManualPaste, fallbackToSharePoint, resolveReferences,
@@ -324,26 +325,86 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
   };
 }
 
-/** The supporting voice actions, S6.4.1. Six handlers and no seventh path. */
-export function voiceAction(who: RepIdentity, utterance: string, today = new Date()) {
+/**
+ * The supporting voice actions, S6.4.1. Six handlers and no seventh path.
+ *
+ * Three of the six returned `{ queued: true }` and a fourth created a task when
+ * the rep asked for an appointment, so of the six the specification lists only
+ * task capture did what it said. A voice action that reports success and does
+ * nothing is worse than one that refuses, because the rep stops thinking about
+ * it.
+ */
+export async function voiceAction(who: RepIdentity, utterance: string, today = new Date()) {
   const repId = who.repId;
   assertActive(repId);
   assertNoCommitment(utterance);                              // R6.4
   const intent = routeIntent(utterance);                      // R12.1
-  // The task test comes before the fallback. It used to come after, so
-  // "cree une tache dans trois jours" fell through as unresolved and its
-  // French date was never inferred: the one utterance the specification works
-  // through was the one that missed the handler built for it, S6.4.1.
-  if (intent === "appointment" || /\bt[aâ]che\b|\brappel\b|\brappelle[rz]?\b/i.test(utterance)) {
-    const m = /dans [^,.]+/.exec(utterance);
-    const dueAt = m ? inferFrenchDueDate(m[0], today) : today;
-    return { intent, action: createTask(repId, { title: utterance, dueAt }) };
+
+  // Task and appointment both take a French delay, and the parser already
+  // handles numerals written as words.
+  const when = () => {
+    const m = /dans [^,.]+|jeudi|vendredi|lundi|mardi|mercredi|samedi|fin de semaine/i.exec(utterance);
+    if (!m) return today;
+    try { return inferFrenchDueDate(m[0], today); } catch { return today; }
+  };
+
+  if (intent === "appointment") {
+    // R10.2. An appointment is a calendar entry, not a task. This branch fell
+    // through to createTask, so "prends un rendez vous jeudi" put a to do in a
+    // list and left the calendar empty.
+    return { intent, action: createAppointment(repId, { subject: utterance.trim(), startsAt: when() }) };
   }
-  if (intent === "unresolved") return { intent, action: fallbackToTask(utterance) };
+  if (intent === "task") {
+    return { intent, action: createTask(repId, { title: utterance.trim(), dueAt: when() }) };
+  }
   if (intent === "service_memo") {
     return { intent, action: buildServiceMemo(utterance, repId) };
   }
-  return { intent, action: { queued: true } };
+  if (intent === "manager_message") {
+    // S6.4.1. It goes to the manager, and like every outbound action it waits
+    // for the approval gate, S5.5: the payload is built against an approval or
+    // the domain refuses it.
+    const manager = process.env["MANAGER_ADDRESS"]?.trim();
+    if (!manager) {
+      // Not lost. S6.4.1 says an unresolvable request becomes a task, and an
+      // unaddressable one is the same problem from the rep's side.
+      return { intent, action: fallbackToTask(utterance), unaddressed: "no manager configured" };
+    }
+    const approval = issueApproval(repId, { kind: "manager_message", payload: { body: utterance } } as never);
+    return {
+      intent,
+      action: messageToManager(repId, manager, utterance.trim(), approval as unknown as string),
+      requiresApproval: true,
+    };
+  }
+  if (intent === "client_email") {
+    // A draft, never a send. The recipient is not guessed: an email the rep
+    // dictated in a car needs them to say who it is for before it is addressed.
+    const draft = createMailDraft(repId, {
+      to: who.upn, body: `A envoyer au client: ${utterance.trim()}`,
+    });
+    return { intent, action: { ...draft, requiresRecipient: true, requiresApproval: true } };
+  }
+  if (intent === "order_status") {
+    // R9.2. The rep's own portfolio, from the system of record, with the state
+    // each order is in. It returned { queued: true }, which answers nothing.
+    const ledger = openLedger();
+    const orders = ledger ? await ledger.ordersFor(repId) : [];
+    const mine = portfolioOrderStatus(repId, orders);
+    return {
+      intent,
+      action: {
+        orders: mine,
+        // S4.4 forbids the assistant committing on delivery, so the state is
+        // reported as the system holds it and nothing is promised about it.
+        note: mine.length === 0
+          ? "Aucune commande en cours dans votre portefeuille."
+          : `${mine.length} commande(s) en cours.`,
+      },
+    };
+  }
+  // S6.4.1. Unresolvable requests never dead end.
+  return { intent, action: fallbackToTask(utterance) };
 }
 
 /** R3.4. Recorded in memory for the running process and in the ledger for good. */

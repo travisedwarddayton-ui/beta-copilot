@@ -960,6 +960,32 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R12.1.a": [
+    { name: "intent is decided by the strongest signal, not by list order", clause: "S6.4.1", run: () => {
+      // This routed to order status because "livraison" appeared and order
+      // status happened to be first in the array, so the memo the rep dictated
+      // went to the wrong place. Ordering a list does not express which signal
+      // is stronger.
+      eq(I.routeIntent("note pour le service client, palette abimee a la livraison"),
+        "service_memo", "a memo naming its recipient was routed elsewhere");
+      eq(I.routeIntent("message au manager, je serai en retard pour la livraison"),
+        "manager_message", "a message naming its recipient was routed elsewhere");
+      eq(I.routeIntent("ou en est la commande de Technic Pieces Auto"),
+        "order_status", "an order question was not routed to order status");
+      eq(I.routeIntent("prends un rendez vous jeudi prochain"),
+        "appointment", "an appointment was not routed to the calendar");
+      eq(I.routeIntent("cree une tache dans trois jours"), "task", "a task was not routed to tasks");
+      eq(I.routeIntent("prepare un mail pour le client sur la gamme freinage"),
+        "client_email", "a client email was not routed to drafting");
+      eq(I.routeIntent("quelque chose d'incomprehensible"), "unresolved", "nonsense resolved");
+    }},
+    { name: "naming a recipient outweighs a topic word", clause: "S6.4.1", run: () => {
+      // A topic word can appear inside any of the six. Naming who it is for
+      // says what the representative wants done with it.
+      eq(I.routeIntent("service client: la commande est arrivee abimee"), "service_memo",
+        "the recipient lost to the topic");
+      eq(I.routeIntent("mail au client pour confirmer le rendez vous"), "client_email",
+        "the addressed action lost to a topic word");
+    }},
     { name: "an unresolvable request becomes a follow up task", clause: "S6.4.1", run: () => {
       const e = I.fallbackToTask("quelque chose d'obscur");
       eq(e.intent, "task", "fallback intent");

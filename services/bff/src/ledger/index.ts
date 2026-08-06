@@ -419,6 +419,21 @@ export class Ledger {
     });
   }
 
+  /**
+   * The representative's own orders, R9.2.
+   *
+   * Read only, like everything else from the system of record. The table is
+   * empty until an extract loads it, and an empty portfolio is a real answer.
+   */
+  async ordersFor(repId: string): Promise<{ repId: string; id: string; state: string }[]> {
+    return this.tx(async (c) => {
+      const r = await c.query<{ id: string; rep_id: string; state: string; account_id: string | null }>(
+        "SELECT id, rep_id, state, account_id FROM sales_order WHERE rep_id = $1 ORDER BY id",
+        [repId]);
+      return r.rows.map((o) => ({ id: o.id, repId: o.rep_id, state: o.state }));
+    });
+  }
+
   /** Used only by the boot isolation check. */
   async writeProbe(id: string): Promise<void> {
     await this.tx(async (c) => {
