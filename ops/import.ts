@@ -30,6 +30,7 @@
  */
 import { readFileSync } from "node:fs";
 import { Ledger } from "../services/bff/src/ledger/index.js";
+import type { CatalogueEntry } from "../packages/core/src/domain.js";
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith("--"));
@@ -54,7 +55,7 @@ const payload = JSON.parse(readFileSync(file, "utf8")) as {
   source?: string;
   accounts?: unknown[];
   prospects?: unknown[];
-  products?: { ref: string; family?: string }[];
+  products?: CatalogueEntry[];
 };
 const source = flag("source", payload.source ?? "import")!;
 

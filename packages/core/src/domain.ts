@@ -660,8 +660,82 @@ export function writeNote(note: VisitNote, approvalId: ApprovalId, connector: Co
   return { id: `proclient:${sha(note).slice(0, 12)}`, store: "proclient" as const };
 }
 
-export function resolveReferences(spoken: string[], catalogue: Record<string, string>) {
-  return spoken.map((s) => ({ spoken: s, code: catalogue[s.toLowerCase()] ?? null }));
+/**
+ * A spoken reference, resolved to a real product code.
+ *
+ * S6.2.2 requires the catalogue "in short and long designations" so that spoken
+ * references resolve to codes. What was here was an exact lowercase lookup in a
+ * flat map, which resolves what a catalogue file contains and not what a
+ * representative says in a workshop: "la gamme freinage" against a key of
+ * "freinage", accents against no accents, plural against singular.
+ *
+ * So matching is done on a normalised form, and against both designations, in
+ * order of how much it proves: exact, then designation, then contained. What
+ * does not resolve is returned unresolved rather than guessed, because a wrong
+ * product code on an order is worse than a missing one.
+ */
+export interface CatalogueEntry {
+  ref: string;
+  code?: string;
+  designationShort?: string;
+  designationLong?: string;
+  family?: string;
+}
+
+export interface ResolvedReference {
+  spoken: string;
+  code: string | null;
+  ref: string | null;
+  matchedOn: "exact" | "short" | "long" | "contained" | null;
+}
+
+/** Lower case, unaccented, depunctuated: what two people mean by the same word. */
+export function normaliseRef(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/^(la |le |les |gamme |gammes |produit |produits )+/g, "")
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function resolveReferences(
+  spoken: string[], catalogue: CatalogueEntry[] | Record<string, string>,
+): ResolvedReference[] {
+  // The flat map form is what the gate's own assertions use and stays supported.
+  const entries: CatalogueEntry[] = Array.isArray(catalogue)
+    ? catalogue
+    : Object.entries(catalogue).map(([ref, code]) => ({ ref, code }));
+
+  const index = entries.map((e) => ({
+    entry: e,
+    ref: normaliseRef(e.ref),
+    short: e.designationShort ? normaliseRef(e.designationShort) : "",
+    long: e.designationLong ? normaliseRef(e.designationLong) : "",
+  }));
+
+  return spoken.map((s) => {
+    const n = normaliseRef(s);
+    if (!n) return { spoken: s, code: null, ref: null, matchedOn: null };
+
+    const hit =
+      index.find((i) => i.ref === n) ??
+      index.find((i) => i.short && i.short === n) ??
+      index.find((i) => i.long && i.long === n) ??
+      // Last and weakest: the spoken form is a whole word inside a designation.
+      // Bounded to whole words so "frein" does not match "refreiner".
+      index.find((i) => {
+        const inside = (hay: string) => hay.length > 0 &&
+          new RegExp(`(^| )${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( |$)`).test(hay);
+        return inside(i.ref) || inside(i.short) || inside(i.long);
+      });
+
+    if (!hit) return { spoken: s, code: null, ref: null, matchedOn: null };
+    const on: ResolvedReference["matchedOn"] =
+      hit.ref === n ? "exact" : hit.short === n ? "short" : hit.long === n ? "long" : "contained";
+    return { spoken: s, code: hit.entry.code ?? null, ref: hit.entry.ref, matchedOn: on };
+  });
 }
 
 export function durationMatrix(points: { lat: number; lon: number }[]): number[][] {

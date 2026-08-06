@@ -15,6 +15,7 @@
     "address is known. Accounts are placed near real towns inside the named",
     "territory so distances and drive times are the right order of magnitude.",
     "Account names other than the six the specification names are also invented.",
+    "Product CODES are placeholders and are prefixed DEMO. Beta's real references are not in any source we hold: S2.1 gives about eighteen thousand references across thirty families, and the families are what is listed here. The short and long designations exist so S6.2.2's resolution has both forms to match.",
     "",
     "Load with: docker compose --profile import run --rm import data/demo-rhone-alpes-sud-est.json"
   ],
@@ -2039,123 +2040,213 @@
   "products": [
     {
       "ref": "outillage a main",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.OUTI.001",
+      "designationShort": "outillage",
+      "designationLong": "Gamme outillage a main automotive"
     },
     {
       "ref": "cliquets et douilles",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.CLIQ.002",
+      "designationShort": "cliquets",
+      "designationLong": "Gamme cliquets et douilles automotive"
     },
     {
       "ref": "serrage dynamometrique",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.SERR.003",
+      "designationShort": "serrage",
+      "designationLong": "Gamme serrage dynamometrique automotive"
     },
     {
       "ref": "outillage electroportatif",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.OUTI.004",
+      "designationShort": "outillage",
+      "designationLong": "Gamme outillage electroportatif automotive"
     },
     {
       "ref": "outillage pneumatique",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.OUTI.005",
+      "designationShort": "outillage",
+      "designationLong": "Gamme outillage pneumatique automotive"
     },
     {
       "ref": "extraction et calage",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.EXTR.006",
+      "designationShort": "extraction",
+      "designationLong": "Gamme extraction et calage automotive"
     },
     {
       "ref": "diagnostic electronique",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.DIAG.007",
+      "designationShort": "diagnostic",
+      "designationLong": "Gamme diagnostic electronique automotive"
     },
     {
       "ref": "distribution moteur",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.DIST.008",
+      "designationShort": "distribution",
+      "designationLong": "Gamme distribution moteur automotive"
     },
     {
       "ref": "embrayage et boite",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.EMBR.009",
+      "designationShort": "embrayage",
+      "designationLong": "Gamme embrayage et boite automotive"
     },
     {
       "ref": "freinage",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.FREI.010",
+      "designationShort": "freinage",
+      "designationLong": "Gamme freinage automotive"
     },
     {
       "ref": "suspension et direction",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.SUSP.011",
+      "designationShort": "suspension",
+      "designationLong": "Gamme suspension et direction automotive"
     },
     {
       "ref": "climatisation",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.CLIM.012",
+      "designationShort": "climatisation",
+      "designationLong": "Gamme climatisation automotive"
     },
     {
       "ref": "batterie et charge",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.BATT.013",
+      "designationShort": "batterie",
+      "designationLong": "Gamme batterie et charge automotive"
     },
     {
       "ref": "eclairage atelier",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.ECLA.014",
+      "designationShort": "eclairage",
+      "designationLong": "Gamme eclairage atelier automotive"
     },
     {
       "ref": "levage et calage",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.LEVA.015",
+      "designationShort": "levage",
+      "designationLong": "Gamme levage et calage automotive"
     },
     {
       "ref": "vidange et fluides",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.VIDA.016",
+      "designationShort": "vidange",
+      "designationLong": "Gamme vidange et fluides automotive"
     },
     {
       "ref": "carrosserie et redressage",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.CARR.017",
+      "designationShort": "carrosserie",
+      "designationLong": "Gamme carrosserie et redressage automotive"
     },
     {
       "ref": "peinture et preparation",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.PEIN.018",
+      "designationShort": "peinture",
+      "designationLong": "Gamme peinture et preparation automotive"
     },
     {
       "ref": "pneumatique et equilibrage",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.PNEU.019",
+      "designationShort": "pneumatique",
+      "designationLong": "Gamme pneumatique et equilibrage automotive"
     },
     {
       "ref": "moto et cycle",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.MOTO.020",
+      "designationShort": "moto",
+      "designationLong": "Gamme moto et cycle automotive"
     },
     {
       "ref": "poids lourd",
-      "family": "automotive"
+      "family": "automotive",
+      "code": "DEMO.POID.021",
+      "designationShort": "poids",
+      "designationLong": "Gamme poids lourd automotive"
     },
     {
       "ref": "mobilier d atelier",
-      "family": "industry"
+      "family": "industry",
+      "code": "DEMO.MOBI.022",
+      "designationShort": "mobilier",
+      "designationLong": "Gamme mobilier d atelier industry"
     },
     {
       "ref": "rangement et servantes",
-      "family": "industry"
+      "family": "industry",
+      "code": "DEMO.RANG.023",
+      "designationShort": "rangement",
+      "designationLong": "Gamme rangement et servantes industry"
     },
     {
       "ref": "etabli et plan de travail",
-      "family": "industry"
+      "family": "industry",
+      "code": "DEMO.ETAB.024",
+      "designationShort": "etabli",
+      "designationLong": "Gamme etabli et plan de travail industry"
     },
     {
       "ref": "protection individuelle",
-      "family": "industry"
+      "family": "industry",
+      "code": "DEMO.PROT.025",
+      "designationShort": "protection",
+      "designationLong": "Gamme protection individuelle industry"
     },
     {
       "ref": "consommables atelier",
-      "family": "industry"
+      "family": "industry",
+      "code": "DEMO.CONS.026",
+      "designationShort": "consommables",
+      "designationLong": "Gamme consommables atelier industry"
     },
     {
       "ref": "mesure et controle",
-      "family": "industry"
+      "family": "industry",
+      "code": "DEMO.MESU.027",
+      "designationShort": "mesure",
+      "designationLong": "Gamme mesure et controle industry"
     },
     {
       "ref": "coupe et percage",
-      "family": "industry"
+      "family": "industry",
+      "code": "DEMO.COUP.028",
+      "designationShort": "coupe",
+      "designationLong": "Gamme coupe et percage industry"
     },
     {
       "ref": "soudure",
-      "family": "industry"
+      "family": "industry",
+      "code": "DEMO.SOUD.029",
+      "designationShort": "soudure",
+      "designationLong": "Gamme soudure industry"
     },
     {
       "ref": "hydraulique et pneumatique",
-      "family": "industry"
+      "family": "industry",
+      "code": "DEMO.HYDR.030",
+      "designationShort": "hydraulique",
+      "designationLong": "Gamme hydraulique et pneumatique industry"
     }
   ]
 }

@@ -704,6 +704,43 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R4.5.a": [
+    { name: "a spoken reference resolves to a real product code", clause: "S6.2.2", run: () => {
+      // The catalogue in short and long designations, because a rep says the
+      // short form in a workshop and the long form appears on the order.
+      const cat = [
+        { ref: "freinage", code: "BE.FRE.001", designationShort: "freins",
+          designationLong: "Gamme freinage vehicule leger" },
+        { ref: "cliquets et douilles", code: "BE.CLI.002", designationShort: "cliquets",
+          designationLong: "Gamme cliquets et douilles" },
+      ];
+      const byRef = I.resolveReferences(["freinage"], cat);
+      eq(byRef[0].code, "BE.FRE.001", "the reference did not resolve");
+      eq(byRef[0].matchedOn, "exact", "match kind");
+
+      // What a representative actually says. The old lookup was an exact
+      // lowercase key match, so every one of these resolved to nothing.
+      eq(I.resolveReferences(["la gamme freinage"], cat)[0].code, "BE.FRE.001", "spoken with article");
+      eq(I.resolveReferences(["Freinage"], cat)[0].code, "BE.FRE.001", "spoken capitalised");
+      eq(I.resolveReferences(["freins"], cat)[0].code, "BE.FRE.001", "spoken as the short designation");
+      eq(I.resolveReferences(["Gamme freinage vehicule leger"], cat)[0].code, "BE.FRE.001",
+        "spoken as the long designation");
+      eq(I.resolveReferences(["cliquets"], cat)[0].code, "BE.CLI.002", "short form of a longer ref");
+    }},
+    { name: "what does not resolve is returned unresolved, never guessed", clause: "S6.2.2, S11.6", run: () => {
+      const cat = [{ ref: "freinage", code: "BE.FRE.001", designationShort: "freins" }];
+      const out = I.resolveReferences(["inventee"], cat);
+      eq(out[0].code, null, "an unknown reference was given a code");
+      eq(out[0].ref, null, "an unknown reference was matched to a range");
+      eq(out[0].matchedOn, null, "an unknown reference reported a match");
+      // A wrong product code on an order is worse than a missing one, so a
+      // partial word must not resolve.
+      eq(I.resolveReferences(["frei"], cat)[0].code, null, "a fragment resolved to a code");
+    }},
+    { name: "normalising is about how people speak, not how files are written", clause: "S6.2.2", run: () => {
+      eq(I.normaliseRef("La Gamme Freinage"), "freinage", "article and case");
+      eq(I.normaliseRef("mobilier d'atelier"), "mobilier d atelier", "punctuation");
+      eq(I.normaliseRef("  serrage   dynamometrique "), "serrage dynamometrique", "spacing");
+    }},
     { name: "a spoken reference resolves to a catalogue code", clause: "S6.2.2", run: () => {
       const r = I.resolveReferences(["Cle dynamometrique"], { "cle dynamometrique": "606/12" });
       eq(r[0]!.code, "606/12", "resolution");

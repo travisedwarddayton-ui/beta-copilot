@@ -22,7 +22,7 @@ import {
   routeIntent, fallbackToTask, buildServiceMemo, assertNoCommitment,
   generatePlan, recordInjectionOutcome,
   issueApproval, writeAuditRow, createMailDraft, createTask,
-  assertActive, sha, noteForManualPaste, fallbackToSharePoint,
+  assertActive, sha, noteForManualPaste, fallbackToSharePoint, resolveReferences,
   type Stop, type Prospect, type RepIdentity,
 } from "../../../../packages/core/src/domain.js";
 import { openLedger } from "../ledger/index.js";
@@ -234,12 +234,30 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
   // that carries its own product catalogue grounds against itself.
   const ledger = openLedger();
   if (!ledger) throw new Error("no ledger configured: grounding cannot be checked against anything");
-  const sources = { products: await ledger.products() };
-  const grounding = verifyGrounding(note, sources);                 // R4.4.a
+  const catalogue = await ledger.products();
+  const sources = { products: catalogue };
+  // S6.2.2. What was spoken resolves to a real product code before the note is
+  // grounded. resolveReferences existed and was called by nothing, so a note
+  // carried the word a rep said and never the code an order needs.
+  const references = resolveReferences(note.gammesEtProduitsDiscutes, catalogue);
+  for (const ref of references) {
+    if (ref.ref) {
+      note.provenance[`gamme:${ref.spoken}`] =
+        ref.code ? `catalogue:${ref.code}` : `catalogue:${ref.ref}`;
+    }
+  }
+  // Grounding decides on what resolved, not on the raw spoken form: "la gamme
+  // freinage" and "freinage" are the same range and only one of them matched
+  // the master by string equality.
+  const grounded = {
+    ...note,
+    gammesEtProduitsDiscutes: references.map((x) => x.ref ?? x.spoken),
+  };
+  const grounding = verifyGrounding(grounded, sources);              // R4.4.a
   if (!grounding.ok) {
     // The gate runs whatever produced the note. That is the point: a model
     // widens what can be extracted and does not widen what can be believed.
-    return { status: "ungrounded" as const, report: grounding, note, extractedBy };
+    return { status: "ungrounded" as const, report: grounding, note, extractedBy, references };
   }
 
   const stored = persistNote(repId, note);                // R4.7.a
@@ -282,7 +300,7 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
 
   return {
     status: "drafted" as const, note, stored, draft, approval, audit,
-    report: grounding, persisted, extractedBy,
+    report: grounding, persisted, extractedBy, references,
     manualPaste: paste, holding,
   };
 }

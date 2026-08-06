@@ -18,7 +18,7 @@ import { Pool, type PoolClient } from "pg";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as path from "node:path";
-import { sha256, type Account, type Prospect } from "../../../../packages/core/src/domain.js";
+import { sha256, type Account, type Prospect, type CatalogueEntry } from "../../../../packages/core/src/domain.js";
 
 const SCHEMA = path.join(path.dirname(fileURLToPath(import.meta.url)), "schema.sql");
 
@@ -332,11 +332,19 @@ export class Ledger {
   }
 
   /** What grounding is allowed to consult. Empty means everything is refused. */
-  async products(): Promise<{ ref: string; family?: string }[]> {
+  async products(): Promise<CatalogueEntry[]> {
     return this.tx(async (c) => {
-      const r = await c.query<{ ref: string; family: string | null }>(
-        "SELECT ref, family FROM product ORDER BY ref");
-      return r.rows.map((p) => ({ ref: p.ref, ...(p.family ? { family: p.family } : {}) }));
+      const r = await c.query<{
+        ref: string; family: string | null; code: string | null;
+        designation_short: string | null; designation_long: string | null;
+      }>("SELECT ref, family, code, designation_short, designation_long FROM product ORDER BY ref");
+      return r.rows.map((p) => ({
+        ref: p.ref,
+        ...(p.family ? { family: p.family } : {}),
+        ...(p.code ? { code: p.code } : {}),
+        ...(p.designation_short ? { designationShort: p.designation_short } : {}),
+        ...(p.designation_long ? { designationLong: p.designation_long } : {}),
+      }));
     });
   }
 
@@ -360,7 +368,7 @@ export class Ledger {
    * of a rep's book, and re running the same file changes nothing.
    */
   async importReference(data: {
-    accounts?: Account[]; prospects?: Prospect[]; products?: { ref: string; family?: string }[];
+    accounts?: Account[]; prospects?: Prospect[]; products?: CatalogueEntry[];
     source?: string;
   }): Promise<{ accounts: number; prospects: number; products: number }> {
     const source = data.source ?? "import";
@@ -392,10 +400,15 @@ export class Ledger {
       }
       for (const pr of data.products ?? []) {
         await c.query(
-          `INSERT INTO product (ref, tenant_id, family, source) VALUES ($1,$2,$3,$4)
+          `INSERT INTO product (ref, tenant_id, family, code, designation_short, designation_long, source)
+           VALUES ($1,$2,$3,$4,$5,$6,$7)
            ON CONFLICT (tenant_id, ref) DO UPDATE SET
-             family = EXCLUDED.family, source = EXCLUDED.source, loaded_at = now()`,
-          [pr.ref, this.tenantId, pr.family ?? null, source],
+             family = EXCLUDED.family, code = EXCLUDED.code,
+             designation_short = EXCLUDED.designation_short,
+             designation_long = EXCLUDED.designation_long,
+             source = EXCLUDED.source, loaded_at = now()`,
+          [pr.ref, this.tenantId, pr.family ?? null, pr.code ?? null,
+           pr.designationShort ?? null, pr.designationLong ?? null, source],
         );
       }
       return {

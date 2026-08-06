@@ -134,6 +134,12 @@ CREATE TABLE IF NOT EXISTS product (
   ref        text NOT NULL,
   tenant_id  text NOT NULL,
   family     text,
+  -- S6.2.2. A spoken reference resolves to a real product code, against the
+  -- catalogue "in short and long designations". A rep says the short form in a
+  -- workshop and the long form appears on the order, so both have to resolve.
+  code               text,
+  designation_short  text,
+  designation_long   text,
   source     text NOT NULL DEFAULT 'import',
   loaded_at  timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id, ref)
@@ -227,9 +233,14 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO beta_app;
 REVOKE UPDATE, DELETE ON audit_row FROM beta_app;
 REVOKE DELETE ON visit_note, approval, injection_decision, day_plan FROM beta_app;
 
-INSERT INTO schema_version (version) VALUES (3) ON CONFLICT DO NOTHING;
+INSERT INTO schema_version (version) VALUES (4) ON CONFLICT DO NOTHING;
 
 -- Added at version 3, so an existing install gains the columns rather than
 -- needing the table rebuilt.
 ALTER TABLE visit_note ADD COLUMN IF NOT EXISTS capture_basis text;
 ALTER TABLE visit_note ADD COLUMN IF NOT EXISTS consent_given_by text;
+
+-- Added at version 4, so an existing install gains the columns.
+ALTER TABLE product ADD COLUMN IF NOT EXISTS code text;
+ALTER TABLE product ADD COLUMN IF NOT EXISTS designation_short text;
+ALTER TABLE product ADD COLUMN IF NOT EXISTS designation_long text;
