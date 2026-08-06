@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Beta">
+  <rect width="192" height="192" rx="42" fill="#0d2233"/>
+  <!-- A route: three stops and the road between them. -->
+  <path d="M52 138 C52 100, 140 92, 140 54" stroke="#0f7ea8" stroke-width="9"
+        fill="none" stroke-linecap="round" stroke-dasharray="2 16"/>
+  <circle cx="52" cy="138" r="15" fill="#ffffff"/>
+  <circle cx="96" cy="112" r="11" fill="#8fc7dd"/>
+  <circle cx="140" cy="54" r="15" fill="#0f7ea8"/>
+</svg>

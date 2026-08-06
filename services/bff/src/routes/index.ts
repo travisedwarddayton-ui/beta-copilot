@@ -17,7 +17,7 @@ import {
   rankProspects, buildInjectionReason,
   durationMatrix, loadBook, dedupeAgainstBook,
   scheduleDay, cadenceDebt, REQUIRED_VISITS, clusterDayCandidates, mayInjectProspects, planWeek,
-  extractNote, verifyGrounding, persistNote,
+  extractNote, verifyGrounding, persistNote, groundAccountFields, fetchOrders,
   inferFrenchDueDate,
   routeIntent, fallbackToTask, buildServiceMemo, assertNoCommitment,
   createAppointment, messageToManager, portfolioOrderStatus,
@@ -555,6 +555,7 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
   if (!ledger) throw new Error("no ledger configured: grounding cannot be checked against anything");
   const catalogue = await ledger.products();
   const sources = { products: catalogue };
+  const mineForGrounding = loadBook(repId, await ledger.accountsFor(repId));
   // S6.2.2. What was spoken resolves to a real product code before the note is
   // grounded. resolveReferences existed and was called by nothing, so a note
   // carried the word a rep said and never the code an order needs.
@@ -572,7 +573,13 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
     ...note,
     gammesEtProduitsDiscutes: references.map((x) => x.ref ?? x.spoken),
   };
-  const grounding = verifyGrounding(grounded, sources);              // R4.4.a
+  // R4.6. The account fields are grounded against the book by the function the
+  // graph names for it. The route was doing this implicitly through the context
+  // it passed to extraction, which is the same intent by a different route and
+  // left the declared implementation uncalled.
+  const groundedAccount = groundAccountFields(grounded, mineForGrounding);
+  const grounding = verifyGrounding(groundedAccount, sources);       // R4.4.a
+  note.provenance = { ...note.provenance, ...groundedAccount.provenance };
   if (!grounding.ok) {
     // The gate runs whatever produced the note. That is the point: a model
     // widens what can be extracted and does not widen what can be believed.
@@ -706,8 +713,12 @@ export async function voiceAction(who: RepIdentity, utterance: string, today = n
     // R9.2. The rep's own portfolio, from the system of record, with the state
     // each order is in. It returned { queued: true }, which answers nothing.
     const ledger = openLedger();
-    const orders = ledger ? await ledger.ordersFor(repId) : [];
-    const mine = portfolioOrderStatus(repId, orders);
+    // R6.2 reads through the ProClient boundary, which refuses a write while
+    // the connector is unaccepted. Reading the rows and filtering them here
+    // would have gone around the guard that exists to make that impossible.
+    const rows = ledger ? await ledger.ordersFor(repId) : [];
+    const readable = fetchOrders(repId, rows);
+    const mine = portfolioOrderStatus(repId, readable);
     return {
       intent,
       action: {

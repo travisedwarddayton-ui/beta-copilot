@@ -205,6 +205,19 @@ function App() {
 
   useEffect(() => { installFrenchLocale(); }, []);
 
+  // The sticky header takes its border only once something is under it, which
+  // is the detail that separates a stuck header from one that always had a rule.
+  useEffect(() => {
+    const el = document.querySelector(".plan");
+    if (!el) return;
+    const onScroll = () => {
+      const head = el.querySelector(".day-head");
+      if (head) head.classList.toggle("stuck", el.scrollTop > 4);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [plan, view, tab]);
+
   // X4.a. Without this the day is cached and the application that would show it
   // cannot load, so a reload in a coverage hole gives the browser's error page.
   useEffect(() => {

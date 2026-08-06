@@ -32,22 +32,79 @@
 
 * { box-sizing: border-box; }
 
-body {
+/*
+ * Behaving like an installed application rather than a page.
+ *
+ * The difference is not decoration. A web page rubber bands at the top, selects
+ * text when a thumb rests on a card, flashes grey on every tap, and reflows
+ * when the browser chrome hides on scroll. Each of those tells a representative
+ * they are in a browser, and each has a specific fix.
+ */
+html, body {
   margin: 0;
+  height: 100%;
+  /* Pull to refresh reloads the day mid visit. The plan already refreshes on
+     reconnection, so the gesture has nothing to offer and a real cost. */
+  overscroll-behavior-y: none;
+}
+
+body {
   font-family: var(--font);
   color: var(--ink);
-  background: var(--canvas);
+  background: var(--brand-deep);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* No grey flash on tap: the elements below give their own feedback. */
+  -webkit-tap-highlight-color: transparent;
+  /* Chrome is not selectable. Content is, and says so below. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Anything a representative might need to copy stays selectable. */
+.stop-name, .reason, .verdict, .paste-text, .partial-edit, .fallback, .why,
+.week-name, .prov, input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Touch feedback instead of hover, which does not exist on a phone and leaves
+   a stuck highlight where a thumb last was. */
+@media (hover: none) {
+  .tap:active, .chev:active, .ghost:active, .nav:active, .nav-day:active,
+  .add-stop:active, .sync-btn:active, .tabs button:active,
+  .view-switch button:active, .stop-name:active {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+  .ghost:hover, .nav:hover, .add-list button:hover { background: none; }
+}
+.tap, .chev, .ghost, .nav, .nav-day, .add-stop, .sync-btn,
+.tabs button, .view-switch button, .stop-name {
+  transition: transform .06s ease, opacity .06s ease, background-color .12s ease;
+  touch-action: manipulation;
 }
 
 /* The column. Centred, capped, and on a wide screen it sits on the canvas as a
    panel rather than dissolving into the window. */
+/*
+ * The app shell: a fixed frame with one scrolling region inside it.
+ *
+ * 100dvh rather than 100vh, because mobile browser chrome hides on scroll and
+ * 100vh is the taller of the two states: the tab bar sat below the fold until
+ * the user scrolled, which is the single most page like thing an interface can
+ * do. dvh follows the viewport as it actually is.
+ */
 #root {
   max-width: var(--shell);
   margin: 0 auto;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   background: var(--paper);
   position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 @media (min-width: 40rem) {
   #root {
@@ -55,11 +112,71 @@ body {
   }
 }
 
-.plan, .visit { padding: 1.25rem 1.25rem calc(var(--tabs) + 1.5rem); }
+/* The one scrolling region. Momentum inside it, and nothing outside it moves,
+   which is what stops the whole page sliding under the tab bar. */
+.plan, .visit {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.25rem 1.5rem;
+  /* Under the notch at the top, clear of the home indicator at the bottom. */
+  padding-top: max(1.25rem, env(safe-area-inset-top));
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
 
 /* ------------------------------------------------------------ the day head */
 
-.day-head { margin-bottom: 1.5rem; }
+/* The day's summary stays visible while the itinerary scrolls under it. A page
+   scrolls its title away; an application keeps the thing you are working on. */
+.day-head {
+  position: sticky;
+  top: calc(-1 * max(1.25rem, env(safe-area-inset-top)));
+  z-index: 4;
+  margin: calc(-1 * max(1.25rem, env(safe-area-inset-top))) -1.25rem 1.25rem;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem .9rem;
+  background: var(--paper);
+  border-bottom: 1px solid transparent;
+}
+/* The border appears only once something has scrolled beneath it. */
+.day-head.stuck { border-bottom-color: var(--line); }
+
+/*
+ * The large title collapses as the list comes up.
+ *
+ * Sticking the whole header kept the title, three figures and the Maps button
+ * on screen and left a phone showing one and a half stops. Collapsing is what
+ * an application does: the title shrinks to a bar, the detail goes, and the
+ * itinerary gets the screen. Everything removed is still one scroll away.
+ */
+.day-head h1 { transition: font-size .18s ease, margin .18s ease; }
+.day-head .sub,
+.day-head .day-stats,
+.day-head .nav-day,
+.day-head .overrun,
+.day-head .pos-note {
+  transition: opacity .16s ease, max-height .22s ease, margin .22s ease;
+  overflow: hidden;
+}
+.day-head.stuck h1 { font-size: 1.15rem; }
+.day-head.stuck .sub { opacity: 0; max-height: 0; margin: 0; }
+.day-head.stuck .day-stats { opacity: 0; max-height: 0; margin: 0; }
+/* min-height on the button wins over max-height, so it has to be released
+   explicitly or the collapsed header keeps a 44px hole where it was. */
+.day-head.stuck .nav-day {
+  opacity: 0; max-height: 0; min-height: 0; margin: 0; padding: 0; border: 0;
+  pointer-events: none;
+}
+.day-head.stuck .pos-note { opacity: 0; max-height: 0; margin: 0; }
+/* An overrun is the one thing that survives the collapse, because it is the
+   one thing the representative has to act on. */
+.day-head.stuck .overrun { font-size: .8rem; padding: .35rem .6rem; margin-top: .4rem; }
+.day-head.stuck { padding-bottom: .5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .day-head h1, .day-head .sub, .day-head .day-stats, .day-head .nav-day { transition: none; }
+}
 
 h1 {
   margin: 0;
@@ -395,14 +512,11 @@ h1 {
 /* ------------------------------------------------------------------- tabs */
 
 /* Two tabs. No fifth bottom tab, S11.3. */
+/* In the flow rather than fixed: the shell is the fixed thing now, so the tab
+   bar cannot drift over content or leave a gap when the keyboard opens. */
 .tabs {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: var(--shell);
-  height: var(--tabs);
+  flex: none;
+  height: calc(var(--tabs) + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: var(--paper);
@@ -542,21 +656,21 @@ h1 {
 
 /* X4. The network state, said once at the top rather than guessed at from a
    spinner that never resolves. */
-.net { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .75rem;
+.net { flex: none; z-index: 5; display: flex; flex-wrap: wrap; gap: .75rem;
   padding: .5rem 1.25rem; background: #eef4f9; color: var(--brand);
   font-size: .8rem; font-weight: 600; border-bottom: 1px solid var(--line); }
 .net.off { background: #fff4d6; color: #8a6100; }
 
 /* S6.1.1, the day and the week. A segmented control inside the Plan tab, so
    the second view costs no navigation, S11.3. */
-.view-switch { display: flex; gap: .25rem; margin: 1.25rem 1.25rem 0;
+.view-switch { flex: none; display: flex; gap: .25rem; margin: .75rem 1.25rem 0;
   padding: .25rem; background: var(--canvas); border-radius: 10px; }
 .view-switch button { flex: 1; min-height: 40px; border: 0; border-radius: 8px;
   background: transparent; font: inherit; font-weight: 600; color: var(--ink-soft);
   cursor: pointer; }
 .view-switch button.on { background: var(--paper); color: var(--brand-deep);
   box-shadow: 0 1px 2px rgba(13,34,51,.12); }
-.plan:has(+ .tabs) { padding-top: .75rem; }
+
 
 .week-day { margin-bottom: 1rem; border: 1px solid var(--line);
   border-radius: var(--radius); overflow: hidden; }
@@ -583,3 +697,19 @@ h1 {
   border-radius: var(--radius); background: var(--paper); font: inherit;
   font-weight: 600; color: var(--brand); cursor: pointer; }
 .sync-btn:disabled { opacity: .5; }
+
+/* A screen arriving, rather than the DOM being swapped. Short enough that it
+   never delays a representative, long enough to read as a change of place. */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.plan, .visit { animation: screen-in .16s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .plan, .visit { animation: none; }
+  .tap, .chev, .ghost, .nav, .stop-name { transition: none; }
+}
+
+/* The scroll bar is the browser's, and an application does not have one. */
+.plan, .visit { scrollbar-width: none; }
+.plan::-webkit-scrollbar, .visit::-webkit-scrollbar { width: 0; height: 0; }
