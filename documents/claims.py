@@ -75,10 +75,11 @@ REGISTER: dict[str, str] = {
     "one hundred": "computed, ten times the ten user acceptance bar of E1",
 
     # --- the work packages, each an estimate from the anchors and the multiplier
-    "18 to 26": "estimate, identity and adapter foundation",
-    "12 to 18": "estimate, Microsoft 365 integration",
+    "25 to 36": "estimate, identity and adapter foundation",
+    "15 to 22": "estimate, Microsoft 365 integration",
     "10 to 15": "S16.4 \"estimated two to three weeks\" at five days a week, the anchored package",
-    "4 to 6": "estimate, reversibility and acceptance",
+    "6 to 9": "estimate, reversibility and acceptance",
+    "10 to 15": "estimate, packaging and the store discipline, costed as a port",
     "22 to 33": "estimate, delivery, governance and training",
     "8 to 12": "estimate, the deferred pre visit brief",
 
@@ -86,22 +87,23 @@ REGISTER: dict[str, str] = {
     "two person days": "T:59 \"a day or two just to stand up something proving functionality\", confirmed at T:61",
     "ten to fifteen": "S16.4 two to three weeks, at five working days a week",
     "four times": "stated assumption, the hardening multiplier, to validate on package one",
-    "121 to 178": "computed, the nine version one packages added",
+    "155 to 228": "computed, every version one package added",
     "18 to 27": "computed, the two deferred packages added",
     "180 to 240": "computed, three to four people over twelve weeks, team size assumed",
 
     # --- the resource profile, an allocation of the same packages by role
-    "20 to 30": "computed, the voice loop package",
-    "40 to 59": "computed, foundation, connector and Microsoft added",
-    "15 to 22": "computed, the planner package",
-    "36 to 53": "computed, delivery, measurement and reversibility added",
-    "10 to 14": "computed, the security package",
-    "2.1 to 3.0": "computed, the total over the sixty working days of the window",
-    "0.3 to 0.5": "computed, front end days over sixty",
-    "0.7 to 1.0": "computed, back end days over sixty",
+    "24 to 36": "computed, the voice loop package",
+    "60 to 88": "computed, foundation, connector, Microsoft and packaging added",
+    "18 to 26": "computed, the planner package",
+    "38 to 56": "computed, delivery, measurement and reversibility added",
+    "15 to 22": "computed, the security package",
+    "10 to 14": "computed, the measurement and Run package",
+    "2.6 to 3.8": "computed, the total over the sixty working days of the window",
+    "0.4 to 0.6": "computed, front end days over sixty",
+    "1.0 to 1.5": "computed, back end days over sixty",
     "0.3 to 0.4": "computed, reasoning days over sixty",
     "0.6 to 0.9": "computed, delivery days over sixty",
-    "0.2": "computed, security days over sixty",
+    "0.3": "computed, security days over sixty",
 
     # --- the model layer and cost
     "5.00": "published per million token input rate, Opus tier",
@@ -130,15 +132,7 @@ REGISTER: dict[str, str] = {
     "eighty percent": "P7, equivalence coverage on core hand tools",
     "eight hundred thirty": "S9.2, COFAQ points of sale",
 
-    # --- the database, from the gate run
-    "132": "gate run, nodes",
-    "80": "gate run, leaves",
-    "140": "gate run, assertions",
-    "79": "gate run, exports claimed by a leaf",
-    "46": "gate run, requirement nodes",
-    "nine": "gate run, derivation only nodes",
-    "eleven": "gate run, the ADM phase count, and S3.4 class A visits per year",
-    "100": "gate run, all four thresholds",
+    # --- the database: injected from the gate run below, never typed
 
     # --- named people
     "Mathias Haudebert": "S4.2, Country Manager and sponsor",
@@ -219,7 +213,7 @@ REGISTER: dict[str, str] = {
     # --- the productivity thesis, decomposed lever by lever in the specification
     "30 to 45": "S3.3, lever one, visit capture",
     "30 to 40": "S3.3, lever two, planning",
-    "20 to 30": "S3.3, lever three, correspondence",
+    "24 to 36": "S3.3, lever three, correspondence",
     "15 to 20": "S3.3, lever four, the pre visit brief",
     "10 to 15": "S3.3, lever five, inbound capture",
     "105 to 150": "computed, the five levers of S3.3 added at each end",
@@ -254,15 +248,6 @@ REGISTER: dict[str, str] = {
     "10,800 to 16,200": "computed, the 18 to 27 deferred days at 600",
     "12,600 to 18,900": "computed, the 18 to 27 deferred days at 700",
     "14,400 to 21,600": "computed, the 18 to 27 deferred days at 800",
-    "149.5": "computed, the midpoint of the 121 to 178 person day range",
-    "74,750": "computed, 149.5 person days at 500",
-    "89,700": "computed, 149.5 person days at 600",
-    "104,650": "computed, 149.5 person days at 700",
-    "119,600": "computed, 149.5 person days at 800",
-    "10 to 12": "computed, 74,750 over three years of version one hours returned",
-    "12 to 14": "computed, 89,700 over three years of version one hours returned",
-    "14 to 16": "computed, 104,650 over three years of version one hours returned",
-    "16 to 19": "computed, 119,600 over three years of version one hours returned",
 
     # --- the value figures, from the weekly call, and ours rather than the client's
     # These entered the prose through the word riding weakness: "hundred" and
@@ -276,7 +261,6 @@ REGISTER: dict[str, str] = {
                            "flagged by the speaker himself as needing tuning",
     "seven hundred thousand": "computed, five percent of the fourteen million of S2.1",
     "one million four hundred thousand": "computed, ten percent of the fourteen million of S2.1",
-    "six to nine": "computed, the five percent uplift over the Build package band of Phase E",
     "two to three new prospects": "WK:286 \"two to three new prospect of a week\", what K3 counts",
     "six months": "WK:258, ramp up to full productivity for a new representative",
 
@@ -343,6 +327,38 @@ REGISTER: dict[str, str] = {
     "13": "16:13 CEST, and 13:23 on the call",
     "23": "13:23 CEST, the moment on the call where the two additions were named",
 }
+
+
+# The figures the document quotes about its own database are read from the gate
+# run rather than copied into the register by hand. Every earlier version of
+# this file hardcoded them, so adding a node to the tree invalidated the audit
+# silently and someone had to remember to edit two files.
+def _gate_figures() -> dict[str, str]:
+    import json
+    cov = json.loads((HERE.parent / "requirements-graph" / "coverage.json").read_text())
+    words = {9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen",
+             15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen",
+             20: "twenty"}
+    inv = cov["inventory"]
+    figures = {
+        "nodes": cov["nodes"],
+        "leaves": cov["leaves"],
+        "assertions": cov["assertions"],
+        "exports claimed by a leaf": len({(n["module"], n["fn"]) for n in inv if n.get("fn")}),
+        "requirement nodes": sum(1 for n in inv if n["kind"] == "requirement"),
+        "derivation only nodes": sum(1 for n in inv if n["derivationOnly"]),
+        "the ADM phase count": len(cov["byPhase"]),
+    }
+    out: dict[str, str] = {}
+    for label, value in figures.items():
+        out[str(value)] = f"gate run, {label}"
+        if value in words:
+            out[words[value]] = f"gate run, {label}"
+    out["100"] = "gate run, all four thresholds"
+    return out
+
+
+REGISTER.update(_gate_figures())
 
 # Tokens that are structural rather than claims: section numbers, list counts,
 # and the vocabulary of the method. Excluded with the reason recorded.

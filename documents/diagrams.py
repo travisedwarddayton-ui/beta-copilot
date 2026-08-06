@@ -5,13 +5,15 @@ Lifted out of build_beta_togaf_pdf.py rather than copied, so the two
 documents cannot drift into drawing the same system differently.
 """
 
+import pathlib
+
 def gnode(x, y, w, h, title, ref, kind="step", dash=False):
     fill = {"step": "#ffffff", "gate": "#f1f6f3", "io": "#f6f7f9",
-            "fail": "#fdf8ef", "out": "#16233f"}[kind]
-    stroke = {"step": "#16233f", "gate": "#2f6b4f", "io": "#6b7280",
-              "fail": "#8a6a2f", "out": "#16233f"}[kind]
-    tcol = "#ffffff" if kind == "out" else "#16233f"
-    rcol = "#c9b79c" if kind == "out" else "#8a6234"
+            "fail": "#fdf8ef", "out": "#11243a"}[kind]
+    stroke = {"step": "#11243a", "gate": "#2f6b4f", "io": "#6b7280",
+              "fail": "#7a4a2f", "out": "#11243a"}[kind]
+    tcol = "#ffffff" if kind == "out" else "#11243a"
+    rcol = "#7fd6f0" if kind == "out" else "#0179a1"
     edge = ' stroke-dasharray="4 2.5"' if dash else ""
     out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{fill}" '
            f'stroke="{stroke}" stroke-width="1.1"{edge}/>']
@@ -101,9 +103,9 @@ def target_conceptual():
         p.append(f'<rect x="2" y="{y}" width="86" height="{h}" rx="4" fill="#f6f7f9" '
                  f'stroke="#dfe2e8"/>')
         p.append(f'<text x="45" y="{y + h / 2 - 2}" text-anchor="middle" '
-                 f'font-family="Helvetica,Arial" font-size="7.2" fill="#16233f">{name}</text>')
+                 f'font-family="Helvetica,Arial" font-size="7.2" fill="#11243a">{name}</text>')
         p.append(f'<text x="45" y="{y + h / 2 + 8}" text-anchor="middle" '
-                 f'font-family="monospace" font-size="6" fill="#8a6234">{phase}</text>')
+                 f'font-family="monospace" font-size="6" fill="#0179a1">{phase}</text>')
 
     def row(y, h, cells):
         for i, (t, r, k, d) in enumerate(cells):
@@ -150,8 +152,8 @@ def target_conceptual():
                   ("penetration|test gate", "R23.1", "gate", False)])
 
     p.append('<rect x="2" y="204" width="710" height="0.6" fill="#dfe2e8"/>')
-    leg = [("#ffffff", "#16233f", False, "version one, the two use cases and what serves them"),
-           ("#fdf8ef", "#8a6a2f", False, "deferred by E2, sold on P6 and P7, built and gated"),
+    leg = [("#ffffff", "#11243a", False, "version one, the two use cases and what serves them"),
+           ("#fdf8ef", "#7a4a2f", False, "deferred by E2, sold on P6 and P7, built and gated"),
            ("#f6f7f9", "#6b7280", True, "option on P14, not built")]
     lx = 94
     for fill, stroke, d, label in leg:
@@ -182,7 +184,7 @@ def decision_plain():
 
     def row(y, label, cells):
         p.append(f'<text x="10" y="{y - 8}" font-family="Helvetica,Arial" font-size="7.4" '
-                 f'font-weight="700" fill="#8a6234">{label}</text>')
+                 f'font-weight="700" fill="#0179a1">{label}</text>')
         for i, (t, kind) in enumerate(cells):
             p.append(gnode(x[i], y, W, H, t, "", kind))
             if i:
@@ -305,7 +307,7 @@ def zachman(rows):
     for i, (name, gloss) in enumerate(ZACH_COLS):
         p.append(f'<text x="{col[i] + W / 2}" y="13" text-anchor="middle" '
                  f'font-family="Helvetica,Arial" font-size="7.6" font-weight="700" '
-                 f'fill="#8a6234">{name}</text>')
+                 f'fill="#0179a1">{name}</text>')
         p.append(f'<text x="{col[i] + W / 2}" y="22" text-anchor="middle" '
                  f'font-family="Helvetica,Arial" font-size="6.2" fill="#6b7280">{gloss}</text>')
 
@@ -314,9 +316,9 @@ def zachman(rows):
         p.append(f'<rect x="2" y="{y}" width="86" height="{H}" rx="4" fill="#f6f7f9" '
                  f'stroke="#dfe2e8"/>')
         p.append(f'<text x="45" y="{y + H / 2 - 1}" text-anchor="middle" '
-                 f'font-family="Helvetica,Arial" font-size="7.2" fill="#16233f">{perspective}</text>')
+                 f'font-family="Helvetica,Arial" font-size="7.2" fill="#11243a">{perspective}</text>')
         p.append(f'<text x="45" y="{y + H / 2 + 9}" text-anchor="middle" '
-                 f'font-family="Helvetica,Arial" font-size="6.2" fill="#8a6234">{who}</text>')
+                 f'font-family="Helvetica,Arial" font-size="6.2" fill="#0179a1">{who}</text>')
         for i, (title, ref) in enumerate(cells):
             p.append(gnode(col[i], y, W, H, title, ref, "step"))
 
@@ -324,66 +326,94 @@ def zachman(rows):
     return "".join(p)
 
 
-def container_stack():
-    """Version one as one self contained image: what is inside it, what is not.
+def _icon(name, x, y, size=13):
+    """Inline a Microsoft product icon, used only where the thing is Microsoft.
 
-    The commercial promise in the vision is that the system installs in the next
-    subsidiary on any infrastructure that runs containers. That is only true if
-    the stores travel inside the image rather than being managed services the
-    next subsidiary has to buy first, so the stores are drawn inside the
-    boundary and Beta's systems of record are drawn outside it.
+    The icons ship as 48x48 SVGs. They are inlined rather than linked because
+    the document build forbids external references, and they are applied only
+    to Microsoft services: using them to stand in for a non Microsoft product
+    would misrepresent it and fall outside what the set is licensed for.
     """
-    p = [f'<svg viewBox="0 0 716 250" width="100%">{DEFS}']
+    body = (pathlib.Path(__file__).parent / "icons" / name).read_text()
+    inner = body[body.index(">", body.index("<svg")) + 1:body.rindex("</svg>")]
+    k = size / 48
+    return f'<g transform="translate({x},{y}) scale({k:.4f})">{inner}</g>'
 
-    p.append('<rect x="2" y="6" width="140" height="238" rx="5" fill="#f6f7f9" stroke="#dfe2e8"/>')
-    p.append('<text x="72" y="19" text-anchor="middle" font-family="Helvetica,Arial" '
-             'font-size="6.6" fill="#6b7280">BETA, READ ONLY</text>')
-    for t, r, yy in [("SAP", "R19.1", 30), ("ProClient", "R6.2 R15.1", 82),
-                     ("client book", "X2.a", 134),
-                     ("COFAQ and|the registry", "R3.5", 186)]:
-        p.append(gnode(10, yy, 124, 42, t, r, "io"))
 
-    p.append('<rect x="158" y="6" width="396" height="238" rx="5" fill="#ffffff" '
-             'stroke="#16233f" stroke-width="1.6"/>')
-    p.append('<text x="168" y="19" font-family="Helvetica,Arial" font-size="6.8" '
-             'font-weight="700" fill="#8a6234">ONE IMAGE, ONE PRODUCT</text>')
+def _badge(x, y, n):
+    """A numbered callout, keyed to the table that explains the diagram."""
+    return (f'<circle cx="{x}" cy="{y}" r="6.4" fill="#11243a"/>'
+            f'<text x="{x}" y="{y + 2.4}" text-anchor="middle" font-family="Helvetica,Arial" '
+            f'font-size="7" font-weight="700" fill="#ffffff">{n}</text>')
 
-    col = [168, 295, 422]
-    rows = [
-        (34, "the application", [("React|the application", "R3.6 X4.a"),
-                                 ("Node, the back end|and the approval gate", "R2.4 R5.2.a"),
-                                 ("LangGraph|the reasoning", "R4.3.a R4.4.a")]),
-        (100, "the extraction", [("GLiNER|entities, on box", "R4.3.a"),
-                                 ("the adapters,|read only", "X5.a"),
-                                 ("the French|copy rule", "R5.3.a")]),
-        (166, "the stores", [("SQLite|plan, approval, audit", "R2.4 X7.a"),
-                             ("DuckDB|the extracts", "R1.1 R3.5"),
-                             ("MinIO|audio, then exports", "R4.1.a R26.1")]),
-    ]
-    for y, label, cells in rows:
-        p.append(f'<text x="168" y="{y - 3}" font-family="Helvetica,Arial" font-size="6.2" '
-                 f'fill="#6b7280">{label}</text>')
-        for i, (t, r) in enumerate(cells):
-            p.append(gnode(col[i], y, 117, 44, t, r, "step"))
 
-    p.append('<text x="168" y="237" font-family="Helvetica,Arial" font-size="6.6" fill="#4b5563">'
-             'No managed database, no managed object store, no managed search. '
-             'One compose file is a running system.</text>')
+def _cell(x, y, w, h, n, title, ref, icon=None):
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="#ffffff" '
+           f'stroke="#11243a" stroke-width="1.1"/>']
+    if icon:
+        out.append(_icon(icon, x + w / 2 - 6.5, y + 7))
+    lines = title.split("|")
+    ty = y + (25 if icon else h / 2 - 5 - (len(lines) - 1) * 4.5)
+    for i, ln in enumerate(lines):
+        out.append(f'<text x="{x + w / 2}" y="{ty + i * 9}" text-anchor="middle" '
+                   f'font-family="Helvetica,Arial" font-size="7.2" fill="#11243a">{ln}</text>')
+    out.append(f'<text x="{x + w / 2}" y="{y + h - 5}" text-anchor="middle" '
+               f'font-family="monospace" font-size="6" fill="#0179a1">{ref}</text>')
+    out.append(_badge(x + 8, y + 8, n))
+    return "".join(out)
 
-    p.append('<rect x="570" y="6" width="144" height="238" rx="5" fill="#f6f7f9" stroke="#dfe2e8"/>')
-    p.append('<text x="642" y="19" text-anchor="middle" font-family="Helvetica,Arial" '
-             'font-size="6.6" fill="#6b7280">OUTSIDE THE IMAGE</text>')
-    for t, r, yy in [("Microsoft Graph|delegated, no send", "R5.1.a R10.2.a", 26),
-                     ("SharePoint,|then ProClient", "R4.7.a R15.1", 82),
-                     ("the inference|endpoint, metered", "R29.1", 138),
-                     ("OSRM|self hosted", "R2.2", 194)]:
-        p.append(gnode(578, yy, 128, 44 if yy < 190 else 38, t, r, "out"))
 
-    for yy in (51, 103, 155, 207):
-        p.append(arrow(136, yy, 156, 128))
-    p.append(arrow(556, 128, 576, 48))
-    p.append(arrow(556, 134, 576, 104))
-    p.append(arrow(556, 140, 576, 160))
-    p.append(arrow(556, 146, 576, 213))
+def container_stack():
+    """Version one as one self contained image, in reference architecture grammar.
+
+    Grouped boundaries, a numbered callout on every component, and the numbers
+    keyed to the table beneath rather than to a second legend, so the picture
+    and the explanation cannot drift. Microsoft icons appear only on Microsoft
+    services.
+    """
+    p = [f'<svg viewBox="0 0 716 192" width="100%">{DEFS}']
+
+    def group(x, w, label):
+        p.append(f'<rect x="{x}" y="6" width="{w}" height="178" rx="5" fill="#f6f7f9" '
+                 f'stroke="#dfe2e8"/>')
+        p.append(f'<text x="{x + 9}" y="19" font-family="Helvetica,Arial" font-size="6.6" '
+                 f'font-weight="700" fill="#6b7280">{label}</text>')
+
+    group(2, 140, "BETA, READ ONLY")
+    for n, t, r, yy in [(1, "SAP", "R19.1", 22), (2, "ProClient", "R6.2 R15.1", 60),
+                        (3, "client book", "X2.a", 98), (4, "COFAQ and|the registry", "R3.5", 136)]:
+        p.append(_cell(10, yy, 124, 40, n, t, r))
+
+    p.append('<rect x="158" y="6" width="396" height="178" rx="5" fill="#ffffff" '
+             'stroke="#11243a" stroke-width="1.6"/>')
+    p.append('<text x="167" y="19" font-family="Helvetica,Arial" font-size="6.8" '
+             'font-weight="700" fill="#0179a1">ONE IMAGE, ONE PRODUCT</text>')
+
+    p.append('<text x="167" y="33" font-family="Helvetica,Arial" font-size="6.2" '
+             'fill="#6b7280">the service</text>')
+    for i, (n, t, r) in enumerate([(5, "React", "R3.6 X4.a"), (6, "Node", "R2.4 R5.2.a"),
+                                   (7, "LangGraph", "R4.3.a"), (8, "GLiNER", "R4.4.a")]):
+        p.append(_cell(167 + i * 95, 37, 89, 46, n, t, r))
+
+    p.append('<text x="167" y="99" font-family="Helvetica,Arial" font-size="6.2" '
+             'fill="#6b7280">the stores, on one volume</text>')
+    for i, (n, t, r) in enumerate([(9, "SQLite", "R2.4 X7.a"), (10, "DuckDB", "R1.1 R3.5"),
+                                   (11, "MinIO", "R4.1.a R26.1")]):
+        p.append(_cell(167 + i * 127, 103, 121, 46, n, t, r))
+
+    p.append('<text x="167" y="172" font-family="Helvetica,Arial" font-size="6.4" fill="#4b5563">'
+             'No managed database, no managed object store. One compose file is a running system.</text>')
+
+    group(570, 144, "OUTSIDE THE IMAGE")
+    for n, t, r, yy, ic in [(12, "Microsoft Graph", "R5.1.a", 22, "Mail.svg"),
+                            (13, "Outlook", "R10.2.a", 60, "Calendar_Month.svg"),
+                            (14, "SharePoint", "R4.7.a R15.1", 98, "Document.svg"),
+                            (15, "inference, OSRM", "R29.1 R2.2", 136, None)]:
+        p.append(_cell(578, yy, 128, 40, n, t, r, ic))
+
+    for yy in (42, 80, 118, 156):
+        p.append(arrow(136, yy, 156, 95))
+    for yy in (42, 80, 118, 156):
+        p.append(arrow(556, 95, 576, yy))
     p.append("</svg>")
     return "".join(p)

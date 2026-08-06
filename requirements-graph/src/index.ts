@@ -5,9 +5,10 @@
  * a pipeline as a gate rather than in a folder as a report.
  */
 
-import { buildGraph, toDot, type Finding, type TraceRow } from "./graph.js";
+import { buildGraph, nodesInScope, toDot, type Finding, type TraceRow } from "./graph.js";
 import { NODES, childrenOf, isLeaf } from "./tree.js";
 import { GATES, assertionCount } from "./gates.js";
+import { readiness } from "./build.js";
 import { MODULES } from "./modules.js";
 import { ADM_TITLES, NON_REQUIREMENT_SLIDES, computeCoverage, phasesFor, type AdmPhase } from "./adm.js";
 import { USE_CASE_TITLES, useCaseOf, useCaseReport, type UseCase } from "./usecases.js";
@@ -21,7 +22,14 @@ async function main() {
     return;
   }
 
-  const app = buildGraph();
+  // --scope=v1 verifies version one on its own, without the nine implemented
+  // leaves E2 defers. The default stays the whole tree.
+  const scope = process.argv.includes("--scope=v1") ? "v1" : "all";
+  const app = buildGraph(scope);
+  if (scope === "v1") {
+    const skipped = NODES.length - nodesInScope("v1").length;
+    console.log(`\nSCOPE  version one only, ${skipped} deferred node(s) excluded from this run`);
+  }
   const result = await app.invoke({}, { recursionLimit: NODES.length + 20 });
 
   const trace = (result.trace as TraceRow[]).sort((a, b) => a.order - b.order);
@@ -100,8 +108,18 @@ async function main() {
   }
   console.log(`\n  version one use cases       UC1 and UC2, from E1 bullets one and two`);
   console.log(`  deferred by E2              ${uc.counts.DEFERRED} nodes, catalogue and pre visit brief`);
+  const rd = readiness();
+  console.log("\nIMPLEMENTATION READINESS, which is not coherence");
+  console.log(`  modules on disk             ${rd.modulesOnDisk} of ${rd.modulesDeclared}  (${rd.modulePct} percent)`);
+  console.log(`  leaves with a built module  ${rd.leavesBuilt} of ${rd.leavesTotal}  (${rd.leafPct} percent)`);
+  for (const [layer, v] of Object.entries(rd.byLayer)) {
+    console.log(`    ${layer.padEnd(10)} ${v.onDisk} of ${v.declared}`);
+  }
+  console.log(`  looked for the monorepo in  ${rd.root}`);
+  console.log("  a coherent specification over an empty repository is a true statement about the");
+  console.log("  design and a false one about the product, which is why this is a second number.\n");
   console.log(`  scope leaks                 ${uc.leaks.length}` +
-    (uc.leaks.length ? `  ${uc.leaks.join(", ")}` : "  none, no deferred node sits inside a version one use case"));
+    (uc.leaks.length ? `  ${uc.leaks.join(", ")}` : "  none, no version one node depends on deferred scope"));
 
   console.log("\nADM COVERAGE");
   console.log("=".repeat(132));
@@ -123,6 +141,9 @@ async function main() {
 
   writeFileSync("coverage.json", JSON.stringify({
     generatedFrom: "requirements-graph",
+    // Published so the architecture document cannot print coherence without
+    // printing what is actually built beside it.
+    implementationReadiness: rd,
     // Full node inventory, so the architecture document can render the database
     // rather than describe it. Every table in that document is built from here.
     inventory: NODES.map((n) => ({

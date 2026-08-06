@@ -1,5 +1,40 @@
 {
   "generatedFrom": "requirements-graph",
+  "implementationReadiness": {
+    "modulesDeclared": 41,
+    "modulesOnDisk": 0,
+    "modulePct": 0,
+    "leavesTotal": 115,
+    "leavesBuilt": 0,
+    "leafPct": 0,
+    "byLayer": {
+      "pwa": {
+        "declared": 6,
+        "onDisk": 0
+      },
+      "bff": {
+        "declared": 10,
+        "onDisk": 0
+      },
+      "graph": {
+        "declared": 5,
+        "onDisk": 0
+      },
+      "adapter": {
+        "declared": 9,
+        "onDisk": 0
+      },
+      "outbound": {
+        "declared": 1,
+        "onDisk": 0
+      },
+      "ops": {
+        "declared": 10,
+        "onDisk": 0
+      }
+    },
+    "root": "/home/deathstar/clients/beta-copilot"
+  },
   "inventory": [
     {
       "id": "V1",
@@ -131,6 +166,27 @@
       ],
       "useCase": "FOUNDATION",
       "assertions": 0
+    },
+    {
+      "id": "X5.b",
+      "title": "Refuse sample data for pilot use, because the pilot runs on real data",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "X5",
+      "dependsOn": [],
+      "evidence": [
+        "S11.5"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/registry",
+      "fn": "assertPilotUsesLiveData",
+      "test": "T8-security",
+      "adm": [
+        "C_DATA"
+      ],
+      "useCase": "FOUNDATION",
+      "assertions": 3
     },
     {
       "id": "X5.a",
@@ -488,6 +544,112 @@
       "assertions": 2
     },
     {
+      "id": "R35",
+      "title": "The representative modifies the plan: refuse a stop, move an appointment, add one",
+      "kind": "requirement",
+      "phase": "morning",
+      "parent": "P.morning",
+      "dependsOn": [
+        "R2"
+      ],
+      "evidence": [
+        "S6.1.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R35.1",
+      "title": "Apply a refuse, a move or an add, refusing an edit that names no stop in the plan",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R35",
+      "dependsOn": [],
+      "evidence": [
+        "S6.1.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "pwa/plan",
+      "fn": "applyPlanEdit",
+      "test": "T4-planning",
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 5
+    },
+    {
+      "id": "R36",
+      "title": "A stop the customer fixed is not reorderable, and the tour is closed",
+      "kind": "requirement",
+      "phase": "morning",
+      "parent": "P.morning",
+      "dependsOn": [
+        "R2"
+      ],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "WK:217 gives the two reasons a real day looked inefficient: was the customer free and did he accept a meeting, and the representative has to get back home. A stop carries no time, so a fixed appointment is as reorderable as a cold call, and the optimiser returns the cheapest OPEN path so the return leg is never costed on a day WK:214 says can end two hours from base.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R36.1",
+      "title": "Refuse an order that moved a stop the customer fixed",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R36",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived from WK:217. A route that moves a committed appointment is overridden once and not read again.",
+      "module": "planner/sequence",
+      "fn": "assertFixedStopsHeld",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 2
+    },
+    {
+      "id": "R36.2",
+      "title": "Cost the tour closed, so the leg back to base is counted",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R36",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived from WK:214. An open path understates a distant tour by the whole return leg.",
+      "module": "planner/sequence",
+      "fn": "tourCost",
+      "test": "T4-planning",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 2
+    },
+    {
       "id": "R3",
       "title": "Injection: convert free capacity into qualified prospect visits",
       "kind": "requirement",
@@ -515,15 +677,14 @@
     },
     {
       "id": "R3.5",
-      "title": "Load the prospect universe from COFAQ and the business registry, deduplicated against the book",
+      "title": "Load the prospect universe from COFAQ and the business registry, deduplicated within the list",
       "kind": "function",
       "phase": "morning",
       "parent": "R3",
       "dependsOn": [],
       "evidence": [
         "P6",
-        "S9.2",
-        "S9.3"
+        "S9.2"
       ],
       "derivationOnly": false,
       "derivation": null,
@@ -535,6 +696,27 @@
       ],
       "useCase": "UC1",
       "assertions": 1
+    },
+    {
+      "id": "R3.7",
+      "title": "Deduplicate against the client book, so an existing customer is never offered as a prospect",
+      "kind": "function",
+      "phase": "morning",
+      "parent": "R3",
+      "dependsOn": [],
+      "evidence": [
+        "S9.3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "prospection/engine",
+      "fn": "dedupeAgainstBook",
+      "test": "T4-planning",
+      "adm": [
+        "C_DATA"
+      ],
+      "useCase": "UC1",
+      "assertions": 3
     },
     {
       "id": "R3.1",
@@ -861,6 +1043,159 @@
       ],
       "useCase": "UC2",
       "assertions": 5
+    },
+    {
+      "id": "C7b",
+      "title": "The voice interaction contract around the turn machine",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "C7"
+      ],
+      "evidence": [
+        "S6.4.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "C7b.a",
+      "title": "Refuse a wake word, and require barge in, echo cancellation and pre cached prompts",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "C7b",
+      "dependsOn": [],
+      "evidence": [
+        "S6.4.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "voice/machine",
+      "fn": "assertVoiceContract",
+      "test": "T6-voice",
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 5
+    },
+    {
+      "id": "C7b.b",
+      "title": "Shorten end of speech on a complete phrase and hold it on an incomplete one",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "C7b",
+      "dependsOn": [],
+      "evidence": [
+        "S6.4.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "voice/machine",
+      "fn": "endOfSpeechMs",
+      "test": "T6-voice",
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R37",
+      "title": "Text is the fallback where noise defeats voice",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "C7"
+      ],
+      "evidence": [
+        "S11.3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R37.1",
+      "title": "Select text over voice above the noise floor, or when voice is unavailable",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R37",
+      "dependsOn": [],
+      "evidence": [
+        "S11.3"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "voice/capture",
+      "fn": "selectInputMode",
+      "test": "T6-voice",
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R38",
+      "title": "A debrief is recorded against a client or a prospect",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.1"
+      ],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R38.1",
+      "title": "Refuse a capture that names no client or prospect, and mark whether it is groundable",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R38",
+      "dependsOn": [],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "voice/capture",
+      "fn": "startCaptureFor",
+      "test": "T6-voice",
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
     },
     {
       "id": "R4.2",
@@ -1683,6 +2018,140 @@
       "assertions": 1
     },
     {
+      "id": "R39",
+      "title": "The recipient lock, so a demonstration never reaches a real customer",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R7"
+      ],
+      "evidence": [
+        "S15.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R39.1",
+      "title": "Redirect any approved payload to the locked demonstration address while the lock is on",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R39",
+      "dependsOn": [],
+      "evidence": [
+        "S15.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "outbound/service-memo",
+      "fn": "applyRecipientLock",
+      "test": "T1-approval",
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
+    },
+    {
+      "id": "R40",
+      "title": "Message to the manager, the sixth guided voice action",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R7"
+      ],
+      "evidence": [
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R40.1",
+      "title": "Refuse an unapproved, empty or unaddressed message to the manager",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R40",
+      "dependsOn": [],
+      "evidence": [
+        "S6.4.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "outbound/service-memo",
+      "fn": "messageToManager",
+      "test": "T1-approval",
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
+    },
+    {
+      "id": "R41",
+      "title": "Credentials live server side only, so the browser holds none",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "R7"
+      ],
+      "evidence": [
+        "S11.6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R41.1",
+      "title": "Refuse a client bundle carrying a secret, token or key",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R41",
+      "dependsOn": [],
+      "evidence": [
+        "S11.6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/security",
+      "fn": "assertNoClientCredential",
+      "test": "T8-security",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
       "id": "X7",
       "title": "Append only audit of every external action",
       "kind": "requirement",
@@ -2161,6 +2630,160 @@
       "assertions": 1
     },
     {
+      "id": "X8",
+      "title": "Graph application registration declares least privilege, and no send scope",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X1"
+      ],
+      "evidence": [
+        "S14.1",
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "X8.a",
+      "title": "Refuse a scope beyond the declaration, and refuse Mail.Send by name",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "X8",
+      "dependsOn": [],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/auth",
+      "fn": "assertLeastPrivilege",
+      "test": "T8-security",
+      "adm": [
+        "D"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "X9",
+      "title": "Conditional Access satisfied before a session is issued",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X1"
+      ],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "X9.a",
+      "title": "Refuse a session failing multi factor or device and application control",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "X9",
+      "dependsOn": [],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/auth",
+      "fn": "requireConditionalAccess",
+      "test": "T8-security",
+      "adm": [
+        "D"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "X10",
+      "title": "Offboarding ends access, and a later read fails rather than returning nothing",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X1"
+      ],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "X10.a",
+      "title": "Revoke every live token on departure",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "X10",
+      "dependsOn": [],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/auth",
+      "fn": "offboard",
+      "test": "T8-security",
+      "adm": [
+        "D"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 2
+    },
+    {
+      "id": "X10.b",
+      "title": "Refuse a read for a departed representative, rather than returning nothing",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "X10",
+      "dependsOn": [],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "bff/auth",
+      "fn": "assertActive",
+      "test": "T8-security",
+      "adm": [
+        "D"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
       "id": "R16",
       "title": "Entra ID single sign on with multi factor authentication",
       "kind": "requirement",
@@ -2227,7 +2850,7 @@
         "C_DATA",
         "D"
       ],
-      "useCase": "FOUNDATION",
+      "useCase": "DEFERRED",
       "assertions": 0
     },
     {
@@ -2250,7 +2873,7 @@
         "C_DATA",
         "D"
       ],
-      "useCase": "FOUNDATION",
+      "useCase": "DEFERRED",
       "assertions": 1
     },
     {
@@ -2852,6 +3475,720 @@
       "assertions": 3
     },
     {
+      "id": "R32",
+      "title": "Version one ships as one self contained image on Docker compatible infrastructure",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R20"
+      ],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "No source names a runtime. The vision clause 'ships as containers, so it installs in the next subsidiary, and on any infrastructure that runs them, without a rebuild' is the commitment, and P14 prices the Run per subsidiary, which is only deliverable if installation is a deployment rather than a procurement. Derived, and the one clause the document previously recorded as carrying no node.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R32.1",
+      "title": "Refuse an image that depends on a managed service or more than one volume",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R32",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived from the portability clause: a managed dependency makes the next subsidiary a purchase.",
+      "module": "ops/packaging",
+      "fn": "assertSelfContained",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R32.2",
+      "title": "Refuse a hostname, region or tenant baked into the image",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R32",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. Configuration through environment is what makes the hosting choice a redeploy.",
+      "module": "ops/packaging",
+      "fn": "assertNoEmbeddedPlacement",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 2
+    },
+    {
+      "id": "R48",
+      "title": "Canonical objects are declared, and a new one needs a data contracts delta",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X5"
+      ],
+      "evidence": [
+        "S13.1",
+        "S13.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R48.1",
+      "title": "Refuse an object outside the canonical set, and a Client missing a declared field",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "R48",
+      "dependsOn": [],
+      "evidence": [
+        "S13.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/registry",
+      "fn": "assertCanonicalObject",
+      "test": "T2-contract",
+      "adm": [
+        "C_DATA"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R49",
+      "title": "An adapter fails in a declared way: bounded retry, permanent faults surfaced",
+      "kind": "requirement",
+      "phase": "boot",
+      "parent": "P.boot",
+      "dependsOn": [
+        "X5"
+      ],
+      "evidence": [
+        "S11.5",
+        "S13.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "Derived. An adapter reaches a system we do not own, so it fails; retrying a refusal only delays the truth, and an unbounded retry turns one slow source into a stalled morning.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_DATA"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R49.1",
+      "title": "Retry a transient fault to the bound, surface a permanent one at once",
+      "kind": "function",
+      "phase": "boot",
+      "parent": "R49",
+      "dependsOn": [],
+      "evidence": [
+        "S11.5"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "adapters/registry",
+      "fn": "callAdapterWithRetry",
+      "test": "T2-contract",
+      "adm": [
+        "C_DATA"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
+    },
+    {
+      "id": "R50",
+      "title": "The stores carry a version, and a mismatch is refused rather than migrated silently",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R33"
+      ],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived from the store discipline. The stores travel inside the image, so their schema travels with it. A silent migration on the ledger is an edit to evidence.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R50.1",
+      "title": "Refuse a store newer than the build, and refuse an implicit migration",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R50",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. A store newer than the code is a rollback in progress and its rows may not be readable; a store older than the code needs a migration, and doing that implicitly on the ledger edits evidence. Both are refused so the operator decides.",
+      "module": "ops/stores",
+      "fn": "assertStoreVersion",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R51",
+      "title": "A backup exists and its restore has been verified",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R50"
+      ],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. R26 returns the data at contract end, which is reversibility rather than operations. A backup whose restore has never been exercised is a belief.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R51.1",
+      "title": "Refuse a backup omitting a store, or one with no verified restore",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R51",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. Three stores means a backup covering two is a backup that loses state, and a restore that has never been exercised is an assumption rather than a capability.",
+      "module": "ops/stores",
+      "fn": "assertBackupUsable",
+      "test": "T7-load",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R52",
+      "title": "Secrets arrive from the platform at start up, never inline in configuration",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R41"
+      ],
+      "evidence": [
+        "S14.2",
+        "S12.6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R52.1",
+      "title": "Refuse a literal secret in configuration",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R52",
+      "dependsOn": [],
+      "evidence": [
+        "S14.2",
+        "S12.6"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/security",
+      "fn": "assertSecretsFromEnvironment",
+      "test": "T8-security",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R47",
+      "title": "The artefacts a deployment needs actually exist",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R32"
+      ],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "R32 asserts properties of an image specification, which is an object a test builds. That proves the rule and not the artefact. Until a Dockerfile and a compose file exist, the portability clause of the vision is a design position rather than a deployable product, and nothing in the gate could tell the two apart.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R47.1",
+      "title": "Refuse a container definition with no base, copy, start command or volume",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R47",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. Each of the four is load bearing for the single image of Phase C.",
+      "module": "ops/packaging",
+      "fn": "assertImageDefinition",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
+    },
+    {
+      "id": "R47.2",
+      "title": "Refuse a compose file that declares no volume or exposes no port",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R47",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived from the claim that one compose file is a running system.",
+      "module": "ops/packaging",
+      "fn": "assertComposeBringsUpTheStack",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R47.3",
+      "title": "Report readiness per store, never as a bare boolean",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R47",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. One boolean cannot say which of the three stores failed.",
+      "module": "ops/packaging",
+      "fn": "readiness",
+      "test": "T7-load",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R33",
+      "title": "Three stores, one rule each, so the analytical layer is rebuildable",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R32"
+      ],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived from the store discipline of the platform this build starts from. Evidence lives in the ledger, recomputable state in the analytical store, bytes in object storage and never authoritative. It is what makes R26 reversibility a copy rather than a project.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R33.1",
+      "title": "Route every write by determinism and cost, refusing a misplaced one",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R33",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. Non deterministic or paid for is evidence; deterministic and recomputable is not.",
+      "module": "ops/stores",
+      "fn": "routeWrite",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R33.2",
+      "title": "Refuse analytical state that cannot be rebuilt from the ledger",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R33",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. Losing the analytical store must cost a rebuild, not the record.",
+      "module": "ops/stores",
+      "fn": "assertRebuildable",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 2
+    },
+    {
+      "id": "R34",
+      "title": "Entity extraction resident in the image, windowed and argument driven",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.2"
+      ],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "Derived. S6.2.1 requires the transcript to be structured into the locked note; extraction on the box narrows what crosses the boundary at all and gives the grounding gate a local candidate.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R34.1",
+      "title": "Window long text with overlap and map spans back to absolute offsets",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R34",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived from a known silent failure: past its limit the extractor keeps the prefix and returns nothing from the rest, which reaches a client note as a plausible omission.",
+      "module": "graph/ner",
+      "fn": "windowText",
+      "test": "T3-grounding",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
+    },
+    {
+      "id": "R34.2",
+      "title": "Refuse a label set that would require a retrain rather than an argument",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R34",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. A tenant vocabulary change must be an inference argument, never a retrain.",
+      "module": "graph/ner",
+      "fn": "assertLabelsAreArguments",
+      "test": "T3-grounding",
+      "adm": [
+        "B",
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R42",
+      "title": "Intellectual property: a perpetual licence to Beta, generic components retained",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R28"
+      ],
+      "evidence": [
+        "P15"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R42.1",
+      "title": "Refuse a position where full payment grants no perpetual licence, or the components are not retained",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R42",
+      "dependsOn": [],
+      "evidence": [
+        "P15"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/compliance",
+      "fn": "assertLicencePosition",
+      "test": "T7-load",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R43",
+      "title": "Data posture: minimised, no audio kept, every transfer documented, hosted in the Union",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R24"
+      ],
+      "evidence": [
+        "S14.3",
+        "S12.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R43.1",
+      "title": "Refuse retained audio, personal data in prospection, an undocumented transfer or a host outside the Union",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R43",
+      "dependsOn": [],
+      "evidence": [
+        "S14.3",
+        "S12.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/compliance",
+      "fn": "assertDataPosture",
+      "test": "T8-security",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 5
+    },
+    {
+      "id": "R44",
+      "title": "The sponsor's personal number never reaches a public artefact",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R20"
+      ],
+      "evidence": [
+        "S14.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R44.1",
+      "title": "Scan the bundle, client code and committed files, and refuse the number in any of them",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R44",
+      "dependsOn": [],
+      "evidence": [
+        "S14.2"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/compliance",
+      "fn": "assertNoSponsorNumber",
+      "test": "T8-security",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
+    },
+    {
+      "id": "R45",
+      "title": "Three support commitments, and they are not the same commitment",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R31"
+      ],
+      "evidence": [
+        "P14",
+        "P15",
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R45.1",
+      "title": "Refuse a response beyond twenty four business hours, a warranty under three months, or a delayed security fix",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R45",
+      "dependsOn": [],
+      "evidence": [
+        "P14",
+        "P15",
+        "P9"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/compliance",
+      "fn": "assertSupportCommitments",
+      "test": "T7-load",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
+    },
+    {
+      "id": "R46",
+      "title": "The European stack meets the voice contract latency budget before cutover",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R43"
+      ],
+      "evidence": [
+        "S18.5"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R46.1",
+      "title": "Refuse a budget proven on the demonstration stack, or a measurement over budget",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R46",
+      "dependsOn": [],
+      "evidence": [
+        "S18.5"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/compliance",
+      "fn": "assertLatencyBudget",
+      "test": "T6-voice",
+      "adm": [
+        "D",
+        "G"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
       "id": "R26",
       "title": "Reversibility: data returned in open formats at contract end",
       "kind": "requirement",
@@ -2990,14 +4327,14 @@
       "assertions": 2
     }
   ],
-  "nodes": 132,
-  "leaves": 80,
-  "assertions": 140,
+  "nodes": 192,
+  "leaves": 115,
+  "assertions": 254,
   "byPhase": {
     "PRELIM": {
       "title": "Preliminary, framework and principles",
       "count": 6,
-      "share": 4.5,
+      "share": 3.1,
       "nodes": [
         "X1.a",
         "R2.4",
@@ -3010,7 +4347,7 @@
     "A": {
       "title": "Architecture Vision",
       "count": 6,
-      "share": 4.5,
+      "share": 3.1,
       "nodes": [
         "V1",
         "P.boot",
@@ -3022,8 +4359,8 @@
     },
     "B": {
       "title": "Business Architecture",
-      "count": 42,
-      "share": 31.8,
+      "count": 48,
+      "share": 25,
       "nodes": [
         "R1",
         "R1.1",
@@ -3033,6 +4370,9 @@
         "R1.3",
         "R2.1",
         "R2.3",
+        "R36",
+        "R36.1",
+        "R36.2",
         "R3",
         "R3.1",
         "R3.2",
@@ -3066,15 +4406,19 @@
         "R25.4",
         "R25.5",
         "R25.6",
-        "R25.7"
+        "R25.7",
+        "R34",
+        "R34.1",
+        "R34.2"
       ]
     },
     "C_DATA": {
       "title": "Information Systems, data",
-      "count": 27,
-      "share": 20.5,
+      "count": 33,
+      "share": 17.2,
       "nodes": [
         "X5",
+        "X5.b",
         "X5.a",
         "R6.3",
         "R6.3.a",
@@ -3084,6 +4428,7 @@
         "R2.2",
         "R3",
         "R3.5",
+        "R3.7",
         "R4.5",
         "R4.5.a",
         "R4.6",
@@ -3100,13 +4445,17 @@
         "R17",
         "R17.1",
         "R19",
-        "R19.1"
+        "R19.1",
+        "R48",
+        "R48.1",
+        "R49",
+        "R49.1"
       ]
     },
     "C_APP": {
       "title": "Information Systems, application",
-      "count": 66,
-      "share": 50,
+      "count": 85,
+      "share": 44.3,
       "nodes": [
         "R1",
         "R1.1",
@@ -3117,6 +4466,11 @@
         "R2.1",
         "R2.3",
         "R2.4",
+        "R35",
+        "R35.1",
+        "R36",
+        "R36.1",
+        "R36.2",
         "R3",
         "R3.1",
         "R3.2",
@@ -3132,6 +4486,13 @@
         "R4.1.a",
         "C7",
         "C7.a",
+        "C7b",
+        "C7b.a",
+        "C7b.b",
+        "R37",
+        "R37.1",
+        "R38",
+        "R38.1",
         "R4.2",
         "R4.2.a",
         "R4.3",
@@ -3162,6 +4523,10 @@
         "R10.1.a",
         "R12.1",
         "R12.1.a",
+        "R39",
+        "R39.1",
+        "R40",
+        "R40.1",
         "X7",
         "X7.a",
         "X3",
@@ -3173,17 +4538,29 @@
         "R14.4",
         "R14.5",
         "R15",
-        "R15.2"
+        "R15.2",
+        "R34",
+        "R34.1",
+        "R34.2"
       ]
     },
     "D": {
       "title": "Technology Architecture",
-      "count": 17,
-      "share": 12.9,
+      "count": 38,
+      "share": 19.8,
       "nodes": [
         "X1",
         "X1.a",
         "X1.b",
+        "R41",
+        "R41.1",
+        "X8",
+        "X8.a",
+        "X9",
+        "X9.a",
+        "X10",
+        "X10.a",
+        "X10.b",
         "R16",
         "R16.1",
         "R17",
@@ -3197,12 +4574,24 @@
         "R23",
         "R23.1",
         "R24",
-        "R24.1"
+        "R24.1",
+        "R52",
+        "R52.1",
+        "R42",
+        "R42.1",
+        "R43",
+        "R43.1",
+        "R44",
+        "R44.1",
+        "R45",
+        "R45.1",
+        "R46",
+        "R46.1"
       ]
     },
     "E": {
       "title": "Opportunities and Solutions",
-      "count": 132,
+      "count": 192,
       "share": 100,
       "nodes": [
         "V1",
@@ -3211,6 +4600,7 @@
         "X1.a",
         "X1.b",
         "X5",
+        "X5.b",
         "X5.a",
         "R6.3",
         "R6.3.a",
@@ -3227,8 +4617,14 @@
         "R2.1",
         "R2.3",
         "R2.4",
+        "R35",
+        "R35.1",
+        "R36",
+        "R36.1",
+        "R36.2",
         "R3",
         "R3.5",
+        "R3.7",
         "R3.1",
         "R3.2",
         "R3.3",
@@ -3244,6 +4640,13 @@
         "R4.1.a",
         "C7",
         "C7.a",
+        "C7b",
+        "C7b.a",
+        "C7b.b",
+        "R37",
+        "R37.1",
+        "R38",
+        "R38.1",
         "R4.2",
         "R4.2.a",
         "R4.3",
@@ -3280,6 +4683,12 @@
         "R10.1.a",
         "R12.1",
         "R12.1.a",
+        "R39",
+        "R39.1",
+        "R40",
+        "R40.1",
+        "R41",
+        "R41.1",
         "X7",
         "X7.a",
         "P.cross",
@@ -3301,6 +4710,13 @@
         "R15",
         "R15.1",
         "R15.2",
+        "X8",
+        "X8.a",
+        "X9",
+        "X9.a",
+        "X10",
+        "X10.a",
+        "X10.b",
         "R16",
         "R16.1",
         "R17",
@@ -3331,6 +4747,39 @@
         "R30.1",
         "R31",
         "R31.1",
+        "R32",
+        "R32.1",
+        "R32.2",
+        "R48",
+        "R48.1",
+        "R49",
+        "R49.1",
+        "R50",
+        "R50.1",
+        "R51",
+        "R51.1",
+        "R52",
+        "R52.1",
+        "R47",
+        "R47.1",
+        "R47.2",
+        "R47.3",
+        "R33",
+        "R33.1",
+        "R33.2",
+        "R34",
+        "R34.1",
+        "R34.2",
+        "R42",
+        "R42.1",
+        "R43",
+        "R43.1",
+        "R44",
+        "R44.1",
+        "R45",
+        "R45.1",
+        "R46",
+        "R46.1",
         "R26",
         "R26.1",
         "R28",
@@ -3341,8 +4790,8 @@
     },
     "F": {
       "title": "Migration Planning",
-      "count": 24,
-      "share": 18.2,
+      "count": 38,
+      "share": 19.8,
       "nodes": [
         "X6",
         "X6.a",
@@ -3364,6 +4813,20 @@
         "R30.1",
         "R31",
         "R31.1",
+        "R32",
+        "R32.1",
+        "R32.2",
+        "R50",
+        "R50.1",
+        "R51",
+        "R51.1",
+        "R47",
+        "R47.1",
+        "R47.2",
+        "R47.3",
+        "R33",
+        "R33.1",
+        "R33.2",
         "R28",
         "R28.1",
         "R11.1",
@@ -3372,13 +4835,15 @@
     },
     "G": {
       "title": "Implementation Governance",
-      "count": 26,
-      "share": 19.7,
+      "count": 40,
+      "share": 20.8,
       "nodes": [
         "X1.a",
         "R6.3.a",
         "R5.2.a",
         "R7.3",
+        "R41",
+        "R41.1",
         "X7.a",
         "R20",
         "R20.1",
@@ -3399,6 +4864,18 @@
         "R29.1",
         "R29.3",
         "R30.1",
+        "R52",
+        "R52.1",
+        "R42",
+        "R42.1",
+        "R43",
+        "R43.1",
+        "R44",
+        "R44.1",
+        "R45",
+        "R45.1",
+        "R46",
+        "R46.1",
         "R28",
         "R28.1"
       ]
@@ -3406,7 +4883,7 @@
     "H": {
       "title": "Architecture Change Management",
       "count": 5,
-      "share": 3.8,
+      "share": 2.6,
       "nodes": [
         "R13.4",
         "R30.1",
@@ -3417,7 +4894,7 @@
     },
     "RM": {
       "title": "Requirements Management",
-      "count": 132,
+      "count": 192,
       "share": 100,
       "nodes": [
         "V1",
@@ -3426,6 +4903,7 @@
         "X1.a",
         "X1.b",
         "X5",
+        "X5.b",
         "X5.a",
         "R6.3",
         "R6.3.a",
@@ -3442,8 +4920,14 @@
         "R2.1",
         "R2.3",
         "R2.4",
+        "R35",
+        "R35.1",
+        "R36",
+        "R36.1",
+        "R36.2",
         "R3",
         "R3.5",
+        "R3.7",
         "R3.1",
         "R3.2",
         "R3.3",
@@ -3459,6 +4943,13 @@
         "R4.1.a",
         "C7",
         "C7.a",
+        "C7b",
+        "C7b.a",
+        "C7b.b",
+        "R37",
+        "R37.1",
+        "R38",
+        "R38.1",
         "R4.2",
         "R4.2.a",
         "R4.3",
@@ -3495,6 +4986,12 @@
         "R10.1.a",
         "R12.1",
         "R12.1.a",
+        "R39",
+        "R39.1",
+        "R40",
+        "R40.1",
+        "R41",
+        "R41.1",
         "X7",
         "X7.a",
         "P.cross",
@@ -3516,6 +5013,13 @@
         "R15",
         "R15.1",
         "R15.2",
+        "X8",
+        "X8.a",
+        "X9",
+        "X9.a",
+        "X10",
+        "X10.a",
+        "X10.b",
         "R16",
         "R16.1",
         "R17",
@@ -3546,6 +5050,39 @@
         "R30.1",
         "R31",
         "R31.1",
+        "R32",
+        "R32.1",
+        "R32.2",
+        "R48",
+        "R48.1",
+        "R49",
+        "R49.1",
+        "R50",
+        "R50.1",
+        "R51",
+        "R51.1",
+        "R52",
+        "R52.1",
+        "R47",
+        "R47.1",
+        "R47.2",
+        "R47.3",
+        "R33",
+        "R33.1",
+        "R33.2",
+        "R34",
+        "R34.1",
+        "R34.2",
+        "R42",
+        "R42.1",
+        "R43",
+        "R43.1",
+        "R44",
+        "R44.1",
+        "R45",
+        "R45.1",
+        "R46",
+        "R46.1",
         "R26",
         "R26.1",
         "R28",
@@ -3558,7 +5095,7 @@
   "useCases": {
     "UC1": {
       "title": "Plan and route the day",
-      "count": 22,
+      "count": 23,
       "nodes": [
         "R1",
         "R1.1",
@@ -3572,6 +5109,7 @@
         "R2.4",
         "R3",
         "R3.5",
+        "R3.7",
         "R3.1",
         "R3.2",
         "R3.3",
@@ -3640,12 +5178,13 @@
     },
     "FOUNDATION": {
       "title": "Identity, adapters and data, needed by both",
-      "count": 17,
+      "count": 16,
       "nodes": [
         "X1",
         "X1.a",
         "X1.b",
         "X5",
+        "X5.b",
         "X5.a",
         "R6.3",
         "R6.3.a",
@@ -3655,20 +5194,43 @@
         "X3.a",
         "R16",
         "R16.1",
-        "R17",
-        "R17.1",
         "R19",
         "R19.1"
       ]
     },
     "ASSURANCE": {
       "title": "Security, measurement, delivery and Run",
-      "count": 34,
+      "count": 92,
       "nodes": [
+        "R35",
+        "R35.1",
+        "R36",
+        "R36.1",
+        "R36.2",
+        "C7b",
+        "C7b.a",
+        "C7b.b",
+        "R37",
+        "R37.1",
+        "R38",
+        "R38.1",
+        "R39",
+        "R39.1",
+        "R40",
+        "R40.1",
+        "R41",
+        "R41.1",
         "X7",
         "X7.a",
         "X6",
         "X6.a",
+        "X8",
+        "X8.a",
+        "X9",
+        "X9.a",
+        "X10",
+        "X10.a",
+        "X10.b",
         "R20",
         "R20.1",
         "R21",
@@ -3693,6 +5255,39 @@
         "R30.1",
         "R31",
         "R31.1",
+        "R32",
+        "R32.1",
+        "R32.2",
+        "R48",
+        "R48.1",
+        "R49",
+        "R49.1",
+        "R50",
+        "R50.1",
+        "R51",
+        "R51.1",
+        "R52",
+        "R52.1",
+        "R47",
+        "R47.1",
+        "R47.2",
+        "R47.3",
+        "R33",
+        "R33.1",
+        "R33.2",
+        "R34",
+        "R34.1",
+        "R34.2",
+        "R42",
+        "R42.1",
+        "R43",
+        "R43.1",
+        "R44",
+        "R44.1",
+        "R45",
+        "R45.1",
+        "R46",
+        "R46.1",
         "R26",
         "R26.1",
         "R28",
@@ -3703,7 +5298,7 @@
     },
     "DEFERRED": {
       "title": "Excluded from version one by E2, and sold by the proposal",
-      "count": 11,
+      "count": 13,
       "nodes": [
         "R13",
         "R13.1",
@@ -3715,7 +5310,9 @@
         "R14.2",
         "R14.3",
         "R14.4",
-        "R14.5"
+        "R14.5",
+        "R17",
+        "R17.1"
       ]
     }
   },
@@ -3739,5 +5336,5 @@
   "nodeCoveragePct": 100,
   "phaseCoveragePct": 100,
   "sourceCoveragePct": 100,
-  "verdict": "PASS, coherence 100.0 percent, assertions 140 of 140 at 100.0 percent, ADM node 100.0, phase 100.0, source 100.0 percent"
+  "verdict": "PASS, coherence 100.0 percent, assertions 254 of 254 at 100.0 percent, ADM node 100.0, phase 100.0, source 100.0 percent"
 }

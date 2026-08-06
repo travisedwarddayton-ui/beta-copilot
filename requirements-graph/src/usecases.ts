@@ -40,7 +40,13 @@ const UC1_ROOTS = ["R1", "R2", "R3", "R10.2", "X4"];
 const UC2_ROOTS = ["R4.1", "C7", "R4.2", "R4.3", "R4.5", "R4.6", "R4.4", "R4.7",
                    "R5.3", "R5.1", "R5.2", "R15"];
 const SUPPORTING_ROOTS = ["R7", "R6", "R8.1", "R9", "R10.1", "R12.1"];
-const DEFERRED_ROOTS = ["R13", "R14"];
+// R17 joins the deferred set on the same logic that put it in the tree. It is
+// "Power BI extracts for MANAGEMENT ANALYTICS", and the manager dashboard is in
+// EXCLUDED: the base package does not carry it. So the consumer of this extract
+// is out of scope, which is why no node in the tree dependsOn R17 or R17.1.
+// It stays in the database because P8 and P10 do name it, and it stops being
+// counted, gated and costed inside version one.
+const DEFERRED_ROOTS = ["R13", "R14", "R17"];
 const FOUNDATION_ROOTS = ["X1", "X5", "X2", "R6.3", "R16", "R17", "R19", "X3"];
 
 const ancestry = (n: TreeNode): string[] => {
@@ -84,7 +90,25 @@ export function useCaseReport(): UseCaseReport {
   ) as Record<UseCase, number>;
 
   // A deferred requirement must not appear beneath a version one use case.
+  //
+  // The previous form of this check was `DEFERRED filtered by membership of
+  // UC1 u UC2 u SUPPORTING`, and it could never fire. useCaseOf() returns
+  // exactly one label and tests DEFERRED_ROOTS first, so the buckets are a
+  // partition and that intersection is empty by construction. The gate the
+  // document advertises has therefore never been capable of failing.
+  //
+  // The real leak is a dependency, not a membership: a version one node that
+  // cannot run until deferred scope exists. That is the condition which would
+  // silently pull the catalogue or the pre visit brief into the version one
+  // critical path, and it is checkable because dependsOn is declared.
   const v1 = new Set([...nodes.UC1, ...nodes.UC2, ...nodes.SUPPORTING]);
-  const leaks = nodes.DEFERRED.filter((id) => v1.has(id));
+  const deferred = new Set(nodes.DEFERRED);
+  const leaks: string[] = [];
+  for (const n of NODES) {
+    if (!v1.has(n.id)) continue;
+    for (const d of n.dependsOn ?? []) {
+      if (deferred.has(d)) leaks.push(`${n.id} depends on deferred ${d}`);
+    }
+  }
   return { counts, nodes, leaks };
 }

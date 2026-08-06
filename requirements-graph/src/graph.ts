@@ -34,7 +34,7 @@ import { LAYER_RULES, MODULE_BY_ID, MODULES } from "./modules.js";
 import { GATES } from "./gates.js";
 import { IMPL } from "./impl/index.js";
 import { ADM_TITLES, computeCoverage, type AdmPhase } from "./adm.js";
-import { useCaseReport } from "./usecases.js";
+import { useCaseOf, useCaseReport } from "./usecases.js";
 
 export interface TraceRow {
   order: number;
@@ -160,11 +160,32 @@ export function runGate(nodeIdStr: string): { findings: Finding[]; total: number
   return { findings, total: gate.length, passed };
 }
 
-export function buildGraph() {
+/**
+ * Which nodes a run executes.
+ *
+ * "all" is the whole tree and stays the default, because the gate has to prove
+ * the database is coherent end to end including the scope it is not building.
+ *
+ * "v1" is the version one set: everything except what E2 defers. It exists
+ * because the tree carries nine implemented leaves for the catalogue and the
+ * pre visit brief, and a run that reports on them alongside the two use cases
+ * cannot answer the only question that matters before the pilot, which is
+ * whether version one is coherent on its own.
+ */
+export type Scope = "all" | "v1";
+
+export function nodesInScope(scope: Scope): TreeNode[] {
+  if (scope === "all") return NODES;
+  return NODES.filter((n) => useCaseOf(n) !== "DEFERRED");
+}
+
+export function buildGraph(scope: Scope = "all") {
   let counter = 0;
   const g = new StateGraph(RunState);
+  const SCOPED = nodesInScope(scope);
+  const inScope = new Set(SCOPED.map((n) => n.id));
 
-  for (const n of NODES) {
+  for (const n of SCOPED) {
     g.addNode(nodeId(n.id), async (state: RunStateType) => {
       let assertions = 0, passed = 0;
       let findings: Finding[];
@@ -175,14 +196,14 @@ export function buildGraph() {
         findings = [...corr, ...gate.findings, ...checkEvidence(n)];
       } else {
         findings = [...checkParent(n), ...checkEvidence(n)];
-        for (const k of childrenOf(n.id)) {
+        for (const k of kidsOf(n.id)) {
           const kr = state.trace.find((t) => t.id === k.id);
           if (kr) { assertions += kr.assertions; passed += kr.passed; }
         }
       }
 
       // Roll up: a parent is coherent only if no descendant reported incoherent.
-      const kids = childrenOf(n.id).map((k) => k.id);
+      const kids = kidsOf(n.id).map((k) => k.id);
       const brokenKid = kids.some((k) => state.incoherent.includes(k));
       const selfBroken = findings.some((f) => f.severity === "fail");
       const coherent = !selfBroken && !brokenKid;
@@ -219,9 +240,10 @@ export function buildGraph() {
   }
 
   // --- tree edges: children roll up into their parent ----------------------
-  const parents = NODES.filter((n) => childrenOf(n.id).length > 0);
+  const kidsOf = (id: string) => childrenOf(id).filter((k) => inScope.has(k.id));
+  const parents = SCOPED.filter((n) => kidsOf(n.id).length > 0);
   for (const p of parents) {
-    const kids = childrenOf(p.id).map((k) => nodeId(k.id));
+    const kids = kidsOf(p.id).map((k) => nodeId(k.id));
     g.addEdge(kids as never, nodeId(p.id) as never);
   }
 
@@ -229,11 +251,11 @@ export function buildGraph() {
   // A requirement's children may not start until everything it dependsOn has
   // rolled up. Requirements with no dependency start from their phase's entry.
   const entryFor = (n: TreeNode): string[] => {
-    const kids = childrenOf(n.id);
+    const kids = kidsOf(n.id);
     return kids.length ? kids.map((k) => nodeId(k.id)) : [nodeId(n.id)];
   };
 
-  for (const n of NODES) {
+  for (const n of SCOPED) {
     if (n.kind !== "requirement") continue;
     const deps = n.dependsOn ?? [];
     const entries = entryFor(n);
@@ -325,8 +347,8 @@ export function buildGraph() {
   g.addNode("gate", async (state: RunStateType) => {
     const fails = state.findings.filter((f) => f.severity === "fail");
     const covered = new Set(state.executed);
-    const missed = NODES.filter((n) => !covered.has(n.id)).map((n) => n.id);
-    const leaves = NODES.filter(isLeaf);
+    const missed = SCOPED.filter((n) => !covered.has(n.id)).map((n) => n.id);
+    const leaves = SCOPED.filter(isLeaf);
     const coherentLeaves = leaves.filter((l) => !state.incoherent.includes(l.id)).length;
     const pct = ((coherentLeaves / leaves.length) * 100).toFixed(1);
     const leafRows = state.trace.filter((t) => t.kind === "function");

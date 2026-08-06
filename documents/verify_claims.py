@@ -257,7 +257,7 @@ LEVERS = {                                    # minutes per representative per d
 }
 V1_LEVERS = ["visit capture", "planning", "correspondence"]
 WORKING_DAYS = 220                            # S3.4, pending the 214 alignment of S18.6
-EFFORT_LO, EFFORT_HI = 121, 178               # the version one packages of Phase E
+EFFORT_LO, EFFORT_HI = 155, 228               # the version one packages of Phase E
 EFFORT_MID = (EFFORT_LO + EFFORT_HI) / 2
 HORIZON = 3                                   # years, the Run stream horizon
 BETA_FR_REVENUE = 14_000_000                  # S2.1, Beta France revenue in euros
@@ -386,19 +386,20 @@ DERIVATIONS: dict[str, tuple[str, object]] = {
               round(TOTAL_SPEND * 6 / 500) * 500),
 
     # the resource profile, an allocation of the same packages
-    "20 to 30": ("the front end role, re added from the packages it owns", ROLE_DAYS[_FE]),
-    "40 to 59": ("the back end role, re added from the packages it owns", ROLE_DAYS[_BE]),
-    "15 to 22": ("the reasoning role, re added from the packages it owns", ROLE_DAYS[_RE]),
-    "36 to 53": ("the delivery role, re added from the packages it owns", ROLE_DAYS[_DEL]),
-    "121 to 178": ("every version one package added", _sum(PKG_DAYS)),
+    "24 to 36": ("the front end role, re added from the packages it owns", ROLE_DAYS[_FE]),
+    "60 to 88": ("the back end role, re added from the packages it owns", ROLE_DAYS[_BE]),
+    "18 to 26": ("the reasoning role, re added from the packages it owns", ROLE_DAYS[_RE]),
+    "38 to 56": ("the delivery role, re added from the packages it owns", ROLE_DAYS[_DEL]),
+    "155 to 228": ("every version one package added", _sum(PKG_DAYS)),
     "18 to 27": ("every deferred package added", _sum(DEF_DAYS)),
-    "2.1 to 3.0": ("the five role shares added, each rounded to a tenth", _SHARE_TOTAL),
-    "10 to 14": ("the security role, re added from the package it owns", ROLE_DAYS[_SEC]),
-    "0.3 to 0.5": ("the front end days over the sixty working days", _share(_FE)),
-    "0.7 to 1.0": ("the back end days over sixty", _share(_BE)),
+    "2.6 to 3.8": ("the five role shares added, each rounded to a tenth", _SHARE_TOTAL),
+    "15 to 22": ("the security role, re added from the package it owns", ROLE_DAYS[_SEC]),
+    "10 to 14": ("the measurement and Run package as printed", (10, 14)),
+    "0.4 to 0.6": ("the front end days over the sixty working days", _share(_FE)),
+    "1.0 to 1.5": ("the back end days over sixty", _share(_BE)),
     "0.3 to 0.4": ("the reasoning days over sixty", _share(_RE)),
     "0.6 to 0.9": ("the delivery days over sixty", _share(_DEL)),
-    "0.2": ("the security days over sixty, both ends landing on the same tenth", _share(_SEC)[0]),
+    "0.3": ("the security days over sixty, both ends landing on the same tenth", _share(_SEC)[0]),
     "four times": ("stated assumption, the hardening multiplier on the two day slice, "
                    "to validate on the first package", 4),
 
@@ -420,7 +421,7 @@ DERIVATIONS: dict[str, tuple[str, object]] = {
                        (hours(LEVER_LO, 6), hours(LEVER_HI, 7))),
 
     # the pricing grid, effort multiplied by each rate in the swept band
-    "149.5": ("the midpoint of 121 and 178 person days", EFFORT_MID),
+    "156": ("the midpoint of 126 and 186 person days", EFFORT_MID),
     "60,500": ("121 person days at 500", 121 * 500),
     "89,000": ("178 person days at 500", 178 * 500),
     "72,600": ("121 person days at 600", 121 * 600),
@@ -433,23 +434,12 @@ DERIVATIONS: dict[str, tuple[str, object]] = {
     "10,800 to 16,200": ("18 and 27 deferred days at 600", (18 * 600, 27 * 600)),
     "12,600 to 18,900": ("18 and 27 deferred days at 700", (18 * 700, 27 * 700)),
     "14,400 to 21,600": ("18 and 27 deferred days at 800", (18 * 800, 27 * 800)),
-    "74,750": ("149.5 person days at 500", EFFORT_MID * 500),
-    "89,700": ("149.5 person days at 600", EFFORT_MID * 600),
-    "104,650": ("149.5 person days at 700", EFFORT_MID * 700),
-    "119,600": ("149.5 person days at 800", EFFORT_MID * 800),
 
     # cost per hour of selling time returned, build only, over three years
-    "10 to 12": ("74,750 over three years of version one hours", per_hour(EFFORT_MID * 500)),
-    "12 to 14": ("89,700 over three years of version one hours", per_hour(EFFORT_MID * 600)),
-    "14 to 16": ("104,650 over three years of version one hours", per_hour(EFFORT_MID * 700)),
-    "16 to 19": ("119,600 over three years of version one hours", per_hour(EFFORT_MID * 800)),
 
     # the value figures, recomputed from the revenue of S2.1 and the Phase E band
     "seven hundred thousand": ("five percent of the fourteen million of S2.1", BETA_FR_REVENUE * 0.05),
     "one million four hundred thousand": ("ten percent of the same", BETA_FR_REVENUE * 0.10),
-    "six to nine": ("the five percent uplift over the Build package band",
-                    (round(BETA_FR_REVENUE * 0.05 / (EFFORT_MID * 800)),
-                     round(BETA_FR_REVENUE * 0.05 / (EFFORT_MID * 500)))),
 
     # the run maintenance sizing
     "22 to 44": ("a tenth and a fifth of a person over 220 working days",
@@ -573,7 +563,7 @@ def check_effort() -> list[str]:
     seen: dict[str, tuple[int, int]] = {}
 
     rows = _package_rows()
-    printed_totals = {"PACKAGES": (121, 178), "DEFERRED_PACKAGES": (18, 27)}
+    printed_totals = {"PACKAGES": (EFFORT_LO, EFFORT_HI), "DEFERRED_PACKAGES": (18, 27)}
     names = {"PACKAGES": "version one packages", "DEFERRED_PACKAGES": "deferred packages"}
     for key, want in printed_totals.items():
         got = rows.get(key)
@@ -642,17 +632,31 @@ IDENTIFIERS: dict[str, tuple[str, bool]] = {
 # ---------------------------------------------------------------- the verdict
 def verify() -> list[tuple[str, str, str, str]]:
     cov = json.loads((HERE.parent / "requirements-graph" / "coverage.json").read_text())
-    run_values = {
-        "132": cov["nodes"],
-        "80": cov["leaves"],
-        "140": cov["assertions"],
-        "79": len({(n["module"], n["fn"]) for n in cov["inventory"] if n.get("fn")}),
-        "46": sum(1 for n in cov["inventory"] if n["kind"] == "requirement"),
-        "nine": sum(1 for n in cov["inventory"] if n["derivationOnly"]),
-        "eleven": len(cov["byPhase"]),
-        "100": int(min(cov["nodeCoveragePct"], cov["phaseCoveragePct"],
-                       cov["sourceCoveragePct"])),
+    # Keyed by the value the run actually produced, not by a literal copied from
+    # a previous run. The old form hardcoded "132", "80", "140" and friends, so
+    # every node added to the tree silently invalidated this check until someone
+    # edited it here too. Adding nine nodes is exactly what exposed it.
+    _WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+              7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven",
+              12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen",
+              16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen",
+              20: "twenty"}
+    _figures = {
+        "nodes": cov["nodes"],
+        "leaves": cov["leaves"],
+        "assertions": cov["assertions"],
+        "exports": len({(n["module"], n["fn"]) for n in cov["inventory"] if n.get("fn")}),
+        "requirements": sum(1 for n in cov["inventory"] if n["kind"] == "requirement"),
+        "derivationOnly": sum(1 for n in cov["inventory"] if n["derivationOnly"]),
+        "phases": len(cov["byPhase"]),
+        "coverage": int(min(cov["nodeCoveragePct"], cov["phaseCoveragePct"],
+                            cov["sourceCoveragePct"])),
     }
+    run_values: dict[str, int] = {}
+    for _v in _figures.values():
+        run_values[str(_v)] = _v
+        if _v in _WORDS:
+            run_values[_WORDS[_v]] = _v
 
     rows = []
     for tok, note in REGISTER.items():

@@ -102,6 +102,8 @@ export const NODES: TreeNode[] = [
   R("X5", "One adapter per source, sample data plus a real wiring stub", "boot", "P.boot",
     ["S11.5"], ["X1"],
     "S11.5 requires the product stay demonstrable with any live system down, which is what keeps phase zero alive while data access is gated."),
+  F("X5.b", "Refuse sample data for pilot use, because the pilot runs on real data", "boot", "X5",
+    "adapters/registry", "assertPilotUsesLiveData", "T8-security", ["S11.5"]),
   F("X5.a", "Open the adapter set in sample or live mode", "boot", "X5",
     "adapters/registry", "openAdapters", "T8-security", ["S11.5"]),
 
@@ -145,10 +147,30 @@ export const NODES: TreeNode[] = [
     "bff/plan", "generatePlan", "T4-planning", [],
     "R1 through R3 produce a plan; something has to own generating and storing it. The key makes a repeat run return the same plan rather than a second one."),
 
+  R("R35", "The representative modifies the plan: refuse a stop, move an appointment, add one", "morning", "P.morning",
+    ["S6.1.1"], ["R2"]),
+  F("R35.1", "Apply a refuse, a move or an add, refusing an edit that names no stop in the plan", "morning", "R35",
+    "pwa/plan", "applyPlanEdit", "T4-planning", ["S6.1.1"]),
+
+  R("R36", "A stop the customer fixed is not reorderable, and the tour is closed", "morning", "P.morning",
+    [], ["R2"],
+    "WK:217 gives the two reasons a real day looked inefficient: was the customer free and did he " +
+    "accept a meeting, and the representative has to get back home. A stop carries no time, so a fixed " +
+    "appointment is as reorderable as a cold call, and the optimiser returns the cheapest OPEN path so " +
+    "the return leg is never costed on a day WK:214 says can end two hours from base."),
+  F("R36.1", "Refuse an order that moved a stop the customer fixed", "morning", "R36",
+    "planner/sequence", "assertFixedStopsHeld", "T4-planning", [],
+    "Derived from WK:217. A route that moves a committed appointment is overridden once and not read again."),
+  F("R36.2", "Cost the tour closed, so the leg back to base is counted", "morning", "R36",
+    "planner/sequence", "tourCost", "T4-planning", [],
+    "Derived from WK:214. An open path understates a distant tour by the whole return leg."),
+
   R("R3", "Injection: convert free capacity into qualified prospect visits", "morning", "P.morning",
     ["E1", "S6.1.4"], ["R2"]),
-  F("R3.5", "Load the prospect universe from COFAQ and the business registry, deduplicated against the book", "morning", "R3",
-    "prospection/engine", "loadProspectUniverse", "T4-planning", ["P6", "S9.2", "S9.3"]),
+  F("R3.5", "Load the prospect universe from COFAQ and the business registry, deduplicated within the list", "morning", "R3",
+    "prospection/engine", "loadProspectUniverse", "T4-planning", ["P6", "S9.2"]),
+  F("R3.7", "Deduplicate against the client book, so an existing customer is never offered as a prospect", "morning", "R3",
+    "prospection/engine", "dedupeAgainstBook", "T4-planning", ["S9.3"]),
   F("R3.1", "Rank prospects by segment priority and distance to the active route", "morning", "R3",
     "planner/inject", "rankProspects", "T4-planning", ["E1", "S6.1.4"]),
   F("R3.2", "Attach the reason to each injection: segment, distance, known signal", "morning", "R3",
@@ -188,6 +210,23 @@ export const NODES: TreeNode[] = [
     ["S6.4.2"], ["R4.1"]),
   F("C7.a", "Reduce a turn event: idle, listening, thinking, speaking, confirm", "visit", "C7",
     "voice/machine", "reduceTurn", "T6-voice", ["S6.4.2"]),
+
+  R("C7b", "The voice interaction contract around the turn machine", "visit", "P.visit",
+    ["S6.4.2"], ["C7"]),
+  F("C7b.a", "Refuse a wake word, and require barge in, echo cancellation and pre cached prompts", "visit", "C7b",
+    "voice/machine", "assertVoiceContract", "T6-voice", ["S6.4.2"]),
+  F("C7b.b", "Shorten end of speech on a complete phrase and hold it on an incomplete one", "visit", "C7b",
+    "voice/machine", "endOfSpeechMs", "T6-voice", ["S6.4.2"]),
+
+  R("R37", "Text is the fallback where noise defeats voice", "visit", "P.visit",
+    ["S11.3"], ["C7"]),
+  F("R37.1", "Select text over voice above the noise floor, or when voice is unavailable", "visit", "R37",
+    "voice/capture", "selectInputMode", "T6-voice", ["S11.3"]),
+
+  R("R38", "A debrief is recorded against a client or a prospect", "visit", "P.visit",
+    ["S6.2.1"], ["R4.1"]),
+  F("R38.1", "Refuse a capture that names no client or prospect, and mark whether it is groundable", "visit", "R38",
+    "voice/capture", "startCaptureFor", "T6-voice", ["S6.2.1"]),
 
   R("R4.2", "Transcription is real and streams", "visit", "P.visit",
     ["S6.2.1"], ["C7"]),
@@ -279,6 +318,21 @@ export const NODES: TreeNode[] = [
   F("R12.1.a", "Fall back to a follow up task so nothing is lost", "followup", "R12.1",
     "graph/action", "fallbackToTask", "T6-voice", ["S6.4.1"]),
 
+  R("R39", "The recipient lock, so a demonstration never reaches a real customer", "followup", "P.followup",
+    ["S15.2"], ["R7"]),
+  F("R39.1", "Redirect any approved payload to the locked demonstration address while the lock is on", "followup", "R39",
+    "outbound/service-memo", "applyRecipientLock", "T1-approval", ["S15.2"]),
+
+  R("R40", "Message to the manager, the sixth guided voice action", "followup", "P.followup",
+    ["S6.4.1"], ["R7"]),
+  F("R40.1", "Refuse an unapproved, empty or unaddressed message to the manager", "followup", "R40",
+    "outbound/service-memo", "messageToManager", "T1-approval", ["S6.4.1"]),
+
+  R("R41", "Credentials live server side only, so the browser holds none", "followup", "P.followup",
+    ["S11.6"], ["R7"]),
+  F("R41.1", "Refuse a client bundle carrying a secret, token or key", "followup", "R41",
+    "ops/security", "assertNoClientCredential", "T8-security", ["S11.6"]),
+
   R("X7", "Append only audit of every external action", "followup", "P.followup",
     ["S11.6", "S14.1"], ["R12.1"],
     "S11.6 makes the gate absolute and S14.1 promises audit trails to the IT director. An absolute gate with no record is not evidence of anything."),
@@ -340,6 +394,23 @@ export const NODES: TreeNode[] = [
     "bff/notes", "fallbackToSharePoint", "T2-contract", ["P8", "P11"]),
 
   // ============================================ the rest of the Beta estate
+
+  R("X8", "Graph application registration declares least privilege, and no send scope", "boot", "P.boot",
+    ["S14.1", "P9"], ["X1"]),
+  F("X8.a", "Refuse a scope beyond the declaration, and refuse Mail.Send by name", "boot", "X8",
+    "bff/auth", "assertLeastPrivilege", "T8-security", ["S14.1"]),
+
+  R("X9", "Conditional Access satisfied before a session is issued", "boot", "P.boot",
+    ["S14.1"], ["X1"]),
+  F("X9.a", "Refuse a session failing multi factor or device and application control", "boot", "X9",
+    "bff/auth", "requireConditionalAccess", "T8-security", ["S14.1"]),
+
+  R("X10", "Offboarding ends access, and a later read fails rather than returning nothing", "boot", "P.boot",
+    ["S14.1"], ["X1"]),
+  F("X10.a", "Revoke every live token on departure", "boot", "X10",
+    "bff/auth", "offboard", "T8-security", ["S14.1"]),
+  F("X10.b", "Refuse a read for a departed representative, rather than returning nothing", "boot", "X10",
+    "bff/auth", "assertActive", "T8-security", ["S14.1"]),
 
   R("R16", "Entra ID single sign on with multi factor authentication", "boot", "P.boot",
     ["P8", "P9"], ["X1"]),
@@ -419,6 +490,121 @@ export const NODES: TreeNode[] = [
     ["P4", "P14", "P15"], ["R30"]),
   F("R31.1", "Size a subsidiary profile, including the cockpit only case for agent based markets", "cross", "R31",
     "ops/run", "subsidiaryProfile", "T7-load", ["P14"]),
+
+  R("R32", "Version one ships as one self contained image on Docker compatible infrastructure", "cross", "P.cross",
+    [], ["R20"],
+    "No source names a runtime. The vision clause 'ships as containers, so it installs in the next " +
+    "subsidiary, and on any infrastructure that runs them, without a rebuild' is the commitment, and " +
+    "P14 prices the Run per subsidiary, which is only deliverable if installation is a deployment " +
+    "rather than a procurement. Derived, and the one clause the document previously recorded as " +
+    "carrying no node."),
+  F("R32.1", "Refuse an image that depends on a managed service or more than one volume", "cross", "R32",
+    "ops/packaging", "assertSelfContained", "T8-security", [],
+    "Derived from the portability clause: a managed dependency makes the next subsidiary a purchase."),
+  F("R32.2", "Refuse a hostname, region or tenant baked into the image", "cross", "R32",
+    "ops/packaging", "assertNoEmbeddedPlacement", "T8-security", [],
+    "Derived. Configuration through environment is what makes the hosting choice a redeploy."),
+
+  R("R48", "Canonical objects are declared, and a new one needs a data contracts delta", "boot", "P.boot",
+    ["S13.1", "S13.2"], ["X5"]),
+  F("R48.1", "Refuse an object outside the canonical set, and a Client missing a declared field", "boot", "R48",
+    "adapters/registry", "assertCanonicalObject", "T2-contract", ["S13.2"]),
+
+  R("R49", "An adapter fails in a declared way: bounded retry, permanent faults surfaced", "boot", "P.boot",
+    ["S11.5", "S13.1"], ["X5"],
+    "Derived. An adapter reaches a system we do not own, so it fails; retrying a refusal only delays " +
+    "the truth, and an unbounded retry turns one slow source into a stalled morning."),
+  F("R49.1", "Retry a transient fault to the bound, surface a permanent one at once", "boot", "R49",
+    "adapters/registry", "callAdapterWithRetry", "T2-contract", ["S11.5"]),
+
+  R("R50", "The stores carry a version, and a mismatch is refused rather than migrated silently", "cross", "P.cross",
+    [], ["R33"],
+    "Derived from the store discipline. The stores travel inside the image, so their schema travels " +
+    "with it. A silent migration on the ledger is an edit to evidence."),
+  F("R50.1", "Refuse a store newer than the build, and refuse an implicit migration", "cross", "R50",
+    "ops/stores", "assertStoreVersion", "T8-security", [],
+    "Derived. A store newer than the code is a rollback in progress and its rows may not be readable; " +
+    "a store older than the code needs a migration, and doing that implicitly on the ledger edits " +
+    "evidence. Both are refused so the operator decides."),
+
+  R("R51", "A backup exists and its restore has been verified", "cross", "P.cross",
+    [], ["R50"],
+    "Derived. R26 returns the data at contract end, which is reversibility rather than operations. A " +
+    "backup whose restore has never been exercised is a belief."),
+  F("R51.1", "Refuse a backup omitting a store, or one with no verified restore", "cross", "R51",
+    "ops/stores", "assertBackupUsable", "T7-load", [],
+    "Derived. Three stores means a backup covering two is a backup that loses state, and a restore " +
+    "that has never been exercised is an assumption rather than a capability."),
+
+  R("R52", "Secrets arrive from the platform at start up, never inline in configuration", "cross", "P.cross",
+    ["S14.2", "S12.6"], ["R41"]),
+  F("R52.1", "Refuse a literal secret in configuration", "cross", "R52",
+    "ops/security", "assertSecretsFromEnvironment", "T8-security", ["S14.2", "S12.6"]),
+
+  R("R47", "The artefacts a deployment needs actually exist", "cross", "P.cross",
+    [], ["R32"],
+    "R32 asserts properties of an image specification, which is an object a test builds. That proves " +
+    "the rule and not the artefact. Until a Dockerfile and a compose file exist, the portability clause " +
+    "of the vision is a design position rather than a deployable product, and nothing in the gate " +
+    "could tell the two apart."),
+  F("R47.1", "Refuse a container definition with no base, copy, start command or volume", "cross", "R47",
+    "ops/packaging", "assertImageDefinition", "T8-security", [],
+    "Derived. Each of the four is load bearing for the single image of Phase C."),
+  F("R47.2", "Refuse a compose file that declares no volume or exposes no port", "cross", "R47",
+    "ops/packaging", "assertComposeBringsUpTheStack", "T8-security", [],
+    "Derived from the claim that one compose file is a running system."),
+  F("R47.3", "Report readiness per store, never as a bare boolean", "cross", "R47",
+    "ops/packaging", "readiness", "T7-load", [],
+    "Derived. One boolean cannot say which of the three stores failed."),
+
+  R("R33", "Three stores, one rule each, so the analytical layer is rebuildable", "cross", "P.cross",
+    [], ["R32"],
+    "Derived from the store discipline of the platform this build starts from. Evidence lives in the " +
+    "ledger, recomputable state in the analytical store, bytes in object storage and never " +
+    "authoritative. It is what makes R26 reversibility a copy rather than a project."),
+  F("R33.1", "Route every write by determinism and cost, refusing a misplaced one", "cross", "R33",
+    "ops/stores", "routeWrite", "T8-security", [],
+    "Derived. Non deterministic or paid for is evidence; deterministic and recomputable is not."),
+  F("R33.2", "Refuse analytical state that cannot be rebuilt from the ledger", "cross", "R33",
+    "ops/stores", "assertRebuildable", "T8-security", [],
+    "Derived. Losing the analytical store must cost a rebuild, not the record."),
+
+  R("R34", "Entity extraction resident in the image, windowed and argument driven", "visit", "P.visit",
+    ["S6.2.1"], ["R4.2"],
+    "Derived. S6.2.1 requires the transcript to be structured into the locked note; extraction on the " +
+    "box narrows what crosses the boundary at all and gives the grounding gate a local candidate."),
+  F("R34.1", "Window long text with overlap and map spans back to absolute offsets", "visit", "R34",
+    "graph/ner", "windowText", "T3-grounding", [],
+    "Derived from a known silent failure: past its limit the extractor keeps the prefix and returns " +
+    "nothing from the rest, which reaches a client note as a plausible omission."),
+  F("R34.2", "Refuse a label set that would require a retrain rather than an argument", "visit", "R34",
+    "graph/ner", "assertLabelsAreArguments", "T3-grounding", [],
+    "Derived. A tenant vocabulary change must be an inference argument, never a retrain."),
+
+  R("R42", "Intellectual property: a perpetual licence to Beta, generic components retained", "cross", "P.cross",
+    ["P15"], ["R28"]),
+  F("R42.1", "Refuse a position where full payment grants no perpetual licence, or the components are not retained", "cross", "R42",
+    "ops/compliance", "assertLicencePosition", "T7-load", ["P15"]),
+
+  R("R43", "Data posture: minimised, no audio kept, every transfer documented, hosted in the Union", "cross", "P.cross",
+    ["S14.3", "S12.2"], ["R24"]),
+  F("R43.1", "Refuse retained audio, personal data in prospection, an undocumented transfer or a host outside the Union", "cross", "R43",
+    "ops/compliance", "assertDataPosture", "T8-security", ["S14.3", "S12.2"]),
+
+  R("R44", "The sponsor's personal number never reaches a public artefact", "cross", "P.cross",
+    ["S14.2"], ["R20"]),
+  F("R44.1", "Scan the bundle, client code and committed files, and refuse the number in any of them", "cross", "R44",
+    "ops/compliance", "assertNoSponsorNumber", "T8-security", ["S14.2"]),
+
+  R("R45", "Three support commitments, and they are not the same commitment", "cross", "P.cross",
+    ["P14", "P15", "P9"], ["R31"]),
+  F("R45.1", "Refuse a response beyond twenty four business hours, a warranty under three months, or a delayed security fix", "cross", "R45",
+    "ops/compliance", "assertSupportCommitments", "T7-load", ["P14", "P15", "P9"]),
+
+  R("R46", "The European stack meets the voice contract latency budget before cutover", "cross", "P.cross",
+    ["S18.5"], ["R43"]),
+  F("R46.1", "Refuse a budget proven on the demonstration stack, or a measurement over budget", "cross", "R46",
+    "ops/compliance", "assertLatencyBudget", "T6-voice", ["S18.5"]),
 
   R("R26", "Reversibility: data returned in open formats at contract end", "cross", "P.cross",
     ["P9", "P15"], ["R31"]),

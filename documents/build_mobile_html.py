@@ -47,7 +47,7 @@ doc = re.sub(r'(<div class="gviz"><div class="scroll">.*?</svg>)', r"\1</div>", 
 
 # Contents, built from the phase headings that are already in the document.
 toc = []
-for i, m in enumerate(re.finditer(r'<h2>(.*?)</h2>', doc, re.S)):
+for i, m in enumerate(re.finditer(r'<h2[^>]*>(.*?)</h2>', doc, re.S)):
     label = re.sub(r"<[^>]+>", " ", m.group(1))
     label = " ".join(label.split())
     toc.append((f"s{i}", label))
@@ -60,7 +60,7 @@ def anchor(m: re.Match[str]) -> str:
     return f'<h2 id="s{n}">{m.group(1)}</h2>'
 
 
-doc = re.sub(r"<h2>(.*?)</h2>", anchor, doc, flags=re.S)
+doc = re.sub(r"<h2[^>]*>(.*?)</h2>", anchor, doc, flags=re.S)
 nav = "".join(f'<a href="#{i}">{lab}</a>' for i, lab in toc)
 
 CSS = """

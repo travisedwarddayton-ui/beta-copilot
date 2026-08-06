@@ -69,6 +69,68 @@ export const GATES: Record<string, Assertion[]> = {
       throws(() => I.onBehalfOf("u", "Mail.Send"), "Mail.Send was granted");
     }},
   ],
+  "X8.a": [
+    { name: "Mail.Send is refused by name", clause: "S14.1", run: () => {
+      throws(() => I.assertLeastPrivilege(["User.Read", "Mail.Send"]), "a send scope was accepted");
+    }},
+    { name: "a scope beyond the declaration is refused", clause: "S14.1", run: () => {
+      throws(() => I.assertLeastPrivilege(["Directory.ReadWrite.All"]), "an excess scope was accepted");
+    }},
+    { name: "the declared set is accepted whole", clause: "S14.1", run: () => {
+      const got = I.assertLeastPrivilege([...I.DECLARED_SCOPES]);
+      ok(got.length === I.DECLARED_SCOPES.length, "the declared set was refused");
+    }},
+  ],
+  "X9.a": [
+    { name: "a session without multi factor is refused", clause: "S14.1", run: () => {
+      throws(() => I.requireConditionalAccess({ mfa: false, compliantDevice: true,
+        managedApp: true, location: "FR" }), "an unauthenticated session was issued");
+    }},
+    { name: "neither a compliant device nor a managed application is refused", clause: "S14.1", run: () => {
+      throws(() => I.requireConditionalAccess({ mfa: true, compliantDevice: false,
+        managedApp: false, location: "FR" }), "an unmanaged client was issued a session");
+    }},
+    { name: "a managed application on an uncompliant device passes", clause: "S14.1", run: () => {
+      const ctx = I.requireConditionalAccess({ mfa: true, compliantDevice: false,
+        managedApp: true, location: "FR" });
+      ok(ctx.mfa, "the context was lost");
+    }},
+  ],
+  "X10.a": [
+    { name: "offboarding revokes every live token", clause: "S14.1", run: () => {
+      const out = I.offboard("rep-gone", ["t1", "t2"]);
+      eq(out.tokensRevoked, 2, "tokens were not revoked");
+    }},
+    { name: "offboarding with no representative is refused", clause: "S14.1", run: () => {
+      throws(() => I.offboard("", []), "an unattributed revocation was accepted");
+    }},
+  ],
+  "X10.b": [
+    { name: "a read after offboarding fails rather than returning nothing", clause: "S14.1", run: () => {
+      I.offboard("rep-left", []);
+      throws(() => I.assertActive("rep-left"), "a departed representative still had access");
+    }},
+    { name: "an empty result is not how revocation is signalled", clause: "S14.1", run: () => {
+      I.offboard("rep-quiet", []);
+      let threw = false;
+      try { I.assertActive("rep-quiet"); } catch { threw = true; }
+      ok(threw, "revocation returned rather than refused, which reads as no data");
+    }},
+    { name: "a serving representative is unaffected", clause: "S14.1", run: () => {
+      eq(I.assertActive("rep-1"), "rep-1", "an active representative was refused");
+    }},
+  ],
+  "X5.b": [
+    { name: "the pilot refuses sample data", clause: "S11.5", run: () => {
+      throws(() => I.assertPilotUsesLiveData("sample", "pilot"), "the pilot ran on sample data");
+    }},
+    { name: "a demonstration may use sample data", clause: "S11.5", run: () => {
+      ok(I.assertPilotUsesLiveData("sample", "demo") === true, "a demonstration was refused");
+    }},
+    { name: "the pilot on live data passes", clause: "S11.5", run: () => {
+      ok(I.assertPilotUsesLiveData("live", "pilot") === true, "a live pilot was refused");
+    }},
+  ],
   "X5.a": [
     { name: "opens every declared source", clause: "S11.5", run: () => {
       const s = I.openAdapters("sample");
@@ -194,6 +256,69 @@ export const GATES: Record<string, Assertion[]> = {
       ok(a.planKey !== b.planKey, "plan key ignored the book snapshot");
     }},
   ],
+  "R35.1": [
+    { name: "a refused stop leaves the day", clause: "S6.1.1", run: () => {
+      const plan = [{ id: "a", dwellMinutes: 30 }, { id: "b", dwellMinutes: 30 }];
+      eq(I.applyPlanEdit(plan, { kind: "refuse", stopId: "a" }).map((s) => s.id), ["b"], "refuse");
+    }},
+    { name: "a moved appointment lands where it was put", clause: "S6.1.1", run: () => {
+      const plan = [{ id: "a", dwellMinutes: 30 }, { id: "b", dwellMinutes: 30 }, { id: "c", dwellMinutes: 30 }];
+      eq(I.applyPlanEdit(plan, { kind: "move", stopId: "c", toIndex: 0 }).map((s) => s.id),
+         ["c", "a", "b"], "move");
+    }},
+    { name: "a stop can be added", clause: "S6.1.1", run: () => {
+      const plan = [{ id: "a", dwellMinutes: 30 }];
+      eq(I.applyPlanEdit(plan, { kind: "add", stop: { id: "z", dwellMinutes: 15 } }).length, 2, "add");
+    }},
+    { name: "an edit naming no stop in the plan is refused", clause: "S6.1.1", run: () => {
+      throws(() => I.applyPlanEdit([{ id: "a", dwellMinutes: 30 }], { kind: "refuse", stopId: "ghost" }),
+        "an edit to a stop that is not there was accepted");
+    }},
+    { name: "adding a stop already in the plan is refused", clause: "S6.1.1", run: () => {
+      throws(() => I.applyPlanEdit([{ id: "a", dwellMinutes: 30 }],
+        { kind: "add", stop: { id: "a", dwellMinutes: 10 } }), "a duplicate stop was added");
+    }},
+  ],
+  "R36.1": [
+    { name: "an order that moved a fixed appointment is refused", clause: "derived, WK:217", run: () => {
+      const before = [{ id: "fix", fixedAt: "10:00", dwellMinutes: 45 }, { id: "cold", dwellMinutes: 30 }];
+      throws(() => I.assertFixedStopsHeld(before, [before[1]!, before[0]!]),
+        "the optimiser moved a stop the customer fixed");
+    }},
+    { name: "reordering the discretionary stops around a fixed one is allowed", clause: "derived, WK:217", run: () => {
+      const before = [{ id: "fix", fixedAt: "10:00", dwellMinutes: 45 },
+                      { id: "a", dwellMinutes: 30 }, { id: "b", dwellMinutes: 30 }];
+      const after = [before[0]!, before[2]!, before[1]!];
+      ok(I.assertFixedStopsHeld(before, after).length === 3, "a legal reorder was refused");
+    }},
+  ],
+  "R36.2": [
+    { name: "a closed tour costs the leg back to base", clause: "derived, WK:214", run: () => {
+      const m = [[0, 10, 20], [10, 0, 15], [20, 15, 0]];
+      const open = I.tourCost(m, [0, 1, 2], false);
+      const closed = I.tourCost(m, [0, 1, 2], true);
+      ok(closed > open, "the return leg was not costed");
+      eq(closed - open, 20, "the return leg cost the wrong amount");
+    }},
+    { name: "an empty tour is refused rather than costed at zero", clause: "derived", run: () => {
+      throws(() => I.tourCost([[0]], [], true), "an empty tour returned a cost");
+    }},
+  ],
+  "R3.7": [
+    { name: "a prospect already in the book by id is dropped", clause: "S9.3", run: () => {
+      const out = I.dedupeAgainstBook([{ id: "p1" }, { id: "p2" }], [{ id: "p1" }]);
+      eq(out.map((p) => p.id), ["p2"], "an existing customer was offered as a prospect");
+    }},
+    { name: "a prospect matching a client by name is dropped", clause: "S9.3", run: () => {
+      const out = I.dedupeAgainstBook([{ id: "x", name: " Garage Dupont " }],
+                                      [{ id: "acc-9", name: "garage dupont" }]);
+      eq(out.length, 0, "a known reseller was not recognised as a client");
+    }},
+    { name: "a genuine prospect survives", clause: "S9.3", run: () => {
+      const out = I.dedupeAgainstBook([{ id: "new", name: "Atelier Neuf" }], [{ id: "a", name: "Other" }]);
+      eq(out.length, 1, "a genuine prospect was dropped");
+    }},
+  ],
   "R3.5": [
     { name: "loads the region and deduplicates", clause: "S9.3", run: () => {
       const all = [
@@ -309,6 +434,68 @@ export const GATES: Record<string, Assertion[]> = {
     { name: "the silence windows are the named constants", clause: "S6.4.2", run: () => {
       eq(I.SILENCE_COMPLETE_MS, 800, "complete phrase window");
       eq(I.SILENCE_INCOMPLETE_MS, 1500, "incomplete phrase window");
+    }},
+  ],
+  "C7b.a": [
+    { name: "a wake word is refused", clause: "S6.4.2", run: () => {
+      throws(() => I.assertVoiceContract({ wakeWord: true, bargeIn: true,
+        echoCancellation: true, preCachedPrompts: ["ok"] }), "a wake word was accepted");
+    }},
+    { name: "no barge in is refused", clause: "S6.4.2", run: () => {
+      throws(() => I.assertVoiceContract({ wakeWord: false, bargeIn: false,
+        echoCancellation: true, preCachedPrompts: ["ok"] }), "barge in was optional");
+    }},
+    { name: "no echo cancellation is refused", clause: "S6.4.2", run: () => {
+      throws(() => I.assertVoiceContract({ wakeWord: false, bargeIn: true,
+        echoCancellation: false, preCachedPrompts: ["ok"] }), "echo cancellation was optional");
+    }},
+    { name: "no pre cached prompt is refused, because it costs a round trip", clause: "S6.4.2", run: () => {
+      throws(() => I.assertVoiceContract({ wakeWord: false, bargeIn: true,
+        echoCancellation: true, preCachedPrompts: [] }), "a round trip was accepted on a fixed prompt");
+    }},
+    { name: "the contract as specified passes", clause: "S6.4.2", run: () => {
+      const c = I.assertVoiceContract({ wakeWord: false, bargeIn: true,
+        echoCancellation: true, preCachedPrompts: ["Je vous ecoute"] });
+      ok(c.bargeIn, "the contract was lost");
+    }},
+  ],
+  "C7b.b": [
+    { name: "a complete phrase ends speech at eight tenths of a second", clause: "S6.4.2", run: () => {
+      eq(I.endOfSpeechMs(true), I.SILENCE_COMPLETE_MS, "a complete phrase held the long threshold");
+    }},
+    { name: "an incomplete phrase holds one and a half seconds", clause: "S6.4.2", run: () => {
+      eq(I.endOfSpeechMs(false), I.SILENCE_INCOMPLETE_MS, "an incomplete phrase was cut off");
+    }},
+    { name: "the short threshold is genuinely shorter", clause: "S6.4.2", run: () => {
+      ok(I.endOfSpeechMs(true) < I.endOfSpeechMs(false), "the adaptation goes the wrong way");
+    }},
+  ],
+  "R37.1": [
+    { name: "a noisy cab falls back to text", clause: "S11.3", run: () => {
+      eq(I.selectInputMode(80, true), "text", "voice was kept in noise that defeats it");
+    }},
+    { name: "a quiet cab stays on voice, the primary input", clause: "S11.3", run: () => {
+      eq(I.selectInputMode(45, true), "voice", "voice was not the primary input");
+    }},
+    { name: "voice unavailable always falls back to text", clause: "S11.3", run: () => {
+      eq(I.selectInputMode(20, false), "text", "an unavailable input was selected");
+    }},
+  ],
+  "R38.1": [
+    { name: "a capture naming no target is refused", clause: "S6.2.1", run: () => {
+      throws(() => I.startCaptureFor({ kind: "client", id: "" }, "v1"),
+        "a debrief was recorded against nothing");
+    }},
+    { name: "a client debrief is groundable on the book", clause: "S6.2.1", run: () => {
+      ok(I.startCaptureFor({ kind: "client", id: "acc-1" }, "v1").groundable,
+        "a client debrief was not marked groundable");
+    }},
+    { name: "a prospect debrief is not groundable on the book", clause: "S6.2.1", run: () => {
+      ok(!I.startCaptureFor({ kind: "prospect", id: "p-1" }, "v1").groundable,
+        "a prospect was treated as groundable on the client book");
+    }},
+    { name: "a capture with no visit is refused", clause: "S6.2.1", run: () => {
+      throws(() => I.startCaptureFor({ kind: "client", id: "acc-1" }, ""), "a capture had no visit");
     }},
   ],
   "R4.2.a": [
@@ -519,6 +706,51 @@ export const GATES: Record<string, Assertion[]> = {
       const e = I.fallbackToTask("quelque chose d'obscur");
       eq(e.intent, "task", "fallback intent");
       ok(e.body.includes("obscur"), "the original request was lost");
+    }},
+  ],
+  "R39.1": [
+    { name: "a real recipient is redirected to the demonstration address", clause: "S15.2", run: () => {
+      const out = I.applyRecipientLock({ to: "client@reel.fr", subject: "s", approvalId: "apr:1" },
+        { locked: true, demonstrationAddress: "demo@bartholdi.eu" });
+      eq(out.to, "demo@bartholdi.eu", "a demonstration reached a real customer");
+    }},
+    { name: "an unapproved payload is refused before the lock is even considered", clause: "S15.1", run: () => {
+      throws(() => I.applyRecipientLock({ to: "a@b.fr", subject: "s", approvalId: "" },
+        { locked: true, demonstrationAddress: "demo@bartholdi.eu" }), "an unapproved payload was handled");
+    }},
+    { name: "the lock on with no address configured refuses rather than passes through", clause: "S15.2", run: () => {
+      throws(() => I.applyRecipientLock({ to: "a@b.fr", subject: "s", approvalId: "apr:1" },
+        { locked: true, demonstrationAddress: "" }), "the lock failed open");
+    }},
+    { name: "production with the lock lifted reaches the real recipient", clause: "S15.2", run: () => {
+      const out = I.applyRecipientLock({ to: "client@reel.fr", subject: "s", approvalId: "apr:1" },
+        { locked: false, demonstrationAddress: "" });
+      eq(out.to, "client@reel.fr", "production could not send");
+    }},
+  ],
+  "R40.1": [
+    { name: "an unapproved message to the manager is refused", clause: "S6.4.1, S11.6", run: () => {
+      throws(() => I.messageToManager("rep-1", "m@beta.fr", "coucou", ""), "an unapproved send");
+    }},
+    { name: "an empty message is refused", clause: "S6.4.1", run: () => {
+      throws(() => I.messageToManager("rep-1", "m@beta.fr", "   ", "apr:1"), "an empty message left");
+    }},
+    { name: "no resolved manager address is refused", clause: "S6.4.1", run: () => {
+      throws(() => I.messageToManager("rep-1", "", "bonjour", "apr:1"), "a message left unaddressed");
+    }},
+    { name: "an approved, addressed message carries its approval", clause: "S6.4.1", run: () => {
+      eq(I.messageToManager("rep-1", "m@beta.fr", "bonjour", "apr:9").approvalId, "apr:9", "approval lost");
+    }},
+  ],
+  "R41.1": [
+    { name: "a secret in the client bundle is refused", clause: "S11.6", run: () => {
+      throws(() => I.assertNoClientCredential({ API_KEY: "sk-live-123" }), "a credential shipped to the browser");
+    }},
+    { name: "an unsubstituted placeholder is not a credential", clause: "S11.6", run: () => {
+      ok(I.assertNoClientCredential({ CLIENT_SECRET: "${CLIENT_SECRET}" }) === true, "a placeholder was flagged");
+    }},
+    { name: "a bundle with no credential passes", clause: "S11.6", run: () => {
+      ok(I.assertNoClientCredential({ API_BASE: "https://bff.internal" }) === true, "a clean bundle was refused");
     }},
   ],
   "X7.a": [
@@ -831,6 +1063,291 @@ export const GATES: Record<string, Assertion[]> = {
     { name: "a subsidiary with no sales force size cannot be priced", clause: "P14", run: () => {
       throws(() => I.subsidiaryProfile({ name: "X", reps: 0, region: "X", runsCockpitOnly: false }),
         "an unsized subsidiary was priced");
+    }},
+  ],
+  "R32.1": [
+    { name: "an image depending on a managed service is refused", clause: "derived", run: () => {
+      throws(() => I.assertSelfContained({ processes: ["app"], volumes: ["/data"],
+        managedServices: ["postgres"], env: {} }), "a managed dependency was accepted");
+    }},
+    { name: "one volume and no managed service is accepted", clause: "derived", run: () => {
+      const spec = I.assertSelfContained({ processes: ["app", "minio", "outbound"],
+        volumes: ["/data"], managedServices: [], env: {} });
+      ok(spec.processes.length === 3, "the process list was lost");
+    }},
+    { name: "more than one data volume is refused", clause: "derived", run: () => {
+      throws(() => I.assertSelfContained({ processes: ["app"], volumes: ["/data", "/other"],
+        managedServices: [], env: {} }), "a second volume was accepted");
+    }},
+  ],
+  "R32.2": [
+    { name: "a region baked into the image is refused", clause: "derived", run: () => {
+      throws(() => I.assertNoEmbeddedPlacement({ processes: [], volumes: ["/data"],
+        managedServices: [], env: { REGION: "france-central" } }), "a hardcoded region was accepted");
+    }},
+    { name: "configuration through environment is accepted", clause: "derived", run: () => {
+      const spec = I.assertNoEmbeddedPlacement({ processes: [], volumes: ["/data"],
+        managedServices: [], env: { REGION: "${REGION}", LLM_BASE_URL: "${LLM_BASE_URL}" } });
+      ok(Object.keys(spec.env).length === 2, "the environment was lost");
+    }},
+  ],
+  "R48.1": [
+    { name: "an object outside the canonical set is refused", clause: "S13.1", run: () => {
+      throws(() => I.assertCanonicalObject("Invoice", []), "an undeclared object entered the model");
+    }},
+    { name: "a Client missing a declared field is refused", clause: "S13.2", run: () => {
+      throws(() => I.assertCanonicalObject("Client", ["name", "class"]), "an incomplete Client passed");
+    }},
+    { name: "the Client of S13.2 passes whole", clause: "S13.2", run: () => {
+      ok(I.assertCanonicalObject("Client", [...I.CLIENT_FIELDS]) === true, "the declared Client failed");
+    }},
+  ],
+  "R49.1": [
+    { name: "a permanent fault surfaces at once rather than retrying", clause: "S11.5", run: () => {
+      const out = I.callAdapterWithRetry("permanent", 5, () => false);
+      eq(out.attempts, 1, "a refusal was retried");
+      ok(out.surfaced, "a permanent fault was swallowed");
+    }},
+    { name: "a transient fault retries to the bound and then surfaces", clause: "S11.5", run: () => {
+      const out = I.callAdapterWithRetry("transient", 3, () => false);
+      eq(out.attempts, 3, "the retry bound was not honoured");
+      ok(out.surfaced, "an exhausted retry was swallowed");
+    }},
+    { name: "a recovering call stops retrying", clause: "S11.5", run: () => {
+      const out = I.callAdapterWithRetry("transient", 5, (n) => n === 2);
+      eq(out.attempts, 2, "it kept retrying after success");
+      ok(!out.surfaced, "a recovered call was surfaced as a failure");
+    }},
+    { name: "zero attempts is refused", clause: "S11.5", run: () => {
+      throws(() => I.callAdapterWithRetry(null, 0, () => true), "an adapter was called zero times");
+    }},
+  ],
+  "R50.1": [
+    { name: "a store newer than the build is refused", clause: "derived", run: () => {
+      throws(() => I.assertStoreVersion(4, 3, "ledger"), "a newer store was opened");
+    }},
+    { name: "an older store is refused rather than migrated silently", clause: "derived", run: () => {
+      throws(() => I.assertStoreVersion(2, 3, "ledger"), "the ledger was migrated silently");
+    }},
+    { name: "a matching version opens", clause: "derived", run: () => {
+      ok(I.assertStoreVersion(3, 3, "ledger") === true, "a matching store was refused");
+    }},
+  ],
+  "R51.1": [
+    { name: "a backup omitting a store is refused", clause: "derived", run: () => {
+      throws(() => I.assertBackupUsable({ takenAt: "t", stores: ["ledger"], restoreVerifiedAt: "t" },
+        ["ledger", "analytical", "object"]), "an incomplete backup passed");
+    }},
+    { name: "a backup with no verified restore is refused", clause: "derived", run: () => {
+      throws(() => I.assertBackupUsable({ takenAt: "t", stores: ["ledger"], restoreVerifiedAt: null },
+        ["ledger"]), "an unverified backup passed");
+    }},
+    { name: "a complete, restored backup passes", clause: "derived", run: () => {
+      ok(I.assertBackupUsable({ takenAt: "t", stores: ["ledger", "analytical", "object"],
+        restoreVerifiedAt: "t2" }, ["ledger", "analytical", "object"]) === true, "a good backup failed");
+    }},
+  ],
+  "R52.1": [
+    { name: "a literal token in configuration is refused", clause: "S12.6", run: () => {
+      throws(() => I.assertSecretsFromEnvironment({ WEBHOOK_TOKEN: "abc123" }),
+        "the recorded workaround was accepted");
+    }},
+    { name: "a reference to the platform secret store passes", clause: "S14.2", run: () => {
+      ok(I.assertSecretsFromEnvironment({ WEBHOOK_TOKEN: "${WEBHOOK_TOKEN}" }) === true,
+        "an injected secret was flagged");
+    }},
+    { name: "a file reference passes", clause: "S14.2", run: () => {
+      ok(I.assertSecretsFromEnvironment({ API_KEY: "file:/run/secrets/api" }) === true,
+        "a mounted secret was flagged");
+    }},
+  ],
+  "R47.1": [
+    { name: "no Dockerfile is a missing artefact, not a passing design", clause: "derived", run: () => {
+      throws(() => I.assertImageDefinition({ files: {} }), "an absent image definition passed");
+    }},
+    { name: "a definition with no volume is refused, the stores would not survive", clause: "derived", run: () => {
+      throws(() => I.assertImageDefinition({ files: { Dockerfile:
+        "FROM node:22\nCOPY . /srv\nCMD [\"node\",\"main.js\"]" } }), "a volumeless image passed");
+    }},
+    { name: "a definition with no start command is refused", clause: "derived", run: () => {
+      throws(() => I.assertImageDefinition({ files: { Dockerfile:
+        "FROM node:22\nCOPY . /srv\nVOLUME [\"/data\"]" } }), "an image that starts nothing passed");
+    }},
+    { name: "a complete definition passes", clause: "derived", run: () => {
+      ok(I.assertImageDefinition({ files: { Dockerfile:
+        "FROM node:22-slim\nCOPY . /srv\nVOLUME [\"/data\"]\nCMD [\"node\",\"main.js\"]" } }) === true,
+        "a complete definition was refused");
+    }},
+  ],
+  "R47.2": [
+    { name: "no compose file is refused", clause: "derived", run: () => {
+      throws(() => I.assertComposeBringsUpTheStack({ files: {} }), "an absent compose file passed");
+    }},
+    { name: "compose with no volume is refused, state would not survive a restart", clause: "derived", run: () => {
+      throws(() => I.assertComposeBringsUpTheStack({ files: { "docker-compose.yml":
+        "services:\n  app:\n    ports:\n      - 8080:8080" } }), "a stateless stack passed");
+    }},
+    { name: "compose with a volume and a port passes", clause: "derived", run: () => {
+      ok(I.assertComposeBringsUpTheStack({ files: { "docker-compose.yml":
+        "services:\n  app:\n    ports:\n      - 8080:8080\n    volumes:\n      - data:/data" } }) === true,
+        "a complete stack was refused");
+    }},
+  ],
+  "R47.3": [
+    { name: "a bare boolean is refused, it cannot name the failed store", clause: "derived", run: () => {
+      throws(() => I.readiness({}), "readiness reported nothing by name");
+    }},
+    { name: "one failed store makes the whole thing not ready, and is named", clause: "derived", run: () => {
+      const h = I.readiness({ sqlite: true, duckdb: false, minio: true });
+      ok(!h.ok, "a failed store still reported ready");
+      ok(h.stores["duckdb"] === false, "the failed store was not named");
+    }},
+    { name: "all stores up reports ready", clause: "derived", run: () => {
+      ok(I.readiness({ sqlite: true, duckdb: true, minio: true }).ok, "a healthy stack reported unready");
+    }},
+  ],
+  "R33.1": [
+    { name: "a paid for call routed to the analytical store is refused", clause: "derived", run: () => {
+      throws(() => I.routeWrite({ store: "analytical", deterministic: true, paidFor: true,
+        authoritative: false }), "a paid for write escaped the ledger");
+    }},
+    { name: "a non deterministic decision belongs in the ledger", clause: "derived", run: () => {
+      ok(I.routeWrite({ store: "ledger", deterministic: false, paidFor: false,
+        authoritative: true }) === "ledger", "evidence was not routed to the ledger");
+    }},
+    { name: "authoritative object storage is refused", clause: "derived", run: () => {
+      throws(() => I.routeWrite({ store: "object", deterministic: true, paidFor: false,
+        authoritative: true }), "object storage was made authoritative");
+    }},
+  ],
+  "R33.2": [
+    { name: "analytical state with no ledger derivation is refused", clause: "derived", run: () => {
+      throws(() => I.assertRebuildable(["plans", "orphan"], ["plans"]),
+        "unrebuildable analytical state was accepted");
+    }},
+    { name: "fully derivable analytical state is accepted", clause: "derived", run: () => {
+      ok(I.assertRebuildable(["plans"], ["plans", "notes"]) === true, "a rebuildable set was refused");
+    }},
+  ],
+  "R34.1": [
+    { name: "text past the window is not silently truncated", clause: "derived", run: () => {
+      const w = I.windowText("x".repeat(250), 100, 20);
+      ok(w.length > 1, "long text was not windowed");
+      ok(w[w.length - 1]!.end === 250, "the tail of the document was dropped");
+    }},
+    { name: "windows overlap so a span on a boundary survives", clause: "derived", run: () => {
+      const w = I.windowText("y".repeat(250), 100, 20);
+      ok(w[1]!.start < w[0]!.end, "windows did not overlap");
+    }},
+    { name: "short text yields one window at absolute offsets", clause: "derived", run: () => {
+      const w = I.windowText("short", 100, 20);
+      ok(w.length === 1 && w[0]!.start === 0 && w[0]!.end === 5, "offsets were lost");
+    }},
+    { name: "an overlap wider than the window is refused", clause: "derived", run: () => {
+      throws(() => I.windowText("z".repeat(300), 50, 50), "a non advancing window was accepted");
+    }},
+  ],
+  "R34.2": [
+    { name: "a label set needing a retrain is refused", clause: "derived", run: () => {
+      throws(() => I.assertLabelsAreArguments(["ACCOUNT"], true), "a retrain was accepted");
+    }},
+    { name: "an empty label set is refused", clause: "derived", run: () => {
+      throws(() => I.assertLabelsAreArguments([], false), "an empty vocabulary was accepted");
+    }},
+    { name: "a tenant vocabulary passes as an inference argument", clause: "derived", run: () => {
+      ok(I.assertLabelsAreArguments(["ACCOUNT", "PRODUCT_REF"], false).length === 2,
+        "a valid vocabulary was refused");
+    }},
+  ],
+  "R42.1": [
+    { name: "full payment with no perpetual licence is refused", clause: "P15", run: () => {
+      throws(() => I.assertLicencePosition({ buildPaidInFull: true, betaUsageLicence: "none",
+        genericComponentsRetainedBy: "Bartholdi Labs" }), "Beta paid and got no licence");
+    }},
+    { name: "components not retained is refused, it is what allows the at cost Build", clause: "P15", run: () => {
+      throws(() => I.assertLicencePosition({ buildPaidInFull: true, betaUsageLicence: "perpetual",
+        genericComponentsRetainedBy: "Beta" }), "the platform was given away");
+    }},
+    { name: "the position as sold passes", clause: "P15", run: () => {
+      const p = I.assertLicencePosition({ buildPaidInFull: true, betaUsageLicence: "perpetual",
+        genericComponentsRetainedBy: "Bartholdi Labs" });
+      eq(p.betaUsageLicence, "perpetual", "the licence was lost");
+    }},
+  ],
+  "R43.1": [
+    { name: "audio retained after transcription is refused", clause: "S14.3", run: () => {
+      throws(() => I.assertDataPosture({ audioRetainedAfterTranscription: true,
+        prospectionHoldsPersonalData: false, transfersOutsideUnion: [], hostedInUnion: true }),
+        "audio was kept");
+    }},
+    { name: "personal data in the prospection engine is refused", clause: "S14.3", run: () => {
+      throws(() => I.assertDataPosture({ audioRetainedAfterTranscription: false,
+        prospectionHoldsPersonalData: true, transfersOutsideUnion: [], hostedInUnion: true }),
+        "the prospection engine held personal data");
+    }},
+    { name: "an undocumented transfer outside the Union is refused", clause: "S14.3", run: () => {
+      throws(() => I.assertDataPosture({ audioRetainedAfterTranscription: false,
+        prospectionHoldsPersonalData: false,
+        transfersOutsideUnion: [{ destination: "us-transcription", documented: false }],
+        hostedInUnion: true }), "an undocumented transfer was accepted");
+    }},
+    { name: "a documented transfer during the swap is allowed", clause: "S14.3", run: () => {
+      const d = I.assertDataPosture({ audioRetainedAfterTranscription: false,
+        prospectionHoldsPersonalData: false,
+        transfersOutsideUnion: [{ destination: "us-transcription", documented: true }],
+        hostedInUnion: true });
+      eq(d.transfersOutsideUnion.length, 1, "the register was lost");
+    }},
+    { name: "hosting outside the Union is refused", clause: "S12.2", run: () => {
+      throws(() => I.assertDataPosture({ audioRetainedAfterTranscription: false,
+        prospectionHoldsPersonalData: false, transfersOutsideUnion: [], hostedInUnion: false }),
+        "Beta data rested outside the Union");
+    }},
+  ],
+  "R44.1": [
+    { name: "the number in the public bundle is refused", clause: "S14.2", run: () => {
+      throws(() => I.assertNoSponsorNumber({ "bundle.js": "tel: 06 12 34 56 78" }, "0612345678"),
+        "the sponsor's number shipped");
+    }},
+    { name: "formatting does not hide it", clause: "S14.2", run: () => {
+      throws(() => I.assertNoSponsorNumber({ "app.tsx": "+33-6-12-34-56-78" }, "0612345678"),
+        "a formatted number evaded the scan");
+    }},
+    { name: "clean artefacts pass", clause: "S14.2", run: () => {
+      ok(I.assertNoSponsorNumber({ "bundle.js": "const a = 1" }, "0612345678") === true, "a clean bundle failed");
+    }},
+    { name: "scanning for nothing is refused rather than passing vacuously", clause: "S14.2", run: () => {
+      throws(() => I.assertNoSponsorNumber({ "bundle.js": "x" }, "  "), "a vacuous scan passed");
+    }},
+  ],
+  "R45.1": [
+    { name: "a response beyond twenty four business hours is refused", clause: "P14", run: () => {
+      throws(() => I.assertSupportCommitments({ responseBusinessHours: 48, warrantyMonths: 3,
+        criticalSecurityFixWithoutDelay: true }), "a slower response was accepted");
+    }},
+    { name: "a warranty under three months is refused", clause: "P15", run: () => {
+      throws(() => I.assertSupportCommitments({ responseBusinessHours: 24, warrantyMonths: 1,
+        criticalSecurityFixWithoutDelay: true }), "the warranty was shortened");
+    }},
+    { name: "a delayed critical security fix is refused", clause: "P9, P15", run: () => {
+      throws(() => I.assertSupportCommitments({ responseBusinessHours: 24, warrantyMonths: 3,
+        criticalSecurityFixWithoutDelay: false }), "a security fix was allowed to wait");
+    }},
+    { name: "the three commitments as sold pass together", clause: "P14, P15, P9", run: () => {
+      const c = I.assertSupportCommitments({ responseBusinessHours: 24, warrantyMonths: 3,
+        criticalSecurityFixWithoutDelay: true });
+      eq(c.warrantyMonths, 3, "the warranty was lost");
+    }},
+  ],
+  "R46.1": [
+    { name: "a budget proven on the demonstration stack does not count", clause: "S18.5", run: () => {
+      throws(() => I.assertLatencyBudget(700, 800, "demo"), "the demonstration stack was accepted as proof");
+    }},
+    { name: "a measurement over budget is refused", clause: "S18.5", run: () => {
+      throws(() => I.assertLatencyBudget(1200, 800, "eu"), "an over budget stack passed");
+    }},
+    { name: "within budget on the European stack passes", clause: "S18.5", run: () => {
+      ok(I.assertLatencyBudget(640, 800, "eu") === true, "a compliant measurement was refused");
     }},
   ],
   "R26.1": [

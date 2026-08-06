@@ -1,0 +1,197 @@
+BETA V1 REQUIREMENT TREE, EXECUTION ORDER
+====================================================================================================================================
+#   NODE                                          KIND        EVIDENCE         IMPLEMENTED BY                          TEST         GATE     OK
+------------------------------------------------------------------------------------------------------------------------------------
+1         X1.a                                    function    S14.1            bff/auth.resolveRepFromToken            T8-security  2/2      yes
+2         X1.b                                    function    derivation only  bff/auth.onBehalfOf                     T8-security  3/3      yes
+3       X1                                        requirement E3, S14.1        2 child node(s)                                      5/5      yes
+4         R16.1                                   function    P9               bff/auth.requireMfa                     T8-security  1/1      yes
+5         R20.1                                   function    P9               ops/security.assertEncryption           T8-security  2/2      yes
+6         X10.a                                   function    S14.1            bff/auth.offboard                       T8-security  2/2      yes
+7         X10.b                                   function    S14.1            bff/auth.assertActive                   T8-security  3/3      yes
+8         X3.a                                    function    S11.1            pwa/i18n.installFrenchLocale            T2-contract  1/1      yes
+9         X5.a                                    function    S11.5            adapters/registry.openAdapters          T8-security  2/2      yes
+10        X5.b                                    function    S11.5            adapters/registry.assertPilotUsesLiveDa…T8-security  3/3      yes
+11        X8.a                                    function    S14.1            bff/auth.assertLeastPrivilege           T8-security  3/3      yes
+12        X9.a                                    function    S14.1            bff/auth.requireConditionalAccess       T8-security  3/3      yes
+13      R16                                       requirement P8, P9           1 child node(s)                                      1/1      yes
+14      R20                                       requirement P9               1 child node(s)                                      2/2      yes
+15      X10                                       requirement S14.1            2 child node(s)                                      5/5      yes
+16      X3                                        requirement S11.1            1 child node(s)                                      1/1      yes
+17      X5                                        requirement S11.5            2 child node(s)                                      5/5      yes
+18      X8                                        requirement S14.1, P9        1 child node(s)                                      3/3      yes
+19      X9                                        requirement S14.1            1 child node(s)                                      3/3      yes
+20        R17.1                                   function    P8, P10          adapters/powerbi.fetchExtract           T8-security  1/1      yes
+21        R19.1                                   function    P8               adapters/sap.fetchMasterData            T3-grounding 1/1      yes
+22        R21.1                                   function    P9               ops/security.assertEnvironmentSeparationT8-security  1/1      yes
+23        R32.1                                   function    derivation only  ops/packaging.assertSelfContained       T8-security  3/3      yes
+24        R32.2                                   function    derivation only  ops/packaging.assertNoEmbeddedPlacement T8-security  2/2      yes
+25        R44.1                                   function    S14.2            ops/compliance.assertNoSponsorNumber    T8-security  4/4      yes
+26        R48.1                                   function    S13.2            adapters/registry.assertCanonicalObject T2-contract  3/3      yes
+27        R49.1                                   function    S11.5            adapters/registry.callAdapterWithRetry  T2-contract  4/4      yes
+28        R6.3.a                                  function    P8, S12.4        adapters/proclient.assertReadOnly       T8-security  4/4      yes
+29        X2.a                                    function    S16.1            adapters/book.loadBook                  T4-planning  1/1      yes
+30        X6.a                                    function    S19.5            ops/onboarding.renderOnePager           T7-load      1/1      yes
+31      R17                                       requirement P8, P10          1 child node(s)                                      1/1      yes
+32      R19                                       requirement P8               1 child node(s)                                      1/1      yes
+33      R21                                       requirement P9               1 child node(s)                                      1/1      yes
+34      R32                                       requirement derivation only  2 child node(s)                                      5/5      yes
+35      R44                                       requirement S14.2            1 child node(s)                                      4/4      yes
+36      R48                                       requirement S13.1, S13.2     1 child node(s)                                      3/3      yes
+37      R49                                       requirement S11.5, S13.1     1 child node(s)                                      4/4      yes
+38      R6.3                                      requirement P8, P11, S12.4   1 child node(s)                                      4/4      yes
+39      X2                                        requirement S16.1            1 child node(s)                                      1/1      yes
+40      X6                                        requirement S19.5, S4.1      1 child node(s)                                      1/1      yes
+41    P.boot                                      phase       E3, S11.5, S16.1 12 child node(s)                                     36/36    yes
+42        R1.1                                    function    E1, S3.4         planner/cadence.cadenceDebt             T4-planning  3/3      yes
+43        R1.2                                    function    S6.1.3           planner/cadence.rankByDebt              T4-planning  2/2      yes
+44        R1.4                                    function    S6.1.3           planner/cadence.complianceByClass       T4-planning  1/1      yes
+45        R23.1                                   function    P9               ops/security.penTestGate                T8-security  1/1      yes
+46        R33.1                                   function    derivation only  ops/stores.routeWrite                   T8-security  3/3      yes
+47        R33.2                                   function    derivation only  ops/stores.assertRebuildable            T8-security  2/2      yes
+48        R47.1                                   function    derivation only  ops/packaging.assertImageDefinition     T8-security  4/4      yes
+49        R47.2                                   function    derivation only  ops/packaging.assertComposeBringsUpTheS…T8-security  3/3      yes
+50        R47.3                                   function    derivation only  ops/packaging.readiness                 T7-load      3/3      yes
+51      R1                                        requirement E1, S3.4, S6.1.3 3 child node(s)                                      6/6      yes
+52      R23                                       requirement P9               1 child node(s)                                      1/1      yes
+53      R33                                       requirement derivation only  2 child node(s)                                      5/5      yes
+54      R47                                       requirement derivation only  3 child node(s)                                      10/10    yes
+55        R1.3                                    function    S3.4             planner/assemble.takeDayCandidates      T4-planning  2/2      yes
+56        R24.1                                   function    P9, P10          ops/compliance.dpiaRecord               T8-security  1/1      yes
+57        R2.1                                    function    E1               planner/sequence.heldKarpOrder          T4-planning  3/3      yes
+58        R2.2                                    function    derivation only  adapters/osrm.durationMatrix            T4-planning  1/1      yes
+59        R2.3                                    function    derivation only  planner/assemble.computeSlack           T4-planning  2/2      yes
+60        R2.4                                    function    derivation only  bff/plan.generatePlan                   T4-planning  2/2      yes
+61        R50.1                                   function    derivation only  ops/stores.assertStoreVersion           T8-security  3/3      yes
+62      R2                                        requirement E1               5 child node(s)                                      10/10    yes
+63      R24                                       requirement P9, P10, P16     1 child node(s)                                      1/1      yes
+64      R50                                       requirement derivation only  1 child node(s)                                      3/3      yes
+65        R14.1                                   function    P7               graph/brief.probableChallenges          T3-grounding 1/1      yes
+66        R14.2                                   function    P7               graph/brief.discoveryQuestions          T3-grounding 1/1      yes
+67        R14.3                                   function    P7               graph/brief.upsellPaths                 T3-grounding 1/1      yes
+68        R14.4                                   function    P7               graph/brief.differentiationAngle        T3-grounding 1/1      yes
+69        R14.5                                   function    P7               graph/brief.assembleBrief               T3-grounding 3/3      yes
+70        R25.1                                   function    P4, P12          ops/metrics.qualifiedAppointments       T7-load      2/2      yes
+71        R25.2                                   function    P12              ops/metrics.netSellingTime              T7-load      1/1      yes
+72        R25.3                                   function    P12              ops/metrics.adminHoursSaved             T7-load      1/1      yes
+73        R25.4                                   function    P12              ops/metrics.notesWithoutRetyping        T7-load      1/1      yes
+74        R25.5                                   function    P12              ops/metrics.followUpDelay               T7-load      1/1      yes
+75        R25.6                                   function    P12              ops/metrics.captureBaseline             T7-load      2/2      yes
+76        R25.7                                   function    derivation only  ops/metrics.newBaselineStore            T7-load      2/2      yes
+77        R35.1                                   function    S6.1.1           pwa/plan.applyPlanEdit                  T4-planning  5/5      yes
+78        R36.1                                   function    derivation only  planner/sequence.assertFixedStopsHeld   T4-planning  2/2      yes
+79        R36.2                                   function    derivation only  planner/sequence.tourCost               T4-planning  2/2      yes
+80        R3.1                                    function    E1, S6.1.4       planner/inject.rankProspects            T4-planning  1/1      yes
+81        R3.2                                    function    S6.1.4           planner/inject.buildInjectionReason     T4-planning  2/2      yes
+82        R3.3                                    function    S6.1.4           pwa/plan.onInjectionDecision            T4-planning  2/2      yes
+83        R3.4                                    function    S3.6, S6.1.1     bff/plan.recordInjectionOutcome         T4-planning  1/1      yes
+84        R3.5                                    function    P6, S9.2         prospection/engine.loadProspectUniverse T4-planning  1/1      yes
+85        R3.6                                    function    derivation only  pwa/plan.renderDay                      T4-planning  1/1      yes
+86        R3.7                                    function    S9.3             prospection/engine.dedupeAgainstBook    T4-planning  3/3      yes
+87        R43.1                                   function    S14.3, S12.2     ops/compliance.assertDataPosture        T8-security  5/5      yes
+88        R51.1                                   function    derivation only  ops/stores.assertBackupUsable           T7-load      3/3      yes
+89      R14                                       requirement P7               5 child node(s)                                      7/7      yes
+90      R25                                       requirement P12              7 child node(s)                                      10/10    yes
+91      R3                                        requirement E1, S6.1.4       7 child node(s)                                      11/11    yes
+92      R35                                       requirement S6.1.1           1 child node(s)                                      5/5      yes
+93      R36                                       requirement derivation only  2 child node(s)                                      4/4      yes
+94      R43                                       requirement S14.3, S12.2     1 child node(s)                                      5/5      yes
+95      R51                                       requirement derivation only  1 child node(s)                                      3/3      yes
+96        R10.2.a                                 function    S6.1.2           bff/graph.syncCalendar                  T5-m365      1/1      yes
+97        R29.1                                   function    P14              ops/run.meterInference                  T7-load      3/3      yes
+98        R29.2                                   function    derivation only  ops/run.newMeterStore                   T7-load      1/1      yes
+99        R29.3                                   function    P14              ops/run.enforceMonthlyCap               T7-load      2/2      yes
+100       R46.1                                   function    S18.5            ops/compliance.assertLatencyBudget      T6-voice     3/3      yes
+101     R10.2                                     requirement S6.1.2           1 child node(s)                                      1/1      yes
+102     R29                                       requirement P14              3 child node(s)                                      6/6      yes
+103     R46                                       requirement S18.5            1 child node(s)                                      3/3      yes
+104       R30.1                                   function    P14              ops/run.usageReport                     T7-load      2/2      yes
+105       X4.a                                    function    S11.4            pwa/offline.cacheDayAndDrainQueue       T9-offline   1/1      yes
+106       X4.b                                    function    derivation only  pwa/offline.enqueue                     T9-offline   2/2      yes
+107     R30                                       requirement P14              1 child node(s)                                      2/2      yes
+108     X4                                        requirement S11.4            2 child node(s)                                      3/3      yes
+109   P.morning                                   phase       E1               8 child node(s)                                      47/47    yes
+110       R31.1                                   function    P14              ops/run.subsidiaryProfile               T7-load      3/3      yes
+111       R4.1.a                                  function    S6.2.1           voice/capture.startCapture              T6-voice     2/2      yes
+112     R31                                       requirement P4, P14, P15     1 child node(s)                                      3/3      yes
+113     R4.1                                      requirement E1, S6.2.1       1 child node(s)                                      2/2      yes
+114       C7.a                                    function    S6.4.2           voice/machine.reduceTurn                T6-voice     5/5      yes
+115       R13.1                                   function    P6               adapters/catalogue.activePromotions     T3-grounding 1/1      yes
+116       R13.2                                   function    P6               adapters/catalogue.filterByFamily       T3-grounding 3/3      yes
+117       R13.3                                   function    P7               adapters/equivalence.findEquivalent     T3-grounding 2/2      yes
+118       R13.4                                   function    P7               adapters/equivalence.coverageReport     T3-grounding 1/1      yes
+119       R26.1                                   function    P15              ops/reversibility.exportAll             T8-security  1/1      yes
+120       R38.1                                   function    S6.2.1           voice/capture.startCaptureFor           T6-voice     4/4      yes
+121       R45.1                                   function    P14, P15, P9     ops/compliance.assertSupportCommitments T7-load      4/4      yes
+122     C7                                        requirement S6.4.2           1 child node(s)                                      5/5      yes
+123     R13                                       requirement P5, P6, P7       4 child node(s)                                      7/7      yes
+124     R26                                       requirement P9, P15          1 child node(s)                                      1/1      yes
+125     R38                                       requirement S6.2.1           1 child node(s)                                      4/4      yes
+126     R45                                       requirement P14, P15, P9     1 child node(s)                                      4/4      yes
+127       C7b.a                                   function    S6.4.2           voice/machine.assertVoiceContract       T6-voice     5/5      yes
+128       C7b.b                                   function    S6.4.2           voice/machine.endOfSpeechMs             T6-voice     3/3      yes
+129       R28.1                                   function    P15              ops/delivery.acceptanceRecord           T7-load      2/2      yes
+130       R37.1                                   function    S11.3            voice/capture.selectInputMode           T6-voice     3/3      yes
+131       R4.2.a                                  function    S6.2.1           voice/transcribe.streamTranscript       T6-voice     2/2      yes
+132     C7b                                       requirement S6.4.2           2 child node(s)                                      8/8      yes
+133     R28                                       requirement P5, P13, P15     1 child node(s)                                      2/2      yes
+134     R37                                       requirement S11.3            1 child node(s)                                      3/3      yes
+135     R4.2                                      requirement S6.2.1           1 child node(s)                                      2/2      yes
+136       R11.1.a                                 function    E1               ops/sizing.assertConcurrency            T7-load      2/2      yes
+137       R34.1                                   function    derivation only  graph/ner.windowText                    T3-grounding 4/4      yes
+138       R34.2                                   function    derivation only  graph/ner.assertLabelsAreArguments      T3-grounding 3/3      yes
+139       R42.1                                   function    P15              ops/compliance.assertLicencePosition    T7-load      3/3      yes
+140       R4.3.a                                  function    S6.2.1           graph/debrief.extractNote               T2-contract  3/3      yes
+141     R11.1                                     requirement E1               1 child node(s)                                      2/2      yes
+142     R34                                       requirement S6.2.1           2 child node(s)                                      7/7      yes
+143     R42                                       requirement P15              1 child node(s)                                      3/3      yes
+144     R4.3                                      requirement S6.2.1           1 child node(s)                                      3/3      yes
+145       R4.5.a                                  function    S6.2.2           adapters/catalogue.resolveReferences    T3-grounding 2/2      yes
+146     R4.5                                      requirement S6.2.2           1 child node(s)                                      2/2      yes
+147       R4.6.a                                  function    S6.2.2           adapters/book.groundAccountFields       T3-grounding 2/2      yes
+148     R4.6                                      requirement S6.2.2           1 child node(s)                                      2/2      yes
+149       R4.4.a                                  function    S11.6            graph/debrief.verifyGrounding           T3-grounding 2/2      yes
+150     R4.4                                      requirement S6.2.1, S11.6    1 child node(s)                                      2/2      yes
+151       R4.7.a                                  function    S6.2.3           bff/notes.persistNote                   T2-contract  2/2      yes
+152       R5.3.a                                  function    S11.1            graph/french.assertFrenchCopyRule       T2-contract  2/2      yes
+153     R4.7                                      requirement S6.2.3           1 child node(s)                                      2/2      yes
+154     R5.3                                      requirement S1.3, S11.1      1 child node(s)                                      2/2      yes
+155       R5.1.a                                  function    S6.2.2           bff/graph.createMailDraft               T5-m365      2/2      yes
+156     R5.1                                      requirement E1, S6.2.2       1 child node(s)                                      2/2      yes
+157       R5.2.a                                  function    S11.6            bff/approvals.issueApproval             T1-approval  2/2      yes
+158     R5.2                                      requirement S6.1.5, S11.6    1 child node(s)                                      2/2      yes
+159   P.visit                                     phase       E1, S6.2         16 child node(s)                                     55/55    yes
+160       R7.1                                    function    S6.4.1           graph/action.buildServiceMemo           T6-voice     2/2      yes
+161       R7.2                                    function    S10.2            graph/action.routeIntent                T1-approval  3/3      yes
+162       R7.3                                    function    derivation only  outbound/service-memo.execute           T1-approval  3/3      yes
+163     R7                                        requirement E1, S6.4.1, S10.23 child node(s)                                      8/8      yes
+164       R39.1                                   function    S15.2            outbound/service-memo.applyRecipientLockT1-approval  4/4      yes
+165       R40.1                                   function    S6.4.1           outbound/service-memo.messageToManager  T1-approval  4/4      yes
+166       R41.1                                   function    S11.6            ops/security.assertNoClientCredential   T8-security  3/3      yes
+167       R6.1                                    function    E1, S6.4.1       bff/orders.portfolioOrderStatus         T3-grounding 1/1      yes
+168       R6.2                                    function    E3               adapters/proclient.fetchOrders          T3-grounding 1/1      yes
+169       R6.4                                    function    S4.4             graph/action.assertNoCommitment         T3-grounding 2/2      yes
+170     R39                                       requirement S15.2            1 child node(s)                                      4/4      yes
+171     R40                                       requirement S6.4.1           1 child node(s)                                      4/4      yes
+172     R41                                       requirement S11.6            1 child node(s)                                      3/3      yes
+173     R6                                        requirement E1, E3, S6.4.1   3 child node(s)                                      4/4      yes
+174       R52.1                                   function    S14.2, S12.6     ops/security.assertSecretsFromEnvironme…T8-security  3/3      yes
+175       R8.1.a                                  function    S6.4.1           bff/graph.createMailDraft               T1-approval  1/1      yes
+176     R52                                       requirement S14.2, S12.6     1 child node(s)                                      3/3      yes
+177     R8.1                                      requirement E1, S6.4.1       1 child node(s)                                      1/1      yes
+178   P.cross                                     phase       S11.1, S19.5, E1 24 child node(s)                                     81/81    yes
+179       R9.1                                    function    S6.4.1           graph/french.inferFrenchDueDate         T5-m365      3/3      yes
+180       R9.2                                    function    S6.1.2           bff/graph.createTask                    T5-m365      1/1      yes
+181     R9                                        requirement E1, S6.4.1, S6.1…2 child node(s)                                      4/4      yes
+182       R10.1.a                                 function    S6.4.1           bff/graph.createAppointment             T5-m365      1/1      yes
+183     R10.1                                     requirement E1, S6.4.1       1 child node(s)                                      1/1      yes
+184       R12.1.a                                 function    S6.4.1           graph/action.fallbackToTask             T6-voice     1/1      yes
+185     R12.1                                     requirement S6.4.1           1 child node(s)                                      1/1      yes
+186       X7.a                                    function    S14.1            bff/approvals.writeAuditRow             T8-security  2/2      yes
+187     X7                                        requirement S11.6, S14.1     1 child node(s)                                      2/2      yes
+188       R15.1                                   function    P8               adapters/proclient.writeNote            T1-approval  2/2      yes
+189       R15.2                                   function    P8, P11          bff/notes.fallbackToSharePoint          T2-contract  1/1      yes
+190     R15                                       requirement P5, P8, P11      2 child node(s)                                      3/3      yes
+191   P.followup                                  phase       E1, S6.4.1       11 child node(s)                                     35/35    yes
+192 V1                                            root        E1               5 child node(s)                                      254/254  yes
+

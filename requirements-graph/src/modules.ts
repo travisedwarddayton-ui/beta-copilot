@@ -40,6 +40,7 @@ export const MODULES: ModuleSpec[] = [
       onInjectionDecision:
         "(stopId: string, decision: 'accept' | 'decline', reason?: string) => Promise<void>",
       renderDay: "(plan: DayPlan) => ReactElement",
+      applyPlanEdit: "(plan: PlannedStop[], edit: PlanEdit) => PlannedStop[]",
     },
   },
   {
@@ -64,6 +65,8 @@ export const MODULES: ModuleSpec[] = [
     layer: "pwa",
     path: "apps/mobile/src/features/voice/turnMachine.ts",
     exports: {
+      assertVoiceContract: "(cfg: VoiceConfig) => VoiceConfig",
+      endOfSpeechMs: "(phraseComplete: boolean) => number",
       reduceTurn: "(state: TurnState, event: TurnEvent) => TurnState",
       SILENCE_COMPLETE_MS: "800",
       SILENCE_INCOMPLETE_MS: "1500",
@@ -83,6 +86,8 @@ export const MODULES: ModuleSpec[] = [
     layer: "pwa",
     path: "apps/mobile/src/features/voice/capture.ts",
     exports: {
+      selectInputMode: "(noiseDb: number, voiceAvailable: boolean) => 'voice' | 'text'",
+      startCaptureFor: "(target: VisitTarget, visitId: string) => CaptureHandle",
       startCapture: "(visitId: string, consent: ConsentFlag) => Promise<CaptureHandle>",
     },
   },
@@ -94,6 +99,10 @@ export const MODULES: ModuleSpec[] = [
     path: "services/bff/src/auth/entra.ts",
     exports: {
       resolveRepFromToken: "(req: FastifyRequest) => RepIdentity",
+      assertLeastPrivilege: "(requested: string[]) => string[]",
+      requireConditionalAccess: "(ctx: AccessContext) => AccessContext",
+      offboard: "(repId: string, activeTokens: string[]) => Offboarding",
+      assertActive: "(repId: string) => string",
       onBehalfOf: "(userToken: string, scope: GraphScope) => string",
       requireMfa: "(claims: Record<string,string>) => void",
     },
@@ -195,6 +204,9 @@ export const MODULES: ModuleSpec[] = [
     layer: "adapter",
     path: "packages/adapters/src/registry.ts",
     exports: {
+      assertCanonicalObject: "(name: string, fields: string[]) => true",
+      callAdapterWithRetry: "(fault: AdapterFault | null, maxAttempts: number, run: (n: number) => boolean) => AttemptOutcome",
+      assertPilotUsesLiveData: "(mode: 'sample' | 'live', purpose: 'demo' | 'pilot') => true",
       openAdapters: "(mode: 'sample' | 'live') => AdapterSet",
     },
   },
@@ -261,6 +273,7 @@ export const MODULES: ModuleSpec[] = [
     layer: "adapter",
     path: "packages/prospection/src/engine.ts",
     exports: {
+      dedupeAgainstBook: "(prospects: T[], book: Account[]) => T[]",
       loadProspectUniverse: "(region: string) => Promise<Prospect[]>",
     },
   },
@@ -290,6 +303,8 @@ export const MODULES: ModuleSpec[] = [
     layer: "bff",
     path: "packages/planner/src/sequence.ts",
     exports: {
+      assertFixedStopsHeld: "(before: PlannedStop[], after: PlannedStop[]) => PlannedStop[]",
+      tourCost: "(matrix: number[][], order: number[], closed: boolean) => number",
       heldKarpOrder: "(matrix: number[][]) => number[]",
     },
   },
@@ -327,6 +342,8 @@ export const MODULES: ModuleSpec[] = [
     path: "services/outbound/src/service-memo.ts",
     outbound: true,
     exports: {
+      applyRecipientLock: "(p: OutboundPayload, lock: RecipientLock) => OutboundPayload",
+      messageToManager: "(repId: string, managerAddress: string, body: string, approvalId: string) => OutboundPayload",
       execute: "(payload: ActionEnvelope & { approvalId: ApprovalId }) => Promise<void>",
     },
   },
@@ -339,6 +356,8 @@ export const MODULES: ModuleSpec[] = [
     exports: {
       assertEncryption: "(channel: { tls: boolean; atRest: boolean }) => void",
       assertEnvironmentSeparation: "(env: 'test' | 'prod', dataset: 'sample' | 'production') => void",
+      assertSecretsFromEnvironment: "(config: Record<string, string>) => true",
+      assertNoClientCredential: "(bundle: Record<string, string>) => true",
       penTestGate: "(report: { passed: boolean; date: string } | null) => void",
     },
   },
@@ -346,7 +365,14 @@ export const MODULES: ModuleSpec[] = [
     id: "ops/compliance",
     layer: "ops",
     path: "ops/compliance/dpia.ts",
-    exports: { dpiaRecord: "(purpose: string, register: string[]) => void" },
+    exports: {
+      dpiaRecord: "(purpose: string, register: string[]) => void",
+      assertLicencePosition: "(p: LicencePosition) => LicencePosition",
+      assertDataPosture: "(d: DataPosture) => DataPosture",
+      assertNoSponsorNumber: "(artefacts: Record<string, string>, number: string) => true",
+      assertSupportCommitments: "(c: SupportCommitments) => SupportCommitments",
+      assertLatencyBudget: "(measuredMs: number, budgetMs: number, stack: 'eu' | 'demo') => true",
+    },
   },
   {
     id: "ops/metrics",
@@ -360,6 +386,38 @@ export const MODULES: ModuleSpec[] = [
       notesWithoutRetyping: "(notes: NoteRef[]) => number",
       followUpDelay: "(pairs: { visitAt: string; followUpAt: string }[], store?: BaselineStore) => number",
       newBaselineStore: "() => BaselineStore",
+    },
+  },
+  {
+    id: "ops/packaging",
+    layer: "ops",
+    path: "ops/packaging/image.ts",
+    exports: {
+      assertSelfContained: "(spec: ImageSpec) => ImageSpec",
+      assertNoEmbeddedPlacement: "(spec: ImageSpec) => ImageSpec",
+      assertImageDefinition: "(a: Artefacts) => true",
+      assertComposeBringsUpTheStack: "(a: Artefacts) => true",
+      readiness: "(stores: Record<string, boolean>) => Health",
+    },
+  },
+  {
+    id: "ops/stores",
+    layer: "ops",
+    path: "ops/stores/discipline.ts",
+    exports: {
+      routeWrite: "(w: StoreWrite) => StoreKind",
+      assertStoreVersion: "(onDisk: number, expected: number, store: string) => true",
+      assertBackupUsable: "(b: BackupRecord, required: string[]) => true",
+      assertRebuildable: "(analytical: string[], derivableFrom: string[]) => true",
+    },
+  },
+  {
+    id: "graph/ner",
+    layer: "graph",
+    path: "services/reasoning/ner/window.ts",
+    exports: {
+      windowText: "(text: string, maxLen: number, overlap: number) => NerWindow[]",
+      assertLabelsAreArguments: "(labels: string[], retrainRequired: boolean) => string[]",
     },
   },
   {

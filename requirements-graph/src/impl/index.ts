@@ -838,13 +838,709 @@ export function subsidiaryProfile(p: SubsidiaryProfile): SubsidiaryProfile & { s
 // The graph resolves module.fn through this map, so correspondence is a real
 // property of the code rather than a claim in a table.
 
+
+// ====================================================== ops/packaging (real)
+//
+// The vision claims the system installs in the next subsidiary on any
+// infrastructure that runs containers. Until now no node carried that claim, so
+// the gate could not check it and the document said so. These are the two
+// invariants that make the claim true rather than aspirational.
+
+export interface ImageSpec {
+  processes: string[];
+  volumes: string[];
+  managedServices: string[];
+  env: Record<string, string>;
+}
+
+/** One image, several supervised processes, no managed service dependency. */
+export function assertSelfContained(spec: ImageSpec): ImageSpec {
+  if (spec.managedServices.length > 0) {
+    throw new Error(
+      `image depends on managed services: ${spec.managedServices.join(", ")}. ` +
+      "The portability claim requires the stores to travel inside the image.",
+    );
+  }
+  if (spec.volumes.length !== 1) {
+    throw new Error(`expected exactly one data volume, found ${spec.volumes.length}`);
+  }
+  return spec;
+}
+
+/** No hostname, region or tenant baked into the image; configuration is environment. */
+export function assertNoEmbeddedPlacement(spec: ImageSpec): ImageSpec {
+  const banned = /(azure|aws|gcp|france-?central|https?:\/\/[^$])/i;
+  for (const [k, v] of Object.entries(spec.env)) {
+    if (banned.test(v) && !v.startsWith("${")) {
+      throw new Error(`environment ${k} hardcodes placement: ${v}`);
+    }
+  }
+  return spec;
+}
+
+// ========================================================= ops/stores (real)
+//
+// Three stores, one rule each, taken from the governance product this build
+// starts from. The rule is what makes the export at contract end a copy rather
+// than a project, and what lets the analytical store be rebuilt from evidence.
+
+export type StoreKind = "ledger" | "analytical" | "object";
+
+export interface StoreWrite {
+  store: StoreKind;
+  deterministic: boolean;
+  paidFor: boolean;
+  authoritative: boolean;
+}
+
+/**
+ * Anything non deterministic or paid for is evidence and belongs in the ledger.
+ * Anything deterministic and recomputable belongs in the analytical store.
+ * Object storage holds bytes and is never authoritative for state.
+ */
+export function routeWrite(w: StoreWrite): StoreKind {
+  if (w.store === "object" && w.authoritative) {
+    throw new Error("object storage is never authoritative for state");
+  }
+  const mustBeEvidence = !w.deterministic || w.paidFor;
+  const target: StoreKind = w.store === "object" ? "object" : mustBeEvidence ? "ledger" : "analytical";
+  if (w.store !== "object" && w.store !== target) {
+    throw new Error(
+      `write routed to ${w.store} but the rule puts it in ${target}: ` +
+      `deterministic=${w.deterministic}, paidFor=${w.paidFor}`,
+    );
+  }
+  return target;
+}
+
+/** The analytical store carries no state that cannot be rebuilt from the ledger. */
+export function assertRebuildable(analytical: string[], derivableFrom: string[]): true {
+  const orphan = analytical.filter((t) => !derivableFrom.includes(t));
+  if (orphan.length) {
+    throw new Error(`analytical tables not derivable from the ledger: ${orphan.join(", ")}`);
+  }
+  return true;
+}
+
+// ============================================================ graph/ner (real)
+//
+// Entity extraction resident in the image. Two failure modes are encoded here
+// because both are silent, and a silent failure in extraction reaches a client
+// note as a plausible invention.
+
+export interface NerWindow { start: number; end: number; text: string; }
+
+/**
+ * The extractor does not window long text. Past its limit it keeps the prefix
+ * and returns nothing from the rest, so windowing with overlap is done here and
+ * spans are mapped back to absolute offsets or provenance is lost.
+ */
+export function windowText(text: string, maxLen: number, overlap: number): NerWindow[] {
+  if (overlap >= maxLen) throw new Error("overlap must be smaller than the window");
+  if (text.length <= maxLen) return [{ start: 0, end: text.length, text }];
+  const out: NerWindow[] = [];
+  let start = 0;
+  while (start < text.length) {
+    const end = Math.min(start + maxLen, text.length);
+    out.push({ start, end, text: text.slice(start, end) });
+    if (end === text.length) break;
+    start = end - overlap;
+  }
+  return out;
+}
+
+/** Labels are an argument at inference, never a retrained class. */
+export function assertLabelsAreArguments(labels: string[], retrainRequired: boolean): string[] {
+  if (retrainRequired) {
+    throw new Error("changing the label set must be an argument at inference, not a retrain");
+  }
+  if (labels.length === 0) throw new Error("no labels supplied to the extractor");
+  return labels;
+}
+
+
+// ============================ boot: the security brief of S14.1, as functions
+//
+// S14.1 lists what the bilingual security assurance brief covers before the IT
+// meeting opens data access: least privilege, Entra ID B2B, Conditional Access,
+// a Microsoft Graph application registration, European Union data residency,
+// audit trails and offboarding. Audit was already X7. These are the rest, and
+// they belong in boot because every one of them gates a session being issued.
+
+/** The only Graph scopes this product may ever request. Mail.Send is absent on purpose. */
+export const DECLARED_SCOPES = [
+  "User.Read", "Calendars.ReadWrite", "Tasks.ReadWrite", "Mail.ReadWrite", "Files.ReadWrite",
+] as const;
+
+/**
+ * Least privilege, checked rather than asserted. A requested scope set is
+ * refused if it reaches beyond the declaration, and Mail.Send is refused by
+ * name because the vision clause "requests no permission to send anything in a
+ * representative's name" is exactly this and nothing else.
+ */
+export function assertLeastPrivilege(requested: string[]): string[] {
+  const declared = new Set<string>(DECLARED_SCOPES);
+  if (requested.some((s) => /^Mail\.Send$/i.test(s))) {
+    throw new Error("Mail.Send is never requested: nothing leaves in the representative's name");
+  }
+  const excess = requested.filter((s) => !declared.has(s));
+  if (excess.length) throw new Error(`scopes beyond the declaration: ${excess.join(", ")}`);
+  return requested;
+}
+
+export interface AccessContext {
+  mfa: boolean;
+  compliantDevice: boolean;
+  managedApp: boolean;
+  location: string;
+}
+
+/** Conditional Access, S14.1. A session that satisfies none of the controls is not a session. */
+export function requireConditionalAccess(ctx: AccessContext): AccessContext {
+  const failed: string[] = [];
+  if (!ctx.mfa) failed.push("multi factor");
+  if (!ctx.compliantDevice && !ctx.managedApp) failed.push("compliant device or managed application");
+  if (failed.length) throw new Error(`conditional access refused: ${failed.join(", ")}`);
+  return ctx;
+}
+
+export interface Offboarding { repId: string; revokedAt: string; tokensRevoked: number }
+
+/**
+ * Offboarding, S14.1. A departed representative keeps no access and no live
+ * token, and a read attempted afterwards fails rather than returning an empty
+ * result, because an empty result reads as "no data" instead of "no access".
+ */
+export function offboard(repId: string, activeTokens: string[]): Offboarding {
+  if (!repId) throw new Error("offboarding needs the representative it applies to");
+  OFFBOARDED.add(repId);
+  return { repId, revokedAt: "revoked", tokensRevoked: activeTokens.length };
+}
+
+const OFFBOARDED = new Set<string>();
+
+export function assertActive(repId: string): string {
+  if (OFFBOARDED.has(repId)) throw new Error(`${repId} is offboarded: access revoked`);
+  return repId;
+}
+
+/**
+ * S11.5 real data discipline. The mode switch exists so the product demonstrates
+ * with any live system down, and the sponsor requires representative testing on
+ * real data. Sample data therefore serves demonstration and never the pilot.
+ */
+export function assertPilotUsesLiveData(mode: "sample" | "live", purpose: "demo" | "pilot"): true {
+  if (purpose === "pilot" && mode === "sample") {
+    throw new Error("S11.5: the pilot runs on real data; sample data serves demonstrations");
+  }
+  return true;
+}
+
+
+// ============================ morning: the obligations S6.1.1 and S9.3 state
+//
+// Four behaviours the sources require and the tree did not carry. Each is small
+// and each fails in a way a representative would notice on day one, which is
+// the reason they belong before the pilot rather than in a defect list after it.
+
+/**
+ * S9.3. "Deduplication against the client book is mandatory", because some list
+ * members are already active Beta resellers and must be recognised as clients,
+ * not prospects. The universe loader dedupes a list against ITSELF, which is a
+ * different thing and leaves the failure this guards: a representative offered,
+ * as a new prospect, a customer they invoiced last month.
+ */
+export function dedupeAgainstBook<T extends { id: string; name?: string }>(
+  prospects: T[], book: { id: string; name?: string }[],
+): T[] {
+  const byId = new Set(book.map((a) => a.id));
+  const byName = new Set(book.map((a) => (a.name ?? "").trim().toLowerCase()).filter(Boolean));
+  return prospects.filter((p) => {
+    if (byId.has(p.id)) return false;
+    const n = (p.name ?? "").trim().toLowerCase();
+    return !(n && byName.has(n));
+  });
+}
+
+export interface PlannedStop {
+  id: string;
+  fixedAt?: string;      // set when the customer fixed the time; the optimiser may not move it
+  dwellMinutes: number;
+}
+
+/**
+ * WK:217. A stop carries no time, so an appointment the customer fixed is as
+ * reorderable as a cold call. Pinned positions are held: the optimiser orders
+ * the discretionary stops around them and never through them.
+ */
+export function assertFixedStopsHeld(before: PlannedStop[], after: PlannedStop[]): PlannedStop[] {
+  const pos = (xs: PlannedStop[], id: string) => xs.findIndex((s) => s.id === id);
+  for (const s of before.filter((x) => x.fixedAt)) {
+    if (pos(before, s.id) !== pos(after, s.id)) {
+      throw new Error(`stop ${s.id} was fixed at ${s.fixedAt} and the optimiser moved it`);
+    }
+  }
+  return after;
+}
+
+/**
+ * WK:214. The selection loop takes the minimum over end nodes and never adds the
+ * leg back, so the drive home is not costed on a day that can end two hours from
+ * base. A tour is closed: the return leg counts.
+ */
+export function tourCost(matrix: number[][], order: number[], closed: boolean): number {
+  if (order.length === 0) throw new Error("an empty tour has no cost");
+  let total = 0;
+  for (let i = 0; i + 1 < order.length; i++) total += matrix[order[i]!]![order[i + 1]!]!;
+  if (closed) total += matrix[order[order.length - 1]!]![order[0]!]!;
+  return total;
+}
+
+/**
+ * S6.1.1. "The representative can modify it: refuse a stop, move an appointment,
+ * add one." A plan the representative cannot change is a plan they override once
+ * and stop reading, which is the failure H5 names.
+ */
+export type PlanEdit =
+  | { kind: "refuse"; stopId: string }
+  | { kind: "move"; stopId: string; toIndex: number }
+  | { kind: "add"; stop: PlannedStop };
+
+export function applyPlanEdit(plan: PlannedStop[], edit: PlanEdit): PlannedStop[] {
+  const next = [...plan];
+  if (edit.kind === "refuse") {
+    const i = next.findIndex((s) => s.id === edit.stopId);
+    if (i < 0) throw new Error(`cannot refuse ${edit.stopId}: it is not in the plan`);
+    next.splice(i, 1);
+    return next;
+  }
+  if (edit.kind === "move") {
+    const i = next.findIndex((s) => s.id === edit.stopId);
+    if (i < 0) throw new Error(`cannot move ${edit.stopId}: it is not in the plan`);
+    if (edit.toIndex < 0 || edit.toIndex >= next.length) throw new Error("move target is off the day");
+    const [s] = next.splice(i, 1);
+    next.splice(edit.toIndex, 0, s!);
+    return next;
+  }
+  if (next.some((s) => s.id === edit.stop.id)) throw new Error(`${edit.stop.id} is already in the plan`);
+  next.push(edit.stop);
+  return next;
+}
+
+
+// ================== visit: the voice interaction contract of S6.4.2, and S11.3
+//
+// C7 already carries the five state machine. S6.4.2 states a contract AROUND it
+// that nothing checked: how a turn starts, whether the representative can
+// interrupt, when the microphone opens, and how end of speech adapts. Every one
+// of these is a hands free property, and S11.3 makes hands free the primary mode
+// because the representative is driving.
+
+export interface VoiceConfig {
+  wakeWord: boolean;
+  bargeIn: boolean;
+  echoCancellation: boolean;
+  preCachedPrompts: string[];
+}
+
+/**
+ * Tap to talk, no wake word, barge in supported. A wake word in a moving car
+ * fires on the radio; barge in is what lets the representative cut the assistant
+ * off rather than wait for it to finish.
+ */
+export function assertVoiceContract(cfg: VoiceConfig): VoiceConfig {
+  if (cfg.wakeWord) throw new Error("S6.4.2: tap to talk, no wake word");
+  if (!cfg.bargeIn) throw new Error("S6.4.2: barge in must be supported");
+  if (!cfg.echoCancellation) throw new Error("S6.4.2: echo cancellation is required");
+  if (cfg.preCachedPrompts.length === 0) {
+    throw new Error("S6.4.2: fixed prompts are pre cached for zero round trip latency");
+  }
+  return cfg;
+}
+
+/**
+ * Adaptive end of speech detection, shortening from one and a half seconds to
+ * eight tenths of a second on a complete phrase. Holding the long threshold on
+ * a complete phrase makes every turn feel a second and a half slow; using the
+ * short one on an incomplete phrase cuts the representative off mid sentence.
+ */
+export function endOfSpeechMs(phraseComplete: boolean): number {
+  return phraseComplete ? SILENCE_COMPLETE_MS : SILENCE_INCOMPLETE_MS;
+}
+
+/** S11.3. Voice is primary; text is the fallback where noise defeats it. */
+export function selectInputMode(noiseDb: number, voiceAvailable: boolean): "voice" | "text" {
+  if (!voiceAvailable) return "text";
+  return noiseDb >= 75 ? "text" : "voice";
+}
+
+/**
+ * S6.2.1. "The representative selects a client OR a prospect." A debrief with no
+ * target lands nowhere, and a prospect debrief cannot be grounded on the client
+ * book, so the kind has to travel with the capture rather than be inferred later.
+ */
+export type VisitTarget = { kind: "client" | "prospect"; id: string };
+
+export function startCaptureFor(target: VisitTarget, visitId: string) {
+  if (!visitId) throw new Error("a capture must belong to a visit");
+  if (!target.id) throw new Error("a debrief must name the client or prospect it is about");
+  if (target.kind !== "client" && target.kind !== "prospect") {
+    throw new Error("a debrief targets a client or a prospect, S6.2.1");
+  }
+  return { visitId, target, groundable: target.kind === "client" };
+}
+
+
+// ============== follow up: the recipient lock, the manager channel, credentials
+//
+// S15.2 makes the recipient lock "mandatory and automated". It is the control
+// that stops a demonstration reaching a real customer, and it had no node: a
+// payload that resolves to a real address still leaves only to the locked
+// demonstration recipient until the lock is deliberately lifted for production.
+
+export interface OutboundPayload {
+  to: string;
+  subject: string;
+  approvalId: string;
+}
+
+export interface RecipientLock { locked: boolean; demonstrationAddress: string }
+
+/**
+ * S15.2. Proven against the workflow itself rather than against a wrapper,
+ * because a lock that lives one layer above the sender is a lock the sender can
+ * be called around.
+ */
+export function applyRecipientLock(p: OutboundPayload, lock: RecipientLock): OutboundPayload {
+  if (!p.approvalId) throw new Error("S15.1: no outbound payload leaves without an approval");
+  if (!lock.locked) return p;
+  if (!lock.demonstrationAddress) {
+    throw new Error("the lock is on but no demonstration address is configured, so nothing may leave");
+  }
+  return { ...p, to: lock.demonstrationAddress };
+}
+
+/**
+ * S6.4.1 lists six guided voice actions and the tree carried five. The message
+ * to the manager is the sixth, and it is the one that leaves the representative's
+ * own scope, so it takes the same approval and the same lock as any other send.
+ */
+export function messageToManager(repId: string, managerAddress: string, body: string,
+                                 approvalId: string): OutboundPayload {
+  if (!approvalId) throw new Error("a message to the manager needs an approval like any other send");
+  if (!body.trim()) throw new Error("an empty message to the manager is refused");
+  if (!managerAddress) throw new Error("no manager address resolved for " + repId);
+  return { to: managerAddress, subject: `Message de ${repId}`, approvalId };
+}
+
+/**
+ * S11.6. "Credentials live server side only." The browser holds none, which is
+ * why the pwa layer may perform no outbound action. Checked as data rather than
+ * trusted as a convention.
+ */
+export function assertNoClientCredential(bundle: Record<string, string>): true {
+  const smells = /(secret|token|password|api[_-]?key|client[_-]?secret)/i;
+  const leaked = Object.entries(bundle)
+    .filter(([k, v]) => smells.test(k) && v.trim() !== "" && !v.startsWith("${"))
+    .map(([k]) => k);
+  if (leaked.length) {
+    throw new Error(`credentials live server side only, found in the client bundle: ${leaked.join(", ")}`);
+  }
+  return true;
+}
+
+
+// ============ cross cutting: what E4b asks for, and what the proposal commits
+//
+// E4b is the client's own question: intellectual property ownership,
+// cybersecurity, and data sovereignty with European hosting and processing. The
+// document answered all three in prose and the tree checked none of them. These
+// are the answers as functions, so the answer and the build cannot diverge.
+
+export interface LicencePosition {
+  buildPaidInFull: boolean;
+  betaUsageLicence: "none" | "perpetual";
+  genericComponentsRetainedBy: "Bartholdi Labs" | "Beta";
+}
+
+/**
+ * P15. A perpetual usage licence to Beta France on full Build payment, with the
+ * reusable generic components retained as Bartholdi Labs property. Both halves
+ * matter: the retention is what allows the at cost Build, and it is disclosed
+ * rather than assumed.
+ */
+export function assertLicencePosition(p: LicencePosition): LicencePosition {
+  if (p.buildPaidInFull && p.betaUsageLicence !== "perpetual") {
+    throw new Error("P15: full payment grants Beta a perpetual usage licence");
+  }
+  if (p.genericComponentsRetainedBy !== "Bartholdi Labs") {
+    throw new Error("P15: reusable generic components are retained, which is what allows the at cost Build");
+  }
+  return p;
+}
+
+export interface DataPosture {
+  audioRetainedAfterTranscription: boolean;
+  prospectionHoldsPersonalData: boolean;
+  transfersOutsideUnion: { destination: string; documented: boolean }[];
+  hostedInUnion: boolean;
+}
+
+/**
+ * S14.3 and S12.2. Data minimisation, no audio kept once the transcript exists,
+ * every transfer outside the Union documented while the sovereign swap is
+ * pending, and Beta data not resting on a host outside the Union.
+ */
+export function assertDataPosture(d: DataPosture): DataPosture {
+  if (d.audioRetainedAfterTranscription) {
+    throw new Error("S14.3: audio is deleted once transcription completes");
+  }
+  if (d.prospectionHoldsPersonalData) {
+    throw new Error("S14.3: the prospection engine carries professional entity data only");
+  }
+  const undocumented = d.transfersOutsideUnion.filter((t) => !t.documented).map((t) => t.destination);
+  if (undocumented.length) {
+    throw new Error(`S14.3: undocumented transfer outside the Union to ${undocumented.join(", ")}`);
+  }
+  if (!d.hostedInUnion) throw new Error("S12.2: Beta data is not hosted outside the Union");
+  return d;
+}
+
+/**
+ * S14.2. The sponsor's personal mobile number, used in demonstrations, must
+ * never reach the public bundle, client code, browser logs or a committed file.
+ * It is personal data about a named individual rather than a secret, which is
+ * why the credential scan does not catch it and this exists separately.
+ */
+export function assertNoSponsorNumber(artefacts: Record<string, string>, number: string): true {
+  if (!number.trim()) throw new Error("the number to scan for must be supplied");
+  // A French mobile appears as 06 12 34 56 78 and as +33 6 12 34 56 78, and the
+  // second does not contain the first as a substring: the international form
+  // drops the trunk zero. Comparing raw digits therefore misses the exact case
+  // this guards, which is a demonstration deck carrying the international form.
+  const national = (raw: string) => {
+    let d = raw.replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    if (d.startsWith("33") && d.length >= 11) d = d.slice(2);
+    if (d.startsWith("0")) d = d.slice(1);
+    return d;
+  };
+  const target = national(number);
+  if (target.length < 6) throw new Error("the number to scan for is too short to match safely");
+  const found = Object.entries(artefacts)
+    .filter(([, v]) => {
+      const hay = v.replace(/\D/g, "");
+      return hay.includes(target) || national(v).includes(target);
+    })
+    .map(([k]) => k);
+  if (found.length) {
+    throw new Error(`S14.2: the sponsor's number reached ${found.join(", ")}`);
+  }
+  return true;
+}
+
+export interface SupportCommitments {
+  responseBusinessHours: number;
+  warrantyMonths: number;
+  criticalSecurityFixWithoutDelay: boolean;
+}
+
+/**
+ * P14 sells a twenty four business hour response, P15 grants a three month
+ * warranty after final acceptance, and P9 and P15 both commit to critical
+ * security fixes without delay. Three different commitments, and the Run sizing
+ * is against the first only, which is why the other two are named here.
+ */
+export function assertSupportCommitments(c: SupportCommitments): SupportCommitments {
+  if (c.responseBusinessHours > 24) throw new Error("P14 commits to a twenty four business hour response");
+  if (c.warrantyMonths < 3) throw new Error("P15 grants three months of warranty after final acceptance");
+  if (!c.criticalSecurityFixWithoutDelay) {
+    throw new Error("P9 and P15 both commit to critical security fixes without delay");
+  }
+  return c;
+}
+
+/**
+ * S18.5. European hosted voice and inference must match the latency budget of
+ * the voice contract. Instrumented on the European stack BEFORE field cutover,
+ * because discovering it afterwards costs the first impression S17.2 rests on.
+ */
+export function assertLatencyBudget(measuredMs: number, budgetMs: number, stack: "eu" | "demo"): true {
+  if (stack !== "eu") throw new Error("S18.5: the budget is proven on the European stack, not the demonstration one");
+  if (measuredMs > budgetMs) {
+    throw new Error(`S18.5: ${measuredMs}ms exceeds the ${budgetMs}ms voice contract budget`);
+  }
+  return true;
+}
+
+
+// ================= the technical layer: artefacts rather than design objects
+//
+// R32 and R33 assert properties of an ImageSpec and a StoreWrite, which are
+// objects a test constructs. That proves the RULE and not the ARTEFACT. These
+// check the things a deployment actually needs to exist, and they take the file
+// system as an argument so the same assertion serves a fixture in the gate and
+// the real tree in CI.
+
+export interface Artefacts {
+  /** Relative path to contents, as the repository actually holds them. */
+  files: Record<string, string>;
+}
+
+/** A container definition that names a base, installs, copies and declares a port. */
+export function assertImageDefinition(a: Artefacts): true {
+  const df = a.files["Dockerfile"];
+  if (df === undefined) throw new Error("no Dockerfile: the single image of Phase C does not exist");
+  const need: [RegExp, string][] = [
+    [/^FROM\s+\S+/m, "a pinned base image"],
+    [/^(COPY|ADD)\s+/m, "the application copied in"],
+    [/^(CMD|ENTRYPOINT)\s+/m, "a start command"],
+    [/^VOLUME\s+/m, "the data volume the stores live on"],
+  ];
+  const missing = need.filter(([re]) => !re.test(df)).map(([, what]) => what);
+  if (missing.length) throw new Error(`Dockerfile is missing ${missing.join(", ")}`);
+  return true;
+}
+
+/** One compose file that brings the whole product up, with the volume attached. */
+export function assertComposeBringsUpTheStack(a: Artefacts): true {
+  const yml = a.files["docker-compose.yml"] ?? a.files["compose.yml"];
+  if (yml === undefined) throw new Error("no compose file: one command does not bring the stack up");
+  if (!/volumes:/.test(yml)) throw new Error("compose declares no volume, so state does not survive a restart");
+  if (!/ports:/.test(yml)) throw new Error("compose exposes no port, so nothing can reach the application");
+  return true;
+}
+
+/**
+ * A readiness endpoint that reports each store separately. A single boolean
+ * cannot tell an operator which of the three stores failed, and that is the
+ * question at three in the morning.
+ */
+export interface Health { ok: boolean; stores: Record<string, boolean> }
+
+export function readiness(stores: Record<string, boolean>): Health {
+  const names = Object.keys(stores);
+  if (names.length === 0) throw new Error("readiness must report the stores by name, not a bare boolean");
+  return { ok: names.every((n) => stores[n]), stores };
+}
+
+
+// ===================== the technical layer the specification states and the
+// ===================== tree had not carried
+//
+// Five concerns, each named in the specification and none of them previously a
+// node. They are technical rather than functional, which is exactly why they
+// were missed: nobody demonstrates a migration.
+
+/**
+ * S13.2. The canonical objects, and the rule from S13.1 that a new one is
+ * recorded in a data contracts delta rather than appearing quietly. A field
+ * added without provenance is how a note ends up carrying something no source
+ * supports, which is the failure R4.4 exists to prevent one layer up.
+ */
+export const CANONICAL_OBJECTS = [
+  "Client", "Visit", "VisitNote", "Task", "Prospect", "Stop", "DayPlan",
+  "Equivalence", "Promo", "CatalogueRef", "Brief", "ApprovalId", "AuditRow",
+] as const;
+
+export const CLIENT_FIELDS = [
+  "accountNumber", "name", "class", "sector", "representative",
+  "netSales", "budget", "address", "geocode",
+] as const;
+
+export function assertCanonicalObject(name: string, fields: string[]): true {
+  if (!(CANONICAL_OBJECTS as readonly string[]).includes(name)) {
+    throw new Error(`${name} is not a canonical object; S13.1 requires a data contracts delta first`);
+  }
+  if (name === "Client") {
+    const missing = (CLIENT_FIELDS as readonly string[]).filter((f) => !fields.includes(f));
+    if (missing.length) throw new Error(`Client is missing ${missing.join(", ")}, S13.2`);
+  }
+  return true;
+}
+
+/**
+ * S11.5 and S13.1. An adapter reaches a system we do not own, so it fails. What
+ * matters is that it fails in a declared way: a bounded retry on a transient
+ * fault, and an immediate surface on a permanent one, because retrying a refusal
+ * just delays the truth.
+ */
+export type AdapterFault = "transient" | "permanent";
+
+export interface AttemptOutcome { attempts: number; surfaced: boolean }
+
+export function callAdapterWithRetry(
+  fault: AdapterFault | null, maxAttempts: number,
+  run: (attempt: number) => boolean,
+): AttemptOutcome {
+  if (maxAttempts < 1) throw new Error("an adapter call needs at least one attempt");
+  if (fault === "permanent") {
+    run(1);
+    return { attempts: 1, surfaced: true };
+  }
+  let attempts = 0;
+  while (attempts < maxAttempts) {
+    attempts += 1;
+    if (run(attempts)) return { attempts, surfaced: false };
+  }
+  return { attempts, surfaced: true };
+}
+
+/**
+ * The stores travel inside the image, so their schema travels with it. A store
+ * opened at a version the code does not know is refused rather than migrated
+ * silently, because a silent migration on a ledger is an edit to evidence.
+ */
+export function assertStoreVersion(onDisk: number, expected: number, store: string): true {
+  if (onDisk > expected) {
+    throw new Error(`${store} is at version ${onDisk}, newer than this build expects (${expected})`);
+  }
+  if (onDisk < expected) {
+    throw new Error(`${store} needs migration from ${onDisk} to ${expected}, which is a deliberate step`);
+  }
+  return true;
+}
+
+/**
+ * R26 returns the data at contract end. That is reversibility, not operations.
+ * A backup is the thing that exists on a Tuesday when the volume is lost, and
+ * one that has never been restored is a belief rather than a backup.
+ */
+export interface BackupRecord { takenAt: string; stores: string[]; restoreVerifiedAt: string | null }
+
+export function assertBackupUsable(b: BackupRecord, required: string[]): true {
+  const missing = required.filter((r) => !b.stores.includes(r));
+  if (missing.length) throw new Error(`the backup omits ${missing.join(", ")}`);
+  if (!b.restoreVerifiedAt) {
+    throw new Error("a backup with no verified restore is a belief, not a backup");
+  }
+  return true;
+}
+
+/**
+ * S14.2 and S12.6. Credentials arrive from the platform secret store at start
+ * up. The recorded workaround, a token living inside a workflow node because the
+ * shared plan had no environment variables, is exactly what this refuses.
+ */
+export function assertSecretsFromEnvironment(config: Record<string, string>): true {
+  const secretish = /(secret|token|password|key)/i;
+  const inline = Object.entries(config)
+    .filter(([k, v]) => secretish.test(k) && v.trim() !== "" && !v.startsWith("${") && !v.startsWith("file:"))
+    .map(([k]) => k);
+  if (inline.length) {
+    throw new Error(`literal secrets in configuration: ${inline.join(", ")}. They arrive at start up.`);
+  }
+  return true;
+}
+
 export const IMPL: Record<string, Record<string, unknown>> = {
   "planner/cadence": { cadenceDebt, rankByDebt, complianceByClass },
   "planner/assemble": { takeDayCandidates, computeSlack },
-  "planner/sequence": { heldKarpOrder },
+  "planner/sequence": { heldKarpOrder, assertFixedStopsHeld, tourCost },
   "planner/inject": { rankProspects, buildInjectionReason },
   "bff/plan": { generatePlan, recordInjectionOutcome },
-  "bff/auth": { resolveRepFromToken, onBehalfOf, requireMfa },
+  "bff/auth": { resolveRepFromToken, onBehalfOf, requireMfa, assertLeastPrivilege,
+                requireConditionalAccess, offboard, assertActive },
   "bff/graph": { syncCalendar, createMailDraft, createTask, createAppointment },
   "bff/notes": { persistNote, fallbackToSharePoint },
   "bff/orders": { portfolioOrderStatus },
@@ -854,14 +1550,20 @@ export const IMPL: Record<string, Record<string, unknown>> = {
   "graph/french": { assertFrenchCopyRule, inferFrenchDueDate },
   "graph/brief": { probableChallenges, discoveryQuestions, upsellPaths,
                    differentiationAngle, assembleBrief },
-  "ops/security": { assertEncryption, assertEnvironmentSeparation, penTestGate },
-  "ops/compliance": { dpiaRecord },
+  "ops/security": { assertSecretsFromEnvironment, assertEncryption, assertEnvironmentSeparation, penTestGate, assertNoClientCredential },
+  "ops/compliance": { dpiaRecord, assertLicencePosition, assertDataPosture,
+                      assertNoSponsorNumber, assertSupportCommitments, assertLatencyBudget },
   "ops/metrics": { captureBaseline, newBaselineStore, qualifiedAppointments,
                    netSellingTime, adminHoursSaved, notesWithoutRetyping, followUpDelay },
   "ops/reversibility": { exportAll },
+  "ops/packaging": { assertSelfContained, assertNoEmbeddedPlacement,
+                     assertImageDefinition, assertComposeBringsUpTheStack, readiness },
+  "ops/stores": { routeWrite, assertRebuildable, assertStoreVersion, assertBackupUsable },
+  "graph/ner": { windowText, assertLabelsAreArguments },
   "ops/delivery": { acceptanceRecord },
   "ops/run": { meterInference, newMeterStore, enforceMonthlyCap, usageReport, subsidiaryProfile },
-  "adapters/registry": { openAdapters },
+  "adapters/registry": { openAdapters, assertPilotUsesLiveData,
+                         assertCanonicalObject, callAdapterWithRetry },
   "adapters/book": { loadBook, groundAccountFields },
   "adapters/proclient": { assertReadOnly, fetchOrders, writeNote },
   "adapters/catalogue": { resolveReferences, activePromotions, filterByFamily },
@@ -869,14 +1571,15 @@ export const IMPL: Record<string, Record<string, unknown>> = {
   "adapters/powerbi": { fetchExtract },
   "adapters/sap": { fetchMasterData },
   "adapters/osrm": { durationMatrix },
-  "prospection/engine": { loadProspectUniverse },
-  "pwa/plan": { onInjectionDecision, renderDay },
+  "prospection/engine": { loadProspectUniverse, dedupeAgainstBook },
+  "pwa/plan": { onInjectionDecision, renderDay, applyPlanEdit },
   "pwa/offline": { cacheDayAndDrainQueue, enqueue },
   "pwa/i18n": { installFrenchLocale },
-  "voice/machine": { reduceTurn, SILENCE_COMPLETE_MS, SILENCE_INCOMPLETE_MS },
-  "voice/capture": { startCapture },
+  "voice/machine": { reduceTurn, SILENCE_COMPLETE_MS, SILENCE_INCOMPLETE_MS,
+                     assertVoiceContract, endOfSpeechMs },
+  "voice/capture": { startCapture, selectInputMode, startCaptureFor },
   "voice/transcribe": { streamTranscript },
-  "outbound/service-memo": { execute },
+  "outbound/service-memo": { execute, applyRecipientLock, messageToManager },
   "ops/onboarding": { renderOnePager },
   "ops/sizing": { assertConcurrency },
 };
