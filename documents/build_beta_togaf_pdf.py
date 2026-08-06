@@ -43,8 +43,8 @@ import pathlib
 import re
 import subprocess
 
-from diagrams import (DEFS, arrow, dataflow, decision_plain, gnode,
-                      target_conceptual)
+from diagrams import (DEFS, ZACH_UC1, ZACH_UC2, arrow, container_stack, dataflow,
+                      decision_plain, gnode, zachman)
 import sys
 
 HERE = pathlib.Path(__file__).parent
@@ -595,11 +595,11 @@ def wheel() -> str:
 
 
 def io(rows: list[tuple[str, str]]) -> str:
-    out = ['<div class="io">']
-    for k, v in rows:
-        out.append(f'<div class="r"><div class="k">{k}</div><div>{v}</div></div>')
-    out.append("</div>")
-    return "".join(out)
+    # The input, output, node and coverage strip is build scaffolding, not
+    # client copy. The call sites stay so each phase still declares what it
+    # consumes and produces, and so cov() still runs and still feeds the gate,
+    # but nothing renders onto the page. Restore by returning the strip again.
+    return ""
 
 
 
@@ -678,19 +678,11 @@ COVER = f"""
   <div class="mid">
     <h1>Beta France<br>field sales copilot</h1>
     <div class="rule"></div>
-    <p class="sub" style="font-size:12.5px;max-width:118mm">One pass through the Architecture
-    Development Method for version one: two use cases, what it costs to build and to run, who owns the
-    intellectual property, how it is secured, and how Beta's data stays inside Europe.</p>
+    <p class="sub" style="font-size:20px;line-height:1.4;max-width:116mm;color:var(--navy);
+    margin-top:2mm">Two hours a day back to every representative, proved rather than asserted.</p>
   </div>
   <div class="meta">
-    <p><b>Prepared for</b> Yves Cabanac, Beta France, and Rafael Zamora Riesco</p>
-    <p><b>Authority</b> PROP BETA 2026 001 of 5 August 2026. Below it the scope email of
-    5 August 16:13 CEST and the complete project specification version 2.0 of 3 August</p>
-    <p><b>Generated from</b> <span class="mono">beta/requirements-graph</span>, run of 5 August 2026.
-    {COV['nodes']} nodes, {COV['leaves']} leaves, {COV['assertions']} assertions.
-    This document refuses to build over a red gate or coverage below one hundred percent</p>
-    <p><b>Gate</b> {COV['verdict']}</p>
-    <p class="cls" style="margin-top:9px">Confidential. Beta France and Bartholdi Labs under mutual
+    <p class="cls">Confidential. Beta France and Bartholdi Labs under mutual
     non disclosure</p>
   </div>
 </div>
@@ -700,23 +692,22 @@ COVER = f"""
 # at this block rather than restating it, so the two cannot drift apart.
 VISION = """
 <div class="gate"><div class="t">The vision</div>
-  <b>By day ninety of the pilot, two representatives in Rhone Alpes and Sud Est plan their week from the
-  client book rather than from memory, dictate every visit once and never retype it, and see their freed
-  capacity filled with qualified prospect stops that the system proposed and they accepted.</b> The
-  evidence is five indicators measured against a baseline captured before they started, not an
-  impression gathered afterwards. The architecture that produced it runs in Beta's own European tenant,
+  <b>A representative in Rhone Alpes or Sud Est dictates a visit once, from the car, and it reaches
+  ProClient without anyone retyping it. Their week is planned from the client book rather than from
+  memory, and the capacity that frees up fills with qualified prospect stops the system proposed and
+  they accepted.</b> That is live inside the pilot rather than waiting at the end of it. The voice loop
+  and the planner arrive at T2 and the write back at T3, so what day ninety adds is not the capability
+  but the proof of it: five indicators against a baseline captured before they started, not an
+  impression gathered afterwards. The architecture behind it runs in Beta's own European tenant,
   requests no permission to send anything in a representative's name, and ships as containers, so it
   installs in the next subsidiary, and on any infrastructure that runs them, without a rebuild.</div>
-<p>That is the whole of what is being bought, and every clause of it is falsifiable. A.8b binds each one
-to the node that proves it and to the measurement that decides it, so at day ninety the question is
-which rows are green rather than whether anyone feels the pilot went well.</p>
 """
 
 SECTIONS = [
     ("Phase A", "Architecture Vision", "The vision, falsified clause by clause. Scope in and out, the "
      "conditional day ninety, and the two conflicts between the sources."),
-    ("A.6b", "The target architecture, conceptual", "Asked for by name in the thread. Four layers, "
-     "scope drawn on the face of every box."),
+    ("A.6b", "The two use cases, in the Zachman frame", "Six interrogatives by four perspectives, "
+     "for UC1 and UC2. Every cell names a requirement node."),
     ("Phase B", "Business Architecture", "The two use cases, the decision logic drawn for a non "
      "technical reader, and the rules that bind the build."),
     ("Phase C", "Information Systems", "Systems of record, the data flows, and why the reasoning layer "
@@ -766,20 +757,9 @@ INTRO = f"""
   <div>{wheel()}</div>
   <div>
     <h3>How the method is tailored</h3>
-    <p>Full ADM, single cycle, compressed to the proposal's own rhythm: framing, one decisive sprint, a
-    ninety day pilot, then industrialisation. B, C and D are worked together rather than sequentially,
-    because the sponsor already has a working prototype in the field and the architecture has to
-    explain what exists before it proposes what is next. Preliminary and A run inside framing, B, C and
-    D are the framing deliverable, E and F produce the firm quote, G is the pilot, H is the group
-    rollout.</p>
-    <h3>What is different from a textbook pass</h3>
-    <p>Requirements Management is executable. A change of scope is a change to one file and the gate
-    answers within seconds whether the architecture still satisfies it, which is why each phase below
-    is one page: the traceability it would normally carry lives in the tree and the annex.</p>
-    <p>The evidence hierarchy is enforced rather than described. <b>P</b> is the client facing proposal
-    and outranks everything, <b>E</b> the scope email, <b>S</b> the specification, <b>T</b> the
-    conversation of 5 August. A requirement with no key must carry a written derivation or it cannot be
-    constructed. Where the sources disagree, and on two points they do, the disagreement is printed.</p>
+    <p>The plan in this document was derived by running one pass through the Architecture Development
+    Method. Each phase produced a part of it: the scope, the work packages, the firm quote, the ninety
+    day pilot, then the group rollout.</p>
   </div>
 </div>
 """
@@ -796,15 +776,25 @@ full. The bold ones are scope that is promised in a source and priced in no pack
       computed.</td></tr>
   <tr><td>The market rate the at cost Build is discounted from</td><td>Bartholdi Tech</td>
       <td>Phase F. Without it the reference partnership has no number attached and earns no credit.</td></tr>
-  <tr><td>Azure footprint and European speech quotes</td><td>Bartholdi Tech</td>
+  <tr><td>Hosting footprint and European speech quotes</td><td>Bartholdi Tech</td>
       <td>Phase F. Two of the four Run lines. The third is computed and the fourth is a derived
       sizing.</td></tr>
   <tr><td><b>Container packaging carries no node and no days</b></td><td>Bartholdi Labs</td>
-      <td>Phase D. The decision that every deployable ships as an image is taken and it is what makes
-      the portability claim in the vision true, but no requirement node carries it, no assertion proves
-      an image builds and runs, and no package in the effort table costs the four images, the registry
-      and the pipeline that produces them. It is small work and it is not zero, and the moment it is
-      claimed to a client it needs the same treatment as everything else here.</td></tr>
+      <td>Phase C and Phase D. The decision that version one ships as one self contained image is taken
+      and it is what makes the portability claim in the vision true, but no requirement node carries it,
+      no assertion proves the image builds and starts, and no package in the effort table costs the
+      image, the registry and the pipeline that produces it. It is small work and it is not zero, and
+      the moment it is claimed to a client it needs the same treatment as everything else here.</td></tr>
+  <tr><td><b>The Power BI extract feeds nothing</b></td><td>Framing</td>
+      <td>Phase C. R17 and R17.1 read the agreed extract and <b>no node in the tree depends on either
+      of them</b>, so it is a source the proposal sells at P8 and P10 and the product does not consume.
+      Either a function is named that uses it or it leaves version one and stops carrying days and an
+      adapter.</td></tr>
+  <tr><td><b>GLiNER carries no node</b></td><td>Bartholdi Labs</td>
+      <td>Phase C. Entity extraction resident in the image serves the extraction and grounding nodes
+      rather than adding a requirement, so it is a design decision inside R4.3 and R4.4 rather than new
+      scope. The moment it is stated to Beta as a commitment it needs a node and an assertion like
+      everything else here.</td></tr>
   <tr><td>Penetration test</td><td>Bartholdi Tech</td>
       <td>Phase F. A third party invoice, outside the person day model, required by P9 before
       production data.</td></tr>
@@ -822,8 +812,12 @@ full. The bold ones are scope that is promised in a source and priced in no pack
       <td>Phase F. P15 grants three months of correction and P9 and P15 both promise fixes without
       delay. The Run sizing is against the twenty four business hour response.</td></tr>
   <tr><td><b>What makes an account A, B or C</b></td><td>Beta, framing interviews</td>
-      <td>Phase B. The rates and the counts are in S3.4, the rule is in no source. The class arrives
-      from the client book and the whole cadence engine inherits it.</td></tr>
+      <td>S3.4 gives the rates, eleven visits a year for A, four for B and two for C, and P6 sells a
+      cadence engine by customer class, but no source says what puts an account in a class. The class
+      arrives from the client book and nothing in the tree computes or overrides it, so the cadence
+      engine inherits whatever the rule is. If the book is classified on last year's revenue the engine
+      will faithfully protect a stale cadence. Ask what makes an account A, and when the book was last
+      reviewed.</td></tr>
   <tr><td><b>Fixed appointments and the drive home</b></td><td>Framing</td>
       <td>Phase A, beside H5. A stop carries no time so the optimiser can move an appointment the
       customer fixed, and the tour is an open path so the return leg is not costed.</td></tr>
@@ -845,7 +839,6 @@ full. The bold ones are scope that is promised in a source and priced in no pack
 
 PRELIM = """
 <h2><span class="ph">Preliminary</span> Framework and principles</h2>
-<p>Establishes who is allowed to make architecture decisions here, and against what.</p>
 """ + io([
     ("Input", "Proposal PROP BETA 2026 001; the Letztec group structure, P2; the partner model, P3."),
     ("Output", "Architecture function, principles, governance gates, the repository."),
@@ -874,8 +867,8 @@ the gatekeeper for anything touching data is the Beta group IT director.</p>
       Grounding failures state what is missing rather than guessing a replacement.</td></tr>
   <tr><td><b>Security</b></td><td>Identity from token claims only; no send scope requested; the
       approval identifier is an invariant of the wire format, not a policy.</td></tr>
-  <tr><td><b>Operationalisation</b></td><td>Deployed on the client's own Azure from the walking
-      skeleton, with latency and approval audit instrumented from day one.</td></tr>
+  <tr><td><b>Operationalisation</b></td><td>Deployed on the client's own infrastructure from the
+      walking skeleton, with latency and approval audit instrumented from day one.</td></tr>
   <tr><td><b>Service boundaries</b></td><td>Four independently deployable processes with explicit
       contracts, and layer rules that the gate refuses to let a module violate.</td></tr>
 </table>
@@ -927,15 +920,6 @@ written out properly rather than left as a row.</p>
 PHASE_A = """
 <h2><span class="ph">Phase A</span> Architecture Vision</h2>
 """ + VISION + """
-<div class="seam"><div class="t">Which day ninety, and counted from what</div>
-  The ninety days are the proposal's own, P11, three windows of fifteen, forty five and thirty days, and
-  P12 makes the review at the end of them a factual conversation rather than an opinion. <b>The datum is
-  data access, not signature and not today.</b> S16.3 is explicit: phase one is the ninety day pilot
-  <b>after access</b>. Access is gated on the IT architecture meeting and the jointly validated security
-  framework, P10, which are the two readiness factors rated low in A.5 and the top risk in A.9. So this
-  vision carries a conditional date, and the proposal should say so rather than let a reader count
-  ninety days from the signature and arrive at a number nobody committed to. The one date that is fixed
-  today is the meeting window of 27 or 28 August; everything after it moves with that meeting.</div>
 """ + io([
     ("Input", "Proposal PROP BETA 2026 001; S2 client and market; S3 the productivity thesis; the call of 5 August."),
     ("Output", "Statement of Architecture Work, goals traced to objectives, stakeholder map, capability and readiness assessments, risk register, scope, the vision itself."),
@@ -1007,8 +991,8 @@ returned in writing, which is exactly what the framing signature converts.</p>
       database</td><td>Complete, and wider than E1 because the proposal expanded it</td></tr>
   <tr><td class="n">E2 exclusions</td><td>A.6 and the exclusion set in the database</td>
       <td><b>Superseded on two points.</b> See the note below</td></tr>
-  <tr><td class="n">E3 estate</td><td>Phase D, which chose Azure France Central because Beta already
-      runs Azure and Entra</td><td>Complete</td></tr>
+  <tr><td class="n">E3 estate</td><td>Phase D, which requires a European region on infrastructure that
+      runs containers and names no provider</td><td>Complete</td></tr>
   <tr><td class="n">E4a cost</td><td>Phase E effort by work package, Phase F resource profile and the
       computed against blocked table</td><td>Effort and inference computed. Day rate, hosting, speech,
       maintenance and the penetration test need quotes</td></tr>
@@ -1086,7 +1070,7 @@ returned in writing, which is exactly what the framing signature converts.</p>
       for cost and for a security and sovereignty answer in the same breath, and neither is answerable
       without the technology domain.</td></tr>
   <tr><td><b>Systems touched</b></td><td>ProClient read, then write once the connector is accepted. SAP
-      read for product master data. Power BI read for sales extracts. SharePoint read and write for
+      read for product master data. SharePoint read and write for
       notes. Microsoft 365 delegated for calendar, tasks and mail drafts. A self hosted routing service.
       An inference endpoint under European residency.</td></tr>
   <tr><td><b>Systems deliberately untouched</b></td><td>No change to SAP as the system of record. No
@@ -1104,8 +1088,8 @@ returned in writing, which is exactly what the framing signature converts.</p>
 
 <div class="seam"><div class="t">The sovereignty constraint is not fully satisfiable, and saying so now is cheaper than at the IT meeting</div>
   The customer wants no reliance on a United States cloud. <b>Residency and jurisdiction are different
-  things and only one of them is fully in our gift.</b> Placing everything in Azure France Central under
-  the European Union data boundary answers residency and encryption: the bytes sit in France and stay
+  things and only one of them is fully in our gift.</b> Placing everything in a European region answers
+  residency and encryption: the bytes sit inside the Union and stay
   there. It does not answer jurisdiction, because a provider incorporated in the United States remains
   subject to United States law wherever the data physically sits.<br><br>
   Beta already carries that exposure and did not acquire it from us. E3 lists Microsoft 365 in the
@@ -1116,16 +1100,14 @@ returned in writing, which is exactly what the framing signature converts.</p>
   routing and speech are placed inside the European Union, the routing service is self hosted so
   geography never leaves the boundary, and Microsoft is used only in delegated personal scope with no
   service account and no send permission.<br><br>
-  What remains is one decision that belongs to group IT and not to us. <b>Azure France Central satisfies
-  residency; a French sovereign cloud operator through the infrastructure partner, which S12.2 names as
-  the second route, satisfies jurisdiction as well.</b> The second route costs more, integrates less
+  What remains is one decision that belongs to group IT and not to us. <b>A European region on the
+  estate Beta already runs satisfies residency; a French sovereign cloud operator through the
+  infrastructure partner, which S12.2 names as the second route, satisfies jurisdiction as well.</b> The second route costs more, integrates less
   naturally with an Entra estate, and needs its own inference and speech answer. Put both on the table
   at the meeting of 27 or 28 August with prices attached, and let the IT director choose which of the
   two conditions they are actually buying. <b>No source names the IT director or states more about them than the role</b>, so the role is all this document claims.</div>
 <div class="keep">
 <h3>A.2 Goals, drivers and measurable objectives</h3>
-<p>A goal that cannot be measured is a slogan. Each row below ends in an indicator that node R25
-computes and that refuses to report before a baseline exists.</p>
 <table>
   <tr><th style="width:38mm">Business goal</th><th style="width:44mm">Driver behind it</th>
       <th>Measurable objective</th><th style="width:13mm">Source</th></tr>
@@ -1263,14 +1245,18 @@ or a debate.</p>
 
 <h3>A.6 Scope</h3>
 <div class="grid2">
-  <div class="box on"><span class="tag">In</span><div class="t">Breadth, depth, period</div>
+  <div class="box on"><span class="tag">In</span><div class="t">Two use cases, and how far they reach</div>
+    <p><b>UC1 plans and routes the day. UC2 captures the visit by voice and returns a note and a recap
+    email draft.</b> The order status question, the service memo, the client email, the task and the
+    appointment ride the same voice loop as UC2 rather than counting as use cases of their own.</p>
     <p>Beta France commercial operations. Two pilot sectors in Rhone Alpes and Sud Est first, ten users
     at the wider test. All four architecture domains. Baseline to day ninety, with the target
     architecture defined far enough to price industrialisation.</p></div>
   <div class="box off"><span class="tag">Out</span><div class="t">Explicitly excluded</div>
-    <p>The manager dashboard, base package. Inbound voice reception and real time SAP, both priced
-    options. Automated outbound calling of any kind. Any spoken commitment on price, stock, availability
-    or delivery. Aged balance dunning and Country Manager email triage, recorded as expansion cases.</p></div>
+    <p>The manager dashboard, base package. The catalogue and the pre visit brief. Inbound voice
+    reception and real time SAP, both priced options. Automated outbound calling of any kind. Any spoken
+    commitment on price, stock, availability or delivery. Aged balance dunning and Country Manager email
+    triage, recorded as expansion cases.</p></div>
 </div>
 
 <h3>A.7 Value proposition, by stakeholder</h3>
@@ -1289,19 +1275,21 @@ or a debate.</p>
 </table>
 
 <h3>A.8 The problem, stated before the solution</h3>
-<p>SP is blunt about the order of work: failing to define the problem precisely is the fastest route to
-building something nobody uses, and a vision should describe the change in the user's life rather than a
-feature set. Stated that way, and specific about who and when:</p>
 <div class="gate"><div class="t">Problem statement</div>
-  <b>A Beta France field representative holding roughly fifteen departments spends the evening writing
-  up visits that were already finished at five o'clock, and the morning rebuilding a route from memory.</b>
-  The pain occurs twice a day, every working day, to six or seven people who are the only channel through
-  which the company reaches the end customers it differentiates on. It is worst on distant tours where
-  the travel is already paid for and the day still ends at four visits.</div>
+  <b>Because nothing captures a visit at the moment it ends, and nothing plans the day from the client
+  book,</b> a Beta France representative holding roughly fifteen departments writes up at night what
+  finished at five o'clock, and rebuilds the morning route from memory. <b>That happens twice a day,
+  every working day, to the six or seven people, S2.1, who are the only channel through which Beta
+  reaches the end customers it differentiates on.</b> The specification puts the recoverable part of it
+  at 105 to 150 minutes per representative per day, S3.3, of which 30 to 45 is the evening write up and
+  30 to 40 the morning plan and route. It is worst on distant tours, where the travel is already paid
+  for and the day still ends at four visits.<br>
+  <b>Which leads to two losses, and Beta counts neither of them today.</b> The first is selling capacity,
+  in a fourteen million euro business, S2.1, where the field force is the whole channel. The second is
+  the people: the job is punishing enough that attrition is high, WK:237, and every departure costs six
+  months of ramp before the replacement is productive, WK:258, on a role WK:254 puts at about a hundred
+  thousand a year.</div>
 <h3>A.8b The vision, clause by clause</h3>
-<p>A vision that cannot be falsified is a slogan. Each clause of the statement above is bound below
-to the node that carries it and to the measurement that decides it. Nothing in it is an aspiration that
-someone will later be asked to judge by feel.</p>
 <table>
   <tr><th style="width:62mm">Clause</th><th style="width:20mm">Node</th><th>How it is proven</th></tr>
   <tr><td>Plan the week from the client book rather than from memory</td>
@@ -1313,13 +1301,13 @@ someone will later be asked to judge by feel.</p>
   <tr><td>Freed capacity filled with prospect stops the system proposed</td>
       <td class="mono">R3.1, R3.2</td><td>Injection under both guards, each card carrying its segment,
       distance and signal.</td></tr>
-  <tr><td>and that they accepted</td><td class="mono">R3.3, R3.4</td>
-      <td>One tap accept or decline, both logged. The acceptance rate is the adoption signal.</td></tr>
-  <tr><td>Five indicators against a baseline captured before they started</td>
-      <td class="mono">R25.1 to R25.6</td><td>The basket, and a reporting function that refuses an
-      indicator with no baseline.</td></tr>
+  <tr><td>Five indicators, each measured against a baseline taken before the representatives start</td>
+      <td class="mono">R25.1 to R25.6</td><td>Five indicators rather than one headline number, R25.1 to
+      R25.5. The sixth node, R25.6, is a reporting function that refuses to publish any indicator whose
+      baseline was never captured, which is why days one to fifteen of the pilot are reserved for
+      capturing it.</td></tr>
   <tr><td>Runs in Beta's own European tenant</td><td class="mono">R20.1, R21.1</td>
-      <td>Azure France Central under the European Union data boundary, with encryption and environment
+      <td>A European region on infrastructure Beta chooses, with encryption and environment
       separation asserted.</td></tr>
   <tr><td>Requests no permission to send in a representative's name</td>
       <td class="mono">X1.b, R5.2.a</td><td>The Graph send scope is refused at the token exchange, and
@@ -1496,24 +1484,8 @@ PHASE_B = """
 <h3>The two use cases, and what sits beside them</h3>
 """ + uc_table("UC1", "UC2", "SUPPORTING", "FOUNDATION", "ASSURANCE", "DEFERRED") + """
 <p>UC1 and UC2 are the version one deliverable, supporting nodes are the voice actions the same loop
-carries, and foundation and assurance are required by both and owned by neither. <b>Deferred is the row
-to watch:</b> built and gated because the proposal sells them, excluded by the written scope, so never
-counted inside a version one estimate. The gate fails if one appears beneath UC1 or UC2.</p>
-<div class="seam"><div class="t">Nothing tells us what makes an account A, B or C</div>
-  The cadence engine is the first half of UC1 and every number it produces depends on the class. S3.4
-  gives the rates, eleven visits a year for A, four for B, two for C, and the counts per sector. P6
-  sells a cadence engine by customer class. <b>No source says what puts an account in a class.</b>
-  Revenue is the usual answer and it is a guess, which is why it is not written here.<br>
-  The architecture treats the class as an input: it arrives from the client book at X2.a and nothing in
-  the tree computes or overrides it. That is correct, because a classification rule invented by us
-  would be a commercial decision wearing an algorithm. <b>It still has to be asked, because the plan
-  inherits whatever the rule is.</b> If the book is classified on last year's revenue, the engine will
-  faithfully protect a stale cadence and the day ninety numbers will measure our obedience to it. One
-  question at the framing interviews: what makes an account A, and when was it last reviewed.</div>
-
-<h3>What the copilot decides, in plain language</h3>
-<p>The same two flows the annex draws for an engineer, drawn here for everybody else: the decisions
-rather than the steps, and what happens when the answer is no.</p>
+carries, and foundation and assurance are required by both and owned by neither.</p>
+<h3>The process</h3>
 """ + f'<div class="gviz"><div class="gt">The two flows, and where they stop</div>{decision_plain()}</div>' + """
 <div class="gate"><div class="t">The three refusals are the product</div>
   Everything else here is plumbing that could be built many ways. These three are why a representative
@@ -1585,8 +1557,9 @@ PHASE_C = """
   <tr><td><b>ProClient</b></td><td>The field reporting surface. E3 calls it a CRM module on SAP, S12.3
       a portal on SAP, P8 neither.</td>
       <td>Read, then write back once the connector is accepted.</td></tr>
-  <tr><td><b>Power BI</b></td><td>Management analytics extracts, P8 and P10.</td><td>Read only, and
-      the gate refuses a write.</td></tr>
+  <tr><td><b>Power BI</b></td><td>Management analytics extracts, P8 and P10. <b>Read by R17.1 and
+      consumed by no function in the tree</b>, so it is sold scope that feeds nothing. On the open items
+      page.</td><td>Read only, and the gate refuses a write.</td></tr>
   <tr><td><b>SharePoint</b></td><td>Notes and documents, and the documented fallback that keeps the
       pilot date off the connector's critical path.</td><td>Read and write.</td></tr>
   <tr><td><b>Microsoft 365</b></td><td>Identity, calendar, tasks and mail drafts.</td>
@@ -1684,10 +1657,51 @@ completes, transcripts and notes persist. Encryption in transit and at rest, tes
 separated with production data refused inside a test environment. The impact assessment runs with the
 Beta DPO, and R24 refuses a purpose that is not in the agreed register, which makes the register a
 control rather than a filing cabinet.</p>
-<h3>Application architecture</h3>
-<p class="mono">PWA (React, Vite) &rarr; BFF (Node, Fastify) &rarr; reasoning service (LangGraph)
-&nbsp;&nbsp;&nbsp; BFF &rarr; the outbound service (execution, holds the sending credentials)</p>
+<h3>Application architecture: one self contained image</h3>
+<p>Version one ships as a single container image that carries its own stores. Nothing inside it is a
+managed service the next subsidiary has to buy before the system will start, and that is what turns the
+portability clause of the vision from an aspiration into a fact: <b>one compose file is a running
+system.</b> <b>It is infrastructure agnostic.</b></p>
+<div class="gviz"><div class="gt">Version one, one image</div>""" + container_stack() + """</div>
+<table>
+  <tr><th style="width:22mm">Inside the image</th><th>What it carries</th>
+      <th style="width:30mm">Nodes</th></tr>
+  <tr><td><b>React</b></td><td>The application in the representative's hand. The day with each stop's
+      reason on its face, one tap accept or decline, and the day cached so a coverage hole does not end
+      the round.</td><td class="mono">R3.6 X4.a</td></tr>
+  <tr><td><b>Node</b></td><td>The back end. Assembles and persists the week's plan under an idempotency
+      key, issues the approval bound to the payload hash, and writes the audit row that closes every
+      turn.</td><td class="mono">R2.4 R5.2.a X7.a</td></tr>
+  <tr><td><b>LangGraph</b></td><td>The reasoning, as a state machine rather than a chain of prompts,
+      because the grounding gate returns a run to extraction and the approval gate suspends one in
+      flight. Argued in full below.</td><td class="mono">R4.3.a R4.4.a</td></tr>
+  <tr><td><b>GLiNER</b></td><td>Entity extraction on the box. The spoken visit is reduced to entities
+      locally before anything is sent for generation, which narrows what crosses the boundary at all and
+      gives the grounding gate a local candidate to check each field
+      against.</td><td class="mono">R4.3.a R4.4.a</td></tr>
+  <tr><td><b>SQLite</b></td><td>The transactional store: the week's plan, the approval ledger, the audit
+      trail. One file on the volume, and a backup is a copy of it.</td><td class="mono">R2.4 X7.a</td></tr>
+  <tr><td><b>DuckDB</b></td><td>The analytical store: the SAP extracts, the class book and the prospect
+      universe, queried where they land rather than loaded into a server first. Visit debt and the
+      ranking are queries.</td><td class="mono">R1.1 R1.2 R3.5 R19.1</td></tr>
+  <tr><td><b>MinIO</b></td><td>The object store: visit audio while it is being transcribed and nothing
+      after it, and the open format export at contract end.</td><td class="mono">R4.1.a R26.1</td></tr>
+</table>
+<div class="seam"><div class="t">What the microservice is worth</div>
+  <b>One service, one image, one deployment.</b> Installing in the next subsidiary is running the
+  image, not procuring a database and an object store in whichever tenant that subsidiary happens to
+  have, which is what the group reference rests on and why a subsidiary profile is a sizing rather than
+  a project, R31.1.<br>
+  <b>The boundary is the container, which is what makes the sovereignty answer short.</b> Encryption and
+  environment separation are asserted over stores inside one boundary rather than across four managed
+  services, R20.1 and R21.1, and every store is a file in an open format, so the export at contract end
+  is a copy rather than a project, R26.1.<br>
+  <b>It comes back from a restart on its own.</b> The plan persists under an idempotency key and an
+  offline capture is replay safe, R2.4 and X4.b, so the demonstration, the pilot and the production
+  system are the same image rather than three builds. <b>That is the difference between a container as
+  packaging and a container as the unit of the architecture.</b></div>
 
+<h3>The technical solution: the reasoning graphs</h3>
 <div class="seam"><div class="t">Why a graph and not a chain of prompts</div>
   The reasoning layer is a state machine, deliberately, because a chain of prompts is cheaper to write
   and would pass a demonstration. Three behaviours the proposal sells are transitions rather than
@@ -1702,7 +1716,6 @@ control rather than a filing cabinet.</p>
   Version one takes none of those steps and nothing in the price assumes an agentic phase. The claim is
   only that the next conversation is about which decisions the system may take, not about rebuilding
   the reasoning layer first.</div>
-<h3>The technical solution: the reasoning graphs</h3>
 <p>The reasoning layer is LangGraphs rather than prompts. Two of the three below carry version one:
 the debrief that turns a spoken visit into a CRM note, and the action graph behind the voice follow ups.
 The third is the brief, which is deferred. Each box carries the requirement node and the function that
@@ -1801,29 +1814,36 @@ PHASE_D = """
 <h3>Platform</h3>
 <table>
   <tr><th style="width:40mm">Concern</th><th>Decision</th></tr>
-  <tr><td>Hosting</td><td>Azure France Central under the European Union data boundary. E3 lists Azure
-      in the estate Beta already runs and P8 commits the production target to Microsoft native, so
-      sovereignty is answered with the client's own infrastructure rather than ours and the prototype
-      hosting dependency disappears. <b>Worth knowing precisely: the deck never names Azure. This
-      decision rests on the scope email and on the Microsoft native commitment, so the IT meeting is
-      the first time Beta confirms it in its own words.</b></td></tr>
-  <tr><td>Compute</td><td>Container Apps for the BFF, the reasoning service and a dedicated outbound service,
-      which also retires the shared plan and the webhook token workaround.</td></tr>
-  <tr><td>Packaging</td><td><b>Every deployable is a container image, and that is a requirement of the
-      architecture rather than a convenience of the build.</b> Four images, the application, the back
-      end, the reasoning service and the outbound service, each built from a pinned base, each carrying
-      its configuration through environment and its secrets through the vault at start up, and none of
-      them holding a hostname, a region or a tenant inside the image. What Azure supplies is where the
-      images are scheduled. Nothing above the scheduler knows it is on Azure.</td></tr>
+  <tr><td>Hosting</td><td>Docker compatible infrastructure in a European region, determined by
+      Beta.</td></tr>
+  <tr><td>Compute</td><td>One container, on any scheduler that runs a standard image. A managed
+      container service, a Kubernetes cluster, or a single host under a compose file are all the same
+      deployment to this product, which also retires the shared plan and the webhook token
+      workaround.</td></tr>
+  <tr><td>Packaging</td><td><b>Version one is a single container image carrying its own stores, and
+      that is a requirement of the architecture rather than a convenience of the build.</b> One image,
+      built from a pinned base, carrying its configuration through environment and its secrets through
+      the vault at start up, and holding no hostname, no region and no tenant inside the image. What
+      the platform supplies is where the image is scheduled and the volume it writes to. Nothing above
+      the scheduler knows what it is running on. Phase C lists what is inside.</td></tr>
   <tr><td>Portability</td><td>The consequence of the row above, and it is the row Group IT should read
-      first. The same four images run on Container Apps, on any managed Kubernetes, on a French
+      first. The same image runs on a managed container service, on any Kubernetes, on a French
       sovereign host, or on a single machine under a compose file for a demonstration. Moving the
-      system is a redeploy and a data migration, not a rebuild, so <b>the hosting decision below stops
-      being a lock in and becomes a choice that can be revisited after the pilot rather than
+      system is a redeploy and a volume copy, not a rebuild, so <b>the hosting question stops being a
+      lock in and becomes a choice that can be revisited after the pilot rather than
       before it.</b></td></tr>
-  <tr><td>State</td><td>Database for PostgreSQL flexible server: graph checkpoints, the approval
-      ledger, the audit trail.</td></tr>
-  <tr><td>Secrets</td><td>Key Vault with managed identity. No secret in an image, an environment
+  <tr><td>State</td><td>Inside the image, on a persistent volume. SQLite carries the plan, the approval
+      ledger and the audit trail; DuckDB carries the extracts; MinIO carries audio while it is being
+      transcribed and the export after that. <b>No managed database is procured for the pilot</b>, which
+      is what makes the next subsidiary a deployment rather than a purchase.</td></tr>
+  <tr><td>The cost of collapsing to one image</td><td>The outbound sender held the credentials in its
+      own deployable, and process isolation was doing part of that work. In one image it becomes a
+      separate process with its own secret scope inside the boundary, so the control is now a build
+      obligation rather than a deployment topology. <b>It is named here because it is the one thing the
+      single image makes harder rather than easier</b>, and it belongs in the security framework
+      validated with group IT before access.</td></tr>
+  <tr><td>Secrets</td><td>Whatever secret store the chosen platform provides, injected at start up
+      against a platform identity. No secret in an image, an environment
       variable or the browser bundle. S14.2 asks for one thing more than credential hygiene and it is
       not a credential: <b>the sponsor's personal mobile number, used in demonstrations, must never
       reach the public bundle, client code, browser logs or a committed file, verified before any
@@ -1842,29 +1862,28 @@ PHASE_D = """
       scope at the token exchange.</td></tr>
   <tr><td>Geography</td><td>Self hosted OSRM for the travel duration matrix, so route data never
       leaves the boundary.</td></tr>
-  <tr><td>Observability</td><td>Application Insights for latency instrumentation and the approval
-      audit surface.</td></tr>
+  <tr><td>Observability</td><td>Structured logs and metrics on the container's own interfaces, so any
+      collector the platform already runs can read them. Latency instrumentation and the approval audit
+      surface.</td></tr>
 </table>
-<div class="seam"><div class="t">Residency, jurisdiction, and what ADR 2 actually buys</div>
-  ADR 2 places everything in Azure France Central under the European Union data boundary. That satisfies
-  the encryption condition and the residency condition. <b>It does not satisfy a jurisdictional reading
-  of the customer's desire for no United States cloud</b>, because a United States incorporated provider
-  remains subject to United States law regardless of where the bytes sit. The architecture's position:
-  no new United States dependency is introduced, the existing Microsoft estate is Beta's own prior
-  choice and is used in delegated personal scope only, and the sovereign French route at S12.2 stays
-  live as the second option with its own price. The IT meeting decides which condition is being bought,
-  and the proposal should carry both options priced rather than one option assumed.<br>
-  <b>What the container decision changes about that argument.</b> It does not make the jurisdictional
-  problem go away, and nobody should present it as though it does. What it does is take the cost out of
-  changing the answer. Because the four deployables are images and hold no Azure specific assumption
-  above the scheduler, the sovereign route is a redeploy rather than a second build, which means Beta
-  can start on the tenant it already runs and move later without paying twice. <b>The question the IT
-  director is being asked stops being an irreversible one</b>, and the two managed services that are
-  genuinely Azure shaped, the Postgres instance and the vault, are the only two that need a named
-  equivalent on the way out. That pair, not the application, is the real portability work.</div>
+<div class="seam"><div class="t">Residency and jurisdiction, without naming a provider</div>
+  The architecture requires a European region and encryption in transit and at rest, R20.1, and it
+  requires nothing else of the host. That satisfies the residency condition and the encryption
+  condition on any compliant infrastructure. <b>It does not settle a jurisdictional reading of the
+  customer's desire for no United States cloud</b>, because a United States incorporated provider
+  remains subject to United States law regardless of where the bytes sit. That question is about who
+  Beta contracts with, not about how this system is built, and it is the IT meeting's to answer.<br>
+  <b>Which is exactly why no provider is named here.</b> A hosting choice written into an architecture
+  becomes a dependency that costs a rebuild to revisit. Written as a deployment choice it costs a
+  redeploy and a volume copy. So Beta can start on the estate it already runs, E3, satisfying the
+  Microsoft native commitment of P8 if that is what the meeting decides, and move to the sovereign
+  French route of S12.2 later without paying twice. <b>The question the IT director is being asked
+  stops being an irreversible one.</b> The only thing that needs a named equivalent on any move is the
+  platform secret store, because everything else travels inside the image. That single dependency, not
+  the application, is the whole of the portability work.</div>
 <div class="seam"><div class="t">Two technology decisions that are not ours alone to make</div>
-  <b>Inference residency.</b> Two credible routes, Claude on Microsoft Foundry which keeps the estate
-  inside Azure and bills through the Microsoft marketplace at standard rates, or the first party API
+  <b>Inference residency.</b> Two credible routes, Claude on Microsoft Foundry which bills through the
+  Microsoft marketplace at standard rates and suits Beta if the estate stays Microsoft, or the first party API
   with its region pinning parameter, which is not available on Foundry. Confirm the accepted region
   values and the regional availability in writing with the provider before any residency claim reaches
   the IT director. <b>Speech.</b> Transcription and synthesis must move to European hosted providers,
@@ -1893,7 +1912,7 @@ PHASE_E = """
       <th style="width:30mm">Gate to leave it</th></tr>
   <tr><td><b>T0 today</b></td><td>A working prototype in the field, running on files already
       provided. No production data access.</td><td>Framing signature</td></tr>
-  <tr><td><b>T1 hardened, no access</b></td><td>Walking skeleton on Azure, voice loop hardened,
+  <tr><td><b>T1 hardened, no access</b></td><td>Walking skeleton deployed, voice loop hardened,
       planner and note contract complete on sample data, every adapter shipping a real wiring
       stub.</td><td>Security framework validated with group IT</td></tr>
   <tr><td><b>T2 read only pilot</b></td><td>Live client book and BI extracts read only, notes to
@@ -2031,8 +2050,9 @@ monitoring that produces the quarterly usage report.</p>
       here.</td></tr>
   <tr><td>Run, inference</td><td><b>Computed</b></td><td>Published per million token rates against the
       specification's volumes. Metered and capped by R29 and R30.</td></tr>
-  <tr><td>Run, hosting</td><td><b>Blocked</b></td><td>Azure footprint at ten users: Container Apps,
-      PostgreSQL, Front Door, the OSRM host.</td></tr>
+  <tr><td>Run, hosting</td><td><b>Blocked</b></td><td>Footprint at ten users: the container and its
+      volume, an ingress, the OSRM host. No managed database line, because the stores travel inside the
+      image.</td></tr>
   <tr><td>Run, European speech</td><td><b>Blocked</b></td><td>Per minute transcription and per
       character synthesis, European hosted. Ask latency in the same conversation.</td></tr>
   <tr><td>Run, maintenance</td><td><b>Sizing derived</b></td><td>22 to 44 person days a year against
@@ -2089,7 +2109,7 @@ with opposite economics, and the proposal already says so.</b></p>
   <tr><td>AI inference</td><td><b>Computed</b></td><td>About nine dollars per representative per
       month</td><td>Pass through with a monthly cap, R29 and R30. Meter and bill actuals: a margin here is
       small and costs the transparency that makes the cap credible.</td></tr>
-  <tr><td>Sovereign hosting</td><td><b>Quote needed</b></td><td>Azure footprint at ten users</td>
+  <tr><td>Sovereign hosting</td><td><b>Quote needed</b></td><td>Hosting footprint at ten users</td>
       <td>Largely fixed per subsidiary, so it dilutes as seats grow. The line that makes the group
       rollout attractive rather than merely repeatable.</td></tr>
   <tr><td>European speech</td><td><b>Quote needed</b></td><td>Per minute and per character,
@@ -2119,7 +2139,7 @@ with opposite economics, and the proposal already says so.</b></p>
   makes all three consistent.</div>
 <div class="gate"><div class="t">The three inputs that turn all of this into a quote</div>
   <b>One,</b> Bartholdi Tech's cost per person day, which prices Build and maintenance from the tables
-  already here. <b>Two,</b> the Azure and European speech quotes. <b>Three,</b> the market rate the at
+  already here. <b>Two,</b> the hosting and European speech quotes. <b>Three,</b> the market rate the at
   cost Build is being discounted from, so the reference partnership has a number attached to it.
   Everything else in Phase E and Phase F is already computed.</div>
 
@@ -2372,29 +2392,13 @@ A = demote(PHASE_A, "Phase A, Architecture Vision", [
     "A.2 Goals", "A.3 Stakeholder map", "A.4 Business capability",
     "A.5 Business transformation", "A.7 Value proposition",
     "A.8c Core assumptions", "A.9 Transformation risks", "A.9b A gap", "A.10 Communications"])
-TARGET = """<h2><span class="ph">A.6b</span> The target architecture, conceptual</h2>
-<p>Asked for by name, W1. One picture, four layers, and the scope drawn on the face of it rather than
-explained underneath, because the question being decided this week is which boxes are being bought.
-Read it downward: the representative's day across the top, the copilot capability that serves each step
-below it, the data that capability stands on, and the platform the whole thing runs on.</p>
-""" + f'<div class="gviz"><div class="gt">Target architecture, conceptual</div>{target_conceptual()}</div>' + """
-<div class="gate"><div class="t">The three things this picture is meant to settle</div>
-  <b>One.</b> The copilot is a layer over Beta's systems of record, not a replacement for any of them.
-  SAP stays the system of record and ProClient stays the field reporting surface, S12.3. Nothing in the
-  target architecture asks Beta to migrate anything.<br>
-  <b>Two.</b> Every arrow out of the copilot passes a gate. Grounding before a note is written,
-  approval before anything leaves. That is one design decision drawn twice, and it is what makes the
-  read only posture of phase one and the write back of phase two the same architecture at two settings
-  rather than two builds.<br>
-  <b>Three.</b> The amber and dashed boxes are the commercial conversation. They are drawn because the
-  proposal sells them, P6 and P7, and they are marked because the written scope excludes them from this
-  first version, E2. <b>The copilot layer is drawn in full, and the three boxes that are not version one
-  are marked on their face rather than left to a footnote.</b></div>"""
+TARGET = """<h2><span class="ph">A.6b</span> The two use cases, in the Zachman frame</h2>
+""" + f'<div class="gviz"><div class="gt">UC1, plan and route the day</div>{zachman(ZACH_UC1)}</div>' + f'<div class="gviz" style="margin-top:8px"><div class="gt">UC2, debrief the visit by voice</div>{zachman(ZACH_UC2)}</div>' + """"""
 
 B = demote(PHASE_B, "Phase B, Business Architecture", [
     "Business capabilities", "The business requirements behind", "The value stream"])
 C = demote(PHASE_C, "Phase C, Information Systems", [
-    "Three findings from reading", "Canonical objects", "The fifteen flows",
+    "Three findings from reading", "Canonical objects", "Data flows", "The fifteen flows",
     "The data layer, node by node",
     "Data protection", "The technical solution", "The application layer, node by node"])
 D = demote(PHASE_D, "Phase D, Technology Architecture", [

@@ -189,9 +189,9 @@ def decision_plain():
                 p.append(arrow(x[i - 1] + W, y + H / 2, x[i] - 2, y + H / 2))
 
     row(28, "YOU DICTATE THE VISIT", [
-        ("you talk", "step"), ("we write it|down", "step"), ("we pull out|the facts", "step"),
+        ("you talk", "step"), ("we capture", "step"), ("we pull out|the facts", "step"),
         ("is every fact|in real data?", "gate"), ("we write the|French draft", "step"),
-        ("you read it|and approve", "gate"), ("it goes", "out")])
+        ("you read it|and approve", "gate"), ("written back|to ProClient", "out")])
     p.append(gnode(x[3], 92, W * 2 + G, 30, "no: we try twice, then say what is missing", "", "fail"))
     p.append(arrow(x[3] + W / 2, 62, x[3] + W / 2, 90, "no"))
 
@@ -199,7 +199,7 @@ def decision_plain():
         ("you ask", "step"), ("we work out|what you meant", "step"),
         ("did we|understand?", "gate"), ("does it promise|price or stock?", "gate"),
         ("we prepare|the action", "step"), ("you read it|and approve", "gate"),
-        ("it goes", "out")])
+        ("written via Graph|in your scope", "out")])
     p.append(gnode(x[2], 232, W * 2 + G, 30, "no: it becomes a task, so nothing is lost", "", "fail"))
     p.append(arrow(x[2] + W / 2, 202, x[2] + W / 2, 230, "no"))
     p.append(gnode(x[5], 232, W * 2 + G - 10, 30, "yes: refused before it is spoken", "", "fail"))
@@ -209,5 +209,181 @@ def decision_plain():
     p.append('<text x="10" y="292" font-family="Helvetica,Arial" font-size="7.2" fill="#4b5563">'
              'Three things it will not do: invent a product code, a price or an equivalence. '
              'Send anything in your name without your approval. Drop a request quietly.</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+# --------------------------------------------------------------- Zachman view
+# The two use cases read through the Zachman interrogatives. Every cell names a
+# requirement node from the graph rather than a concept, so the picture and the
+# database cannot drift: the ids below are UC1 and UC2 nodes and nothing else.
+# Rows are the four perspectives an architecture proposal argues at. Columns are
+# the six interrogatives. A cell with no node under it is left empty rather than
+# filled, because an invented cell is worse than an admitted hole.
+
+ZACH_COLS = [("What", "data"), ("How", "function"), ("Where", "network"),
+             ("Who", "people"), ("When", "time"), ("Why", "motivation")]
+
+ZACH_UC1 = [
+    ("Contextual", "the scope", [
+        ("the client book|and the prospect|universe", "R3.5"),
+        ("plan, route|and inject", "R1 R2 R3"),
+        ("the sector,|on the road", "R2.2"),
+        ("the|representative", "R3.3"),
+        ("the week,|planned once", "R2.4"),
+        ("no account owed|a visit is missed", "R1"),
+    ]),
+    ("Conceptual", "the business", [
+        ("visit debt|per account", "R1.1"),
+        ("late accounts|before merely due", "R1.2"),
+        ("travel duration|between stops", "R2.2"),
+        ("one tap accept|or decline", "R3.3"),
+        ("the day taken at|the qualified floor", "R1.3"),
+        ("cadence compliance|by class", "R1.4"),
+    ]),
+    ("Logical", "the system", [
+        ("prospect universe,|deduplicated", "R3.5"),
+        ("exact tour order|over the matrix", "R2.1"),
+        ("slack left after|travel and dwell", "R2.3"),
+        ("each stop carries|its reason", "R3.6"),
+        ("assembled under an|idempotency key", "R2.4"),
+        ("segment priority|and distance", "R3.1 R3.2"),
+    ]),
+    ("Physical", "the build", [
+        ("prospection engine,|COFAQ and registry", "R3.5"),
+        ("the planner|sequencer", "R2.1"),
+        ("OSRM self hosted,|day cached offline", "R2.2 X4.a"),
+        ("the application|in the hand", "R3.6"),
+        ("Outlook, calendar|of record", "R10.2.a"),
+        ("acceptance rate|logged", "R3.4"),
+    ]),
+]
+
+ZACH_UC2 = [
+    ("Contextual", "the scope", [
+        ("the spoken visit,|and the note", "R4.3"),
+        ("record, structure|and write back", "R4.1 R15"),
+        ("at the visit,|or after it", "R4.1"),
+        ("the|representative", "R5.2"),
+        ("once, when the|visit ends", "R4.1"),
+        ("no field note|is ever retyped", "R15"),
+    ]),
+    ("Conceptual", "the business", [
+        ("the locked|ProClient|field order", "R4.3.a"),
+        ("structure the|transcript", "R4.3"),
+        ("where the manager|keeps visibility", "R4.7"),
+        ("nothing leaves|without one tap", "R5.2"),
+        ("transcription|streams", "R4.2"),
+        ("nothing is invented,|gaps are stated", "R4.4"),
+    ]),
+    ("Logical", "the system", [
+        ("product codes and|account fields|resolved", "R4.5 R4.6"),
+        ("five state|turn machine", "C7"),
+        ("SharePoint until|the connector", "R15.2"),
+        ("approval bound to|the payload hash", "R5.2.a"),
+        ("partial, then the|ended event", "R4.2.a"),
+        ("every field checked,|fail closed", "R4.4.a"),
+    ]),
+    ("Physical", "the build", [
+        ("catalogue and|book adapters", "R4.5.a R4.6.a"),
+        ("the debrief|graph", "R4.3.a"),
+        ("ProClient write,|behind the gate", "R15.1"),
+        ("drafted through|delegated Graph,|never sent", "R5.1.a"),
+        ("streaming|transcription", "R4.2.a"),
+        ("the French|copy rule", "R5.3.a"),
+    ]),
+]
+
+
+def zachman(rows):
+    """One use case as a Zachman grid, six interrogatives by four perspectives."""
+    X, W, G, H, P = 94, 98, 6, 46, 52
+    col = [X + i * (W + G) for i in range(6)]
+    top = 30
+    p = [f'<svg viewBox="0 0 716 {top + len(rows) * P + 4}" width="100%">{DEFS}']
+
+    for i, (name, gloss) in enumerate(ZACH_COLS):
+        p.append(f'<text x="{col[i] + W / 2}" y="13" text-anchor="middle" '
+                 f'font-family="Helvetica,Arial" font-size="7.6" font-weight="700" '
+                 f'fill="#8a6234">{name}</text>')
+        p.append(f'<text x="{col[i] + W / 2}" y="22" text-anchor="middle" '
+                 f'font-family="Helvetica,Arial" font-size="6.2" fill="#6b7280">{gloss}</text>')
+
+    for r, (perspective, who, cells) in enumerate(rows):
+        y = top + r * P
+        p.append(f'<rect x="2" y="{y}" width="86" height="{H}" rx="4" fill="#f6f7f9" '
+                 f'stroke="#dfe2e8"/>')
+        p.append(f'<text x="45" y="{y + H / 2 - 1}" text-anchor="middle" '
+                 f'font-family="Helvetica,Arial" font-size="7.2" fill="#16233f">{perspective}</text>')
+        p.append(f'<text x="45" y="{y + H / 2 + 9}" text-anchor="middle" '
+                 f'font-family="Helvetica,Arial" font-size="6.2" fill="#8a6234">{who}</text>')
+        for i, (title, ref) in enumerate(cells):
+            p.append(gnode(col[i], y, W, H, title, ref, "step"))
+
+    p.append("</svg>")
+    return "".join(p)
+
+
+def container_stack():
+    """Version one as one self contained image: what is inside it, what is not.
+
+    The commercial promise in the vision is that the system installs in the next
+    subsidiary on any infrastructure that runs containers. That is only true if
+    the stores travel inside the image rather than being managed services the
+    next subsidiary has to buy first, so the stores are drawn inside the
+    boundary and Beta's systems of record are drawn outside it.
+    """
+    p = [f'<svg viewBox="0 0 716 250" width="100%">{DEFS}']
+
+    p.append('<rect x="2" y="6" width="140" height="238" rx="5" fill="#f6f7f9" stroke="#dfe2e8"/>')
+    p.append('<text x="72" y="19" text-anchor="middle" font-family="Helvetica,Arial" '
+             'font-size="6.6" fill="#6b7280">BETA, READ ONLY</text>')
+    for t, r, yy in [("SAP", "R19.1", 30), ("ProClient", "R6.2 R15.1", 82),
+                     ("client book", "X2.a", 134),
+                     ("COFAQ and|the registry", "R3.5", 186)]:
+        p.append(gnode(10, yy, 124, 42, t, r, "io"))
+
+    p.append('<rect x="158" y="6" width="396" height="238" rx="5" fill="#ffffff" '
+             'stroke="#16233f" stroke-width="1.6"/>')
+    p.append('<text x="168" y="19" font-family="Helvetica,Arial" font-size="6.8" '
+             'font-weight="700" fill="#8a6234">ONE IMAGE, ONE PRODUCT</text>')
+
+    col = [168, 295, 422]
+    rows = [
+        (34, "the application", [("React|the application", "R3.6 X4.a"),
+                                 ("Node, the back end|and the approval gate", "R2.4 R5.2.a"),
+                                 ("LangGraph|the reasoning", "R4.3.a R4.4.a")]),
+        (100, "the extraction", [("GLiNER|entities, on box", "R4.3.a"),
+                                 ("the adapters,|read only", "X5.a"),
+                                 ("the French|copy rule", "R5.3.a")]),
+        (166, "the stores", [("SQLite|plan, approval, audit", "R2.4 X7.a"),
+                             ("DuckDB|the extracts", "R1.1 R3.5"),
+                             ("MinIO|audio, then exports", "R4.1.a R26.1")]),
+    ]
+    for y, label, cells in rows:
+        p.append(f'<text x="168" y="{y - 3}" font-family="Helvetica,Arial" font-size="6.2" '
+                 f'fill="#6b7280">{label}</text>')
+        for i, (t, r) in enumerate(cells):
+            p.append(gnode(col[i], y, 117, 44, t, r, "step"))
+
+    p.append('<text x="168" y="237" font-family="Helvetica,Arial" font-size="6.6" fill="#4b5563">'
+             'No managed database, no managed object store, no managed search. '
+             'One compose file is a running system.</text>')
+
+    p.append('<rect x="570" y="6" width="144" height="238" rx="5" fill="#f6f7f9" stroke="#dfe2e8"/>')
+    p.append('<text x="642" y="19" text-anchor="middle" font-family="Helvetica,Arial" '
+             'font-size="6.6" fill="#6b7280">OUTSIDE THE IMAGE</text>')
+    for t, r, yy in [("Microsoft Graph|delegated, no send", "R5.1.a R10.2.a", 26),
+                     ("SharePoint,|then ProClient", "R4.7.a R15.1", 82),
+                     ("the inference|endpoint, metered", "R29.1", 138),
+                     ("OSRM|self hosted", "R2.2", 194)]:
+        p.append(gnode(578, yy, 128, 44 if yy < 190 else 38, t, r, "out"))
+
+    for yy in (51, 103, 155, 207):
+        p.append(arrow(136, yy, 156, 128))
+    p.append(arrow(556, 128, 576, 48))
+    p.append(arrow(556, 134, 576, 104))
+    p.append(arrow(556, 140, 576, 160))
+    p.append(arrow(556, 146, 576, 213))
     p.append("</svg>")
     return "".join(p)
