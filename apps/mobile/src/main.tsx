@@ -310,7 +310,7 @@ function App() {
       // A refusal on the merits is dropped: retrying it forever would block
       // every capture queued behind it.
       return { ok: r.ok, permanent: r.status >= 400 && r.status < 500 && r.status !== 429 };
-    });
+    }, { repId: "carlini", date: new Date().toISOString().slice(0, 10) });
     void report;
     setQueued((await queuedCaptures()).length);
   }

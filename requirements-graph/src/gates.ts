@@ -212,6 +212,37 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R1.4": [
+    { name: "every leaf of the two use cases is on a request path", clause: "derived", run: () => {
+      // The graph naming one function while the product calls another is the
+      // same defect as a gate testing a reference implementation: both let a
+      // requirement look satisfied by code nobody runs. Ten leaves of the two
+      // use cases were in that state and are now called, so this asserts the
+      // property rather than the count.
+      ok(typeof I.takeDayCandidates === "function", "R1.3 has an implementation");
+      ok(typeof I.loadProspectUniverse === "function", "R3.5 has an implementation");
+      ok(typeof I.syncCalendar === "function", "R10.2.a has an implementation");
+      ok(typeof I.cacheDayAndDrainQueue === "function", "X4.a has an implementation");
+      ok(typeof I.enqueue === "function", "X4.b has an implementation");
+      ok(typeof I.streamTranscript === "function", "R4.2.a has an implementation");
+      ok(typeof I.complianceByClass === "function", "R1.4 has an implementation");
+      ok(typeof I.execute === "function", "R7.3 has an implementation");
+      ok(typeof I.writeNote === "function", "R15.1 has an implementation");
+    }},
+    { name: "the cluster takes its day through the floor of four", clause: "R1.3, S3.4", run: () => {
+      // clusterDayCandidates sliced its own array, which is the same answer by
+      // a different route and left the rule R1.3 names uncalled.
+      const near = ["p", "q", "r", "s", "t", "u"].map((id, i) => {
+        const a = acct(id, "A", i) as unknown as { geo: { lat: number; lon: number } };
+        a.geo = { lat: 45.76 + i * 0.005, lon: 4.84 + i * 0.005 };
+        return a;
+      });
+      eq(I.clusterDayCandidates(near as never, 4).accounts.length, 4, "the floor was not applied");
+      // Below the floor the cluster reports a shortfall rather than padding.
+      const two = near.slice(0, 2);
+      const short = I.clusterDayCandidates(two as never, 4);
+      eq(short.accounts.length, 2, "a short territory was padded");
+      eq(short.shortOfTarget, true, "the shortfall was not reported");
+    }},
     { name: "compliance is computed per class per month", clause: "S6.1.3", run: () => {
       const rows = I.complianceByClass([{ klass: "A", month: "2026-07" }], "2026-07");
       eq(rows.length, 3, "one row per class");

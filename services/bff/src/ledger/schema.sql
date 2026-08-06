@@ -171,6 +171,21 @@ CREATE TABLE IF NOT EXISTS sales_order (
 );
 CREATE INDEX IF NOT EXISTS sales_order_rep ON sales_order (tenant_id, rep_id);
 
+-- R1.4 and S6.1.3. Cadence compliance per class per month, which the cockpit
+-- consumes and version one does not display. Stored rather than shown, which is
+-- what the requirement says and what nothing was doing.
+CREATE TABLE IF NOT EXISTS cadence_compliance (
+  tenant_id   text NOT NULL,
+  rep_id      text NOT NULL,
+  month       text NOT NULL,
+  klass       text NOT NULL,
+  done        integer NOT NULL,
+  expected    double precision NOT NULL,
+  compliant   boolean NOT NULL,
+  computed_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, rep_id, month, klass)
+);
+
 -- The boot check writes here and nowhere else.
 --
 -- Isolation is proved by writing a row as one tenant and confirming another
@@ -199,6 +214,7 @@ ALTER TABLE account             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE prospect            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE product             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sales_order         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cadence_compliance  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE isolation_probe     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE visit_note          FORCE  ROW LEVEL SECURITY;
 ALTER TABLE approval            FORCE  ROW LEVEL SECURITY;
@@ -209,13 +225,14 @@ ALTER TABLE account             FORCE  ROW LEVEL SECURITY;
 ALTER TABLE prospect            FORCE  ROW LEVEL SECURITY;
 ALTER TABLE product             FORCE  ROW LEVEL SECURITY;
 ALTER TABLE sales_order         FORCE  ROW LEVEL SECURITY;
+ALTER TABLE cadence_compliance  FORCE  ROW LEVEL SECURITY;
 ALTER TABLE isolation_probe     FORCE  ROW LEVEL SECURITY;
 
 DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['visit_note','approval','audit_row','injection_decision','day_plan','isolation_probe',
-                     'account','prospect','product','sales_order'] LOOP
+                     'account','prospect','product','sales_order','cadence_compliance'] LOOP
     EXECUTE format(
       'DROP POLICY IF EXISTS tenant_isolation ON %I', t);
     EXECUTE format(
@@ -249,6 +266,7 @@ END $$;
 
 GRANT USAGE ON SCHEMA public TO beta_app;
 GRANT SELECT, INSERT ON visit_note, approval, injection_decision, day_plan TO beta_app;
+GRANT SELECT, INSERT, UPDATE ON cadence_compliance TO beta_app;
 -- Reference data is read by the application and written only by the import,
 -- which runs as the owner. The serving process cannot alter the book.
 GRANT SELECT ON account, prospect, product, sales_order TO beta_app;
@@ -265,7 +283,7 @@ REVOKE UPDATE, DELETE ON audit_row FROM beta_app;
 REVOKE DELETE ON visit_note, approval, injection_decision, day_plan FROM beta_app;
 GRANT UPDATE ON day_plan TO beta_app;
 
-INSERT INTO schema_version (version) VALUES (6) ON CONFLICT DO NOTHING;
+INSERT INTO schema_version (version) VALUES (7) ON CONFLICT DO NOTHING;
 
 -- Added at version 3, so an existing install gains the columns rather than
 -- needing the table rebuilt.

@@ -15,12 +15,12 @@ import {
   rankByDebt, takeDayCandidates, computeSlack,
   heldKarpOrder, tourCost, assertFixedStopsHeld,
   rankProspects, buildInjectionReason,
-  durationMatrix, loadBook, dedupeAgainstBook,
+  durationMatrix, loadBook, dedupeAgainstBook, loadProspectUniverse,
   scheduleDay, cadenceDebt, REQUIRED_VISITS, clusterDayCandidates, mayInjectProspects, planWeek,
   extractNote, verifyGrounding, persistNote, groundAccountFields, fetchOrders,
   inferFrenchDueDate,
   routeIntent, fallbackToTask, buildServiceMemo, assertNoCommitment,
-  createAppointment, messageToManager, portfolioOrderStatus,
+  createAppointment, messageToManager, portfolioOrderStatus, syncCalendar, complianceByClass, execute, writeNote,
   generatePlan, recordInjectionOutcome,
   issueApproval, writeAuditRow, createMailDraft, createTask,
   assertActive, sha, noteForManualPaste, fallbackToSharePoint, resolveReferences,
@@ -61,6 +61,18 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
   const rows = await ledger.accountsFor(repId);
   const mine = loadBook(repId, rows);
   const today = new Date();
+  // R1.4 and S6.1.3. Compliance per class per month, computed and stored
+  // rather than shown: the cockpit consumes it and version one does not
+  // display it. Computed before the plan branches, because it is a fact about
+  // the book rather than about which path built the day, and putting it in one
+  // branch left it null on the other.
+  const month = new Date().toISOString().slice(0, 7);
+  const compliance = complianceByClass(
+    mine.filter((a) => a.visitsYtd > 0).map((a) => ({ klass: a.klass, month })),
+    month,
+  );
+  await ledger.saveCompliance(repId, month, compliance);
+
   // R2.4 and S6.1.1 together. A plan already stored for this week is the plan,
   // including whatever the representative changed about it. This recomputed
   // from scratch every time, so a stop they refused came back on the next load
@@ -85,7 +97,7 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
         .map((a) => ({ id: a.id, name: a.name, klass: a.klass,
                        visitsBehind: Math.round(cadenceDebt(a, today)) }));
       return {
-        ...rebuilt, available: addable, restored: true,
+        ...rebuilt, available: addable, restored: true, compliance,
         injected: restoredInjections.injected,
         schedule: { ...rebuilt.schedule, injectionBasis: restoredInjections.because },
       };
@@ -215,7 +227,7 @@ export async function planDay(who: RepIdentity, req: DayRequest) {
 
   const out = {
     ...plan, order, travelMinutes: drivingMinutes, slackMinutes: slack, stops: named, injected,
-    available,
+    available, compliance,
     schedule: {
       startMinutes: 8 * 60, endMinutes: schedule.endMinutes,
       returnMinutes: schedule.returnMinutes, overrunMinutes: schedule.overrunMinutes,
@@ -287,7 +299,15 @@ export async function proposeInjections(
   candidatesPlanned: number,
   shortOfTarget: boolean,
 ) {
-  const universe = await ledger.prospects();
+  // R3.5. The universe is loaded through the function the graph names for it,
+  // which dedupes the list against itself and filters by region. Reading the
+  // rows straight out of the ledger went around that and left the declared
+  // implementation uncalled.
+  const rows = await ledger.prospects();
+  const universe = loadProspectUniverse(
+    process.env["REGION"] ?? "eu",
+    rows.map((p) => ({ ...p, region: (p as { region?: string }).region ?? process.env["REGION"] ?? "eu" })),
+  ) as Prospect[];
   const eligible = dedupeAgainstBook(universe, book as never) as Prospect[];
   const ranked = rankProspects(eligible, stops);
   const nearestDetourKm = ranked.length
@@ -441,6 +461,10 @@ export async function syncPlanToCalendar(who: RepIdentity, req: { isoWeek: strin
   const written = await writeDayToCalendar(who.token, day, stops);
   const back = await readDayFromCalendar(who.token, day);
   const merged = reconcile(stops, back, written.map((w) => w.stopId));
+  // R10.2.a. The declared implementation records that the day reached the
+  // calendar of record. It counted stops and was called by nothing; it is now
+  // on the path, after the write it describes.
+  const record = syncCalendar(repId, { repId, date: req.isoWeek, stops } as never);
 
   // What the rep changed in Outlook becomes the plan, because Outlook is the
   // record. Writing our version back over theirs is how a rep stops using both.
@@ -451,7 +475,7 @@ export async function syncPlanToCalendar(who: RepIdentity, req: { isoWeek: strin
     });
   }
   return {
-    synced: true, events: written.length,
+    synced: true, events: written.length, calendarOfRecord: record.calendarOfRecord,
     movedInOutlook: merged.movedInOutlook,
     droppedInOutlook: merged.droppedInOutlook,
     stops: merged.stops,
@@ -639,13 +663,24 @@ export async function debrief(who: RepIdentity, req: DebriefRequest) {
   // so the text to paste travels with the response. The SharePoint holding
   // pattern records why the connector was not used, which is the part that
   // keeps the manager's visibility honest.
+  // R15.1. The write back is attempted so its guard actually runs. S18.3
+  // records ProClient's ingestion as unverified and R6.3 refuses the write
+  // until the connector is accepted, so this refuses today, by design, and the
+  // refusal is what routes the note to the manual paste below.
+  let crm: { id: string; store: string } | { refused: string };
+  try {
+    crm = writeNote(note, approval as never, "unbuilt");
+  } catch (e) {
+    crm = { refused: (e as Error).message };
+  }
+
   const paste = noteForManualPaste(note);
   const holding = fallbackToSharePoint(note, "ProClient write back connector not yet accepted, S6.2.3");
 
   return {
     status: "drafted" as const, note, stored, draft, approval, audit,
     report: grounding, persisted, extractedBy, references,
-    manualPaste: paste, holding, mailbox,
+    manualPaste: paste, holding, mailbox, crm,
   };
 }
 
@@ -682,7 +717,19 @@ export async function voiceAction(who: RepIdentity, utterance: string, today = n
     return { intent, action: createTask(repId, { title: utterance.trim(), dueAt: when() }) };
   }
   if (intent === "service_memo") {
-    return { intent, action: buildServiceMemo(utterance, repId) };
+    // R7.3. The memo is built, approved, and handed to the outbound service,
+    // which refuses any payload whose approval does not bind to it. It used to
+    // stop at the envelope, so the one control on that path never ran.
+    const memo = buildServiceMemo(utterance, repId);
+    const approvalId = issueApproval(repId, memo as never);
+    try {
+      const sent = execute({ ...(memo as object), approvalId } as never);
+      return { intent, action: memo, outbound: sent, requiresApproval: true };
+    } catch (e) {
+      // A memo that cannot be bound to its approval is not sent, and the rep is
+      // told rather than left believing customer service has it.
+      return { intent, action: memo, outbound: { refused: (e as Error).message } };
+    }
   }
   if (intent === "manager_message") {
     // S6.4.1. It goes to the manager, and like every outbound action it waits

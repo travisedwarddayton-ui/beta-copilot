@@ -309,7 +309,13 @@ export function clusterDayCandidates(
     const near = withGeo.filter((a) => km(anchor.geo!, a.geo!) <= radius);
     if (near.length >= minPerDay || radius >= max) {
       return {
-        accounts: near.slice(0, minPerDay),
+        // Through takeDayCandidates, which is what R1.3 names as the floor of
+        // four qualified contacts. The cluster decides which accounts are
+        // reachable; the floor decides how many of them make a day, and having
+        // the cluster slice its own array left the declared rule uncalled.
+        accounts: near.length >= minPerDay
+          ? takeDayCandidates(near, minPerDay)
+          : near,
         radiusKm: radius,
         shortOfTarget: near.length < minPerDay,
       };

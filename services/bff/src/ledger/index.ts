@@ -454,6 +454,31 @@ export class Ledger {
     });
   }
 
+  /**
+   * R1.4. Cadence compliance per class per month.
+   *
+   * Stored, not shown: S6.1.3 sends it to the cockpit and version one does not
+   * display it. Upserted per month so recomputing a day does not accumulate
+   * rows for the same period.
+   */
+  async saveCompliance(
+    repId: string, month: string,
+    rows: { klass: string; done: number; expected: number; compliant: boolean }[],
+  ): Promise<void> {
+    await this.tx(async (c) => {
+      for (const r of rows) {
+        await c.query(
+          `INSERT INTO cadence_compliance (tenant_id, rep_id, month, klass, done, expected, compliant)
+           VALUES ($1,$2,$3,$4,$5,$6,$7)
+           ON CONFLICT (tenant_id, rep_id, month, klass) DO UPDATE
+             SET done = EXCLUDED.done, expected = EXCLUDED.expected,
+                 compliant = EXCLUDED.compliant, computed_at = now()`,
+          [this.tenantId, repId, month, r.klass, r.done, r.expected, r.compliant],
+        );
+      }
+    });
+  }
+
   /** Used only by the boot isolation check. */
   async writeProbe(id: string): Promise<void> {
     await this.tx(async (c) => {

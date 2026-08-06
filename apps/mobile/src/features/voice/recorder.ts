@@ -14,7 +14,7 @@
  * Specification: R4.1.a, R4.2.a, R37.1, X4.b. Evidence: S6.4.2, S11.3, S14.3.
  */
 
-import { SILENCE_COMPLETE_MS, SILENCE_INCOMPLETE_MS } from "../../../../../packages/core/src/domain.js";
+import { SILENCE_COMPLETE_MS, SILENCE_INCOMPLETE_MS, streamTranscript } from "../../../../../packages/core/src/domain.js";
 
 /** Why the microphone may open. S6.2.1: during a visit needs the counterpart. */
 export type CaptureBasis = "after-visit" | "during-with-consent";
@@ -132,7 +132,12 @@ export async function startRecording(
       });
       if (res.ok) {
         const body = await res.json().catch(() => ({}));
-        if (body.text) cb.onPartial(body.text as string);
+        if (body.text) {
+          // R4.2.a. Through the domain, which owns the rule that nothing back
+          // is a failure rather than an empty note, and which binds the
+          // partial to the visit it belongs to.
+          streamTranscript({ visitId: capture.visitId }, [body.text as string], cb.onPartial);
+        }
       }
     } catch { /* a partial that fails is not an error: the final send decides */ }
     finally { partialInFlight = false; }

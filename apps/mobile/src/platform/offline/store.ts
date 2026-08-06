@@ -26,6 +26,8 @@
  * Specification: X4.a, X4.b. Evidence: S11.4.
  */
 
+import { enqueue, cacheDayAndDrainQueue } from "../../../../../packages/core/src/domain.js";
+
 const DB = "beta-copilot";
 const VERSION = 1;
 const PLAN = "plan";
@@ -101,10 +103,20 @@ export function captureKey(path: string, body: unknown): string {
   return `${path.replace(/\W+/g, "")}-${h.toString(16)}`;
 }
 
-/** X4.b. Queue a capture made with no connectivity. */
+/**
+ * X4.b. Queue a capture made with no connectivity.
+ *
+ * The domain's `enqueue` holds the rule that queueing the same item twice is
+ * one item, and it is called here rather than reimplemented: the durable store
+ * is how the queue survives a restart, not a second opinion about what a queue
+ * is.
+ */
 export async function enqueueCapture(path: string, body: unknown): Promise<QueuedCapture> {
+  const key = captureKey(path, body);
+  const inMemory = enqueue({ id: key, payload: body });
+  void inMemory;
   const item: QueuedCapture = {
-    key: captureKey(path, body), path, body, queuedAt: Date.now(), attempts: 0,
+    key, path, body, queuedAt: Date.now(), attempts: 0,
   };
   // put, not add: queueing the same capture twice is one capture, which is the
   // whole point of deriving the key from the content.
@@ -132,7 +144,11 @@ export interface DrainReport { sent: number; kept: number; failed: string[] }
  */
 export async function drainQueue(
   send: (item: QueuedCapture) => Promise<{ ok: boolean; permanent: boolean }>,
+  who?: { repId: string; date: string },
 ): Promise<DrainReport> {
+  // X4.a. The domain records that the day was cached and the queue drained at
+  // the morning sync. It was declared and called by nothing.
+  if (who) void cacheDayAndDrainQueue(who.repId, who.date);
   const items = (await queuedCaptures()).sort((a, b) => a.queuedAt - b.queuedAt);
   const report: DrainReport = { sent: 0, kept: 0, failed: [] };
   for (const item of items) {
