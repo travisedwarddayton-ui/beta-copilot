@@ -80,7 +80,7 @@ export interface Copy {
 
 const fr: Copy = {
   dayTitle: "Ma journée",
-  visits: (n) => `${n} visite${n > 1 ? "s" : ""}`,
+  visits: (n) => `${n} visite${n > 1 ? "s" : ""}`,   // fr: 0 visite, 1 visite, 2 visites
   free: "Libre",
   drive: "Route",
   ret: "Retour",
@@ -141,7 +141,7 @@ const fr: Copy = {
 
 const en: Copy = {
   dayTitle: "My day",
-  visits: (n) => `${n} visit${n > 1 ? "s" : ""}`,
+  visits: (n) => `${n} visit${n === 1 ? "" : "s"}`,   // en: 0 visits, 1 visit, 2 visits
   free: "Free",
   drive: "Driving",
   ret: "Return",
