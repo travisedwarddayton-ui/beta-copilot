@@ -770,7 +770,7 @@ WHEEL = f"""
     <h3>How the method is tailored</h3>
     <p>Full ADM, single cycle, compressed to the proposal's own rhythm: framing, one decisive sprint,
     a ninety day pilot, then industrialisation. Phases B, C and D are worked together rather than
-    sequentially, because the sponsor already has a working preversion in the field and the
+    sequentially, because the sponsor already has a working prototype in the field and the
     architecture has to explain what exists before it can propose what is next.</p>
     <p><b>Preliminary and Phase A run inside framing.</b> B, C and D are the framing deliverable
     itself. E and F produce the firm quote. G is the pilot. H is the group rollout.</p>
@@ -1024,7 +1024,7 @@ returned in writing, which is exactly what the framing signature converts.</p>
       flows each with a direction, a posture and a classification. Application to module and function
       level, which is the deepest layer and the reason eighty leaves each name one implementable
       function. Technology to service and region level, named products in a named region.</td></tr>
-  <tr><td><b>Time period</b></td><td>Baseline is today, a working preversion in the field running on
+  <tr><td><b>Time period</b></td><td>Baseline is today, a working prototype in the field running on
       files already provided. Target is day ninety of the pilot, counted from data access. The target
       architecture is carried one step further than that, far enough to price industrialisation and the
       group rollout, but not designed in detail for either.</td></tr>
@@ -1127,7 +1127,7 @@ computes and that refuses to report before a baseline exists.</p>
   <tr><td><b>The Beta DPO</b></td><td>Medium, high</td><td>Lawful basis, register, impact
       assessment</td><td>Data architecture, node R24</td></tr>
   <tr><td><b>Guine and Carlini</b>, pilot representatives</td><td>Low formally, decisive in
-      practice</td><td>Does it save me time on the road</td><td>The working preversion itself, and the
+      practice</td><td>Does it save me time on the road</td><td>The working prototype itself, and the
       voice loop hardened first</td></tr>
   <tr><td><b>Nadine</b> and customer service</td><td>Low, medium</td><td>Memo quality, and no order
       taken by a machine</td><td>Business services, node R7.2</td></tr>
@@ -1184,7 +1184,7 @@ or a debate.</p>
       value case is not yet unambiguous. Settle on one number before Friday.</td></tr>
   <tr><td>Business case and funding</td><td><b>Fair</b></td><td>Framing fee fixed at 8,000 euros; the
       Build package is still a placeholder. Firm quote at end of framing.</td></tr>
-  <tr><td>Desire and willingness</td><td><b>Fair</b></td><td>A preversion is in the field, which is
+  <tr><td>Desire and willingness</td><td><b>Fair</b></td><td>A prototype is in the field, which is
       evidence of appetite, but adoption rests on two representatives. Win them first.</td></tr>
   <tr><td>Enterprise capacity to execute</td><td><b>Fair</b></td><td>The sponsor and his team are
       stretched, S17.3. Bartholdi carries the operational load of the pilot.</td></tr>
@@ -1337,8 +1337,8 @@ about.</b> The document had the first and not the second.</p>
   SP says ship small, validate the most important assumption first, and keep initial investment low. P6
   sells the opposite: a <b>hardened, secured production version</b>, fully integrated with the Beta
   information system. Both are right for their context and the tension is resolvable rather than
-  fatal, because <b>the preversion already played the MVP role</b>: it is in the field and has been since
-  July. So the learning loop does not wait for V1. H2 and H3 can be tested on the preversion during
+  fatal, because <b>the prototype already played the MVP role</b>: it is in the field and has been since
+  July. So the learning loop does not wait for V1. H2 and H3 can be tested on the prototype during
   the field preparation window of days 1 to 15, before the hardened build is finished, which is the one
   place where this engagement can still buy evidence cheaply.</div>
 
@@ -1676,6 +1676,31 @@ agreed register, which is the register itself acting as a control rather than a 
 <p class="mono">PWA (React, Vite) &rarr; BFF (Node, Fastify) &rarr; reasoning service (LangGraph)
 &nbsp;&nbsp;&nbsp; BFF &rarr; the outbound service (execution, holds the sending credentials)</p>
 
+<div class="seam"><div class="t">Why a graph and not a chain of prompts</div>
+  The reasoning layer is a state machine. That is a deliberate choice and it is worth stating plainly,
+  because a chain of prompts is cheaper to write and would pass a demonstration.<br>
+  <b>What a state machine buys in version one.</b> Three behaviours the proposal sells cannot be
+  expressed as a longer prompt. The grounding gate re reads the draft against the adapter payload and
+  <b>returns the run to extraction</b>, twice, before emitting the note with the gap stated: that is an
+  edge back into an earlier state, not an instruction. The approval gate <b>suspends</b> a run in the
+  middle, waits for a human on a phone who may answer in four seconds or four hours, and resumes it
+  where it stopped: that needs durable state, not a request that is still open. And an action that was
+  captured offline and replayed must land once, which needs the run to know it has already been here.
+  Each of those is a node, a checkpoint and an edge. Written as prompt text they become instructions the
+  model is asked to respect, and an instruction is not a control.<br>
+  <b>What it buys after version one, which is the reason it is worth the extra work now.</b> Version one
+  is not agentic and should not be sold as such: the representative dictates, the system proposes, and
+  every outbound act waits for a person. The distance between that and a system that chooses its own
+  next step is edges and nodes on a machine that already exists, rather than a rewrite of the reasoning
+  layer. <b>The four things an agentic system needs are the four this one already has for other
+  reasons</b>: state that survives a process restart, a checkpoint at every transition, an append only
+  record of what happened, and a human interrupt that can hold a run indefinitely. Those were built to
+  satisfy the audit, the offline queue and the approval gate. They are also, exactly, what makes it safe
+  to let the machine take a step on its own later.<br>
+  <b>The honest limit.</b> Nothing here commits Beta to an agentic phase and nothing in the price
+  assumes one. The claim is narrower and it is the one to make in the room: this is built so the next
+  conversation is about which decisions the system may take on its own, rather than about rebuilding
+  the reasoning layer before that conversation can start.</div>
 <h3>The technical solution: the reasoning graphs</h3>
 <p>The reasoning layer is LangGraphs rather than prompts. Two of the three below carry version one:
 the debrief that turns a spoken visit into a CRM note, and the action graph behind the voice follow ups.
@@ -1856,7 +1881,7 @@ replacing manual paste.</p>
 PHASE_E = """
 <h2><span class="ph">Phase E</span> Opportunities and Solutions</h2>
 """ + io([
-    ("Input", "The gap between the working preversion, P5, and the target architecture."),
+    ("Input", "The gap between the working prototype, P5, and the target architecture."),
     ("Output", "Work packages, transition architectures, the build and run split."),
     ("Node", "Every leaf, partitioned into work packages."),
     ("Coverage", cov("E")),
@@ -1865,7 +1890,7 @@ PHASE_E = """
 <table>
   <tr><th style="width:26mm">Transition</th><th>What is true at the end of it</th>
       <th style="width:30mm">Gate to leave it</th></tr>
-  <tr><td><b>T0 today</b></td><td>A working preversion in the field, running on files already
+  <tr><td><b>T0 today</b></td><td>A working prototype in the field, running on files already
       provided. No production data access.</td><td>Framing signature</td></tr>
   <tr><td><b>T1 hardened, no access</b></td><td>Walking skeleton on Azure, voice loop hardened,
       planner and note contract complete on sample data, every adapter shipping a real wiring
@@ -2261,7 +2286,7 @@ quotes are normalised, and on this engagement they are almost certainly not comp
   <tr><td>Scope</td><td>Version one as E1 defines it, or the four spaces the proposal sells. The
       difference between them is the deferred packages, and this document prices that difference
       separately so it can be added or removed from either side.</td></tr>
-  <tr><td>Hardening</td><td>Whether the figure is a working preversion or a production system with
+  <tr><td>Hardening</td><td>Whether the figure is a working prototype or a production system with
       tests, error paths, offline behaviour, the approval gate, audit and French localisation. That
       distinction is the hardening multiplier, and it is the largest single reason two quotes for the
       same feature list differ by a factor.</td></tr>

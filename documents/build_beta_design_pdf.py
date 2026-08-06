@@ -487,7 +487,16 @@ ADRS = """
   call behind a route. Keeping it out of the BFF gives independent deployability, a checkpointer for
   resumability, and one place where the no fabrication gate lives. Python rather than the TypeScript port,
   because the existing template library is Python and template reuse is worth more than one language
-  across the stack.</p></div>
+  across the stack.</p>
+  <p><b>Why a state machine rather than a chain of calls, stated once because it is the load bearing
+  reason.</b> Three version one behaviours are transitions and not instructions: the grounding gate
+  routes back to extraction and retries twice before emitting a note with its gap declared, the
+  approval gate suspends a run mid flight until a human answers and resumes at the same node, and a
+  replayed offline capture must recognise that it has already run. Each needs durable state at every
+  step. The same four properties, persisted state, a checkpoint per transition, an append only record
+  and a human interrupt that can hold a run indefinitely, are what a system needs before it may take a
+  step on its own. Version one takes none: everything outbound waits for a person. But the reasoning
+  layer does not have to be rebuilt to change that, which is the point of paying for the graph now.</p></div>
 <div class="adr"><div class="h"><span class="id">4</span><span class="t">the outbound service is retained as the execution
   substrate for version one</span><span class="v">Accepted, with exit</span></div>
   <p>It is built, it holds the credentials today, the approval gate tests are written against it, and it
