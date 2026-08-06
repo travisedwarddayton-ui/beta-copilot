@@ -4,7 +4,7 @@
     "modulesDeclared": 41,
     "modulesOnDisk": 0,
     "modulePct": 0,
-    "leavesTotal": 115,
+    "leavesTotal": 122,
     "leavesBuilt": 0,
     "leafPct": 0,
     "byLayer": {
@@ -3512,7 +3512,7 @@
         "F"
       ],
       "useCase": "ASSURANCE",
-      "assertions": 3
+      "assertions": 4
     },
     {
       "id": "R32.2",
@@ -3619,6 +3619,191 @@
       "test": "T2-contract",
       "adm": [
         "C_DATA"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
+    },
+    {
+      "id": "R53",
+      "title": "One ledger, many tenants, isolated by the database rather than by the caller",
+      "kind": "requirement",
+      "phase": "cross",
+      "parent": "P.cross",
+      "dependsOn": [
+        "R33"
+      ],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "One store per subsidiary put a file behind each deployment. That is defensible for a single pilot and indefensible for a group: it multiplies backup, migration and monitoring by the number of subsidiaries, and it leaves no view across them, which is the view P11 makes the group the audience for. The store discipline of R33 is unchanged; the ledger holds more than one tenant.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R53.1",
+      "title": "Refuse isolation left to the caller, and refuse a query with no tenant context",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R53",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. An application that must remember to filter will forget, and that failure is silent and crosses tenants, which is the one failure a governance product cannot have.",
+      "module": "ops/stores",
+      "fn": "assertTenantIsolation",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R53.2",
+      "title": "Scope every read to the calling tenant, refusing when there is no context",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R53",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. The read path refuses rather than widening, so a missing context is an error and never an accidental disclosure.",
+      "module": "ops/stores",
+      "fn": "scopeToTenant",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 2
+    },
+    {
+      "id": "R53.3",
+      "title": "Keep the image portable: only the ledger may live outside it, and by environment",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R53",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. The artefact stays one image; the ledger becomes a connection string, so the same build serves a single tenant install and the shared group install.",
+      "module": "ops/stores",
+      "fn": "assertImageStillPortable",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 3
+    },
+    {
+      "id": "R55",
+      "title": "The transcript and the note are documents in the ledger, and they are evidence",
+      "kind": "requirement",
+      "phase": "visit",
+      "parent": "P.visit",
+      "dependsOn": [
+        "R4.7"
+      ],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "Derived from the store rule. A transcript is a paid, non deterministic model output and so is the note extracted from it, which makes both evidence rather than recomputable state. Held as documents in the ledger they keep the locked field order and their provenance, and they commit with the audit row that accounts for them.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R55.1",
+      "title": "Refuse a note document that breaks the locked order or populates a field with no provenance",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R55",
+      "dependsOn": [],
+      "evidence": [
+        "S6.2.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "Derived. A document store is not a licence to lose the contract R4.3 and R4.4 depend on.",
+      "module": "bff/notes",
+      "fn": "assertNoteDocument",
+      "test": "T3-grounding",
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
+    },
+    {
+      "id": "R55.2",
+      "title": "Refuse a note, transcript and audit row written apart, or in separate transactions",
+      "kind": "function",
+      "phase": "visit",
+      "parent": "R55",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. A note with no audit row, and an audit row for a note that never landed, both look like success and are worse than a failure.",
+      "module": "bff/notes",
+      "fn": "assertAtomicNoteCommit",
+      "test": "T8-security",
+      "adm": [
+        "C_APP"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 5
+    },
+    {
+      "id": "R54",
+      "title": "The audit chain appends inside one database transaction",
+      "kind": "requirement",
+      "phase": "followup",
+      "parent": "P.followup",
+      "dependsOn": [
+        "X7"
+      ],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": "Derived, and from a defect already met in production on the platform this build starts from: the chain read the previous sequence and hash, computed, then inserted, serialised only by an in process mutex. A process local guard stops meaning anything at the second worker, which is exactly what leaving one instance introduces.",
+      "module": null,
+      "fn": null,
+      "test": null,
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 0
+    },
+    {
+      "id": "R54.1",
+      "title": "Refuse an append outside a transaction, or one guarded by a process local lock",
+      "kind": "function",
+      "phase": "followup",
+      "parent": "R54",
+      "dependsOn": [],
+      "evidence": [
+        "S14.1"
+      ],
+      "derivationOnly": false,
+      "derivation": null,
+      "module": "ops/stores",
+      "fn": "assertChainAppend",
+      "test": "T8-security",
+      "adm": [
+        "F"
       ],
       "useCase": "ASSURANCE",
       "assertions": 4
@@ -3831,7 +4016,7 @@
     },
     {
       "id": "R33",
-      "title": "Three stores, one rule each, so the analytical layer is rebuildable",
+      "title": "Two stores, one rule each, so the analytical layer is rebuildable",
       "kind": "requirement",
       "phase": "cross",
       "parent": "P.cross",
@@ -3840,7 +4025,7 @@
       ],
       "evidence": [],
       "derivationOnly": true,
-      "derivation": "Derived from the store discipline of the platform this build starts from. Evidence lives in the ledger, recomputable state in the analytical store, bytes in object storage and never authoritative. It is what makes R26 reversibility a copy rather than a project.",
+      "derivation": "Derived from the store discipline of the platform this build starts from. Evidence lives in the ledger and recomputable state in the analytical store. Object storage was dropped from version one because tracing the audio showed nothing needed it: the live path streams, the offline path queues on the device, and what is transcribed is deleted.",
       "module": null,
       "fn": null,
       "test": null,
@@ -3868,6 +4053,25 @@
       ],
       "useCase": "ASSURANCE",
       "assertions": 3
+    },
+    {
+      "id": "R33.3",
+      "title": "Refuse audio at rest on the server, and audio that neither streams nor queues",
+      "kind": "function",
+      "phase": "cross",
+      "parent": "R33",
+      "dependsOn": [],
+      "evidence": [],
+      "derivationOnly": true,
+      "derivation": "Derived. This is what stops a third store returning quietly: the only reason to add object storage back would be audio needing somewhere to live, and it does not.",
+      "module": "ops/stores",
+      "fn": "assertNoServerSideAudio",
+      "test": "T8-security",
+      "adm": [
+        "F"
+      ],
+      "useCase": "ASSURANCE",
+      "assertions": 4
     },
     {
       "id": "R33.2",
@@ -4327,14 +4531,14 @@
       "assertions": 2
     }
   ],
-  "nodes": 192,
-  "leaves": 115,
-  "assertions": 254,
+  "nodes": 202,
+  "leaves": 122,
+  "assertions": 280,
   "byPhase": {
     "PRELIM": {
       "title": "Preliminary, framework and principles",
       "count": 6,
-      "share": 3.1,
+      "share": 3,
       "nodes": [
         "X1.a",
         "R2.4",
@@ -4347,7 +4551,7 @@
     "A": {
       "title": "Architecture Vision",
       "count": 6,
-      "share": 3.1,
+      "share": 3,
       "nodes": [
         "V1",
         "P.boot",
@@ -4360,7 +4564,7 @@
     "B": {
       "title": "Business Architecture",
       "count": 48,
-      "share": 25,
+      "share": 23.8,
       "nodes": [
         "R1",
         "R1.1",
@@ -4415,7 +4619,7 @@
     "C_DATA": {
       "title": "Information Systems, data",
       "count": 33,
-      "share": 17.2,
+      "share": 16.3,
       "nodes": [
         "X5",
         "X5.b",
@@ -4454,8 +4658,8 @@
     },
     "C_APP": {
       "title": "Information Systems, application",
-      "count": 85,
-      "share": 44.3,
+      "count": 88,
+      "share": 43.6,
       "nodes": [
         "R1",
         "R1.1",
@@ -4539,6 +4743,9 @@
         "R14.5",
         "R15",
         "R15.2",
+        "R55",
+        "R55.1",
+        "R55.2",
         "R34",
         "R34.1",
         "R34.2"
@@ -4547,7 +4754,7 @@
     "D": {
       "title": "Technology Architecture",
       "count": 38,
-      "share": 19.8,
+      "share": 18.8,
       "nodes": [
         "X1",
         "X1.a",
@@ -4591,7 +4798,7 @@
     },
     "E": {
       "title": "Opportunities and Solutions",
-      "count": 192,
+      "count": 202,
       "share": 100,
       "nodes": [
         "V1",
@@ -4754,6 +4961,15 @@
         "R48.1",
         "R49",
         "R49.1",
+        "R53",
+        "R53.1",
+        "R53.2",
+        "R53.3",
+        "R55",
+        "R55.1",
+        "R55.2",
+        "R54",
+        "R54.1",
         "R50",
         "R50.1",
         "R51",
@@ -4766,6 +4982,7 @@
         "R47.3",
         "R33",
         "R33.1",
+        "R33.3",
         "R33.2",
         "R34",
         "R34.1",
@@ -4790,8 +5007,8 @@
     },
     "F": {
       "title": "Migration Planning",
-      "count": 38,
-      "share": 19.8,
+      "count": 45,
+      "share": 22.3,
       "nodes": [
         "X6",
         "X6.a",
@@ -4816,6 +5033,12 @@
         "R32",
         "R32.1",
         "R32.2",
+        "R53",
+        "R53.1",
+        "R53.2",
+        "R53.3",
+        "R54",
+        "R54.1",
         "R50",
         "R50.1",
         "R51",
@@ -4826,6 +5049,7 @@
         "R47.3",
         "R33",
         "R33.1",
+        "R33.3",
         "R33.2",
         "R28",
         "R28.1",
@@ -4836,7 +5060,7 @@
     "G": {
       "title": "Implementation Governance",
       "count": 40,
-      "share": 20.8,
+      "share": 19.8,
       "nodes": [
         "X1.a",
         "R6.3.a",
@@ -4883,7 +5107,7 @@
     "H": {
       "title": "Architecture Change Management",
       "count": 5,
-      "share": 2.6,
+      "share": 2.5,
       "nodes": [
         "R13.4",
         "R30.1",
@@ -4894,7 +5118,7 @@
     },
     "RM": {
       "title": "Requirements Management",
-      "count": 192,
+      "count": 202,
       "share": 100,
       "nodes": [
         "V1",
@@ -5057,6 +5281,15 @@
         "R48.1",
         "R49",
         "R49.1",
+        "R53",
+        "R53.1",
+        "R53.2",
+        "R53.3",
+        "R55",
+        "R55.1",
+        "R55.2",
+        "R54",
+        "R54.1",
         "R50",
         "R50.1",
         "R51",
@@ -5069,6 +5302,7 @@
         "R47.3",
         "R33",
         "R33.1",
+        "R33.3",
         "R33.2",
         "R34",
         "R34.1",
@@ -5200,7 +5434,7 @@
     },
     "ASSURANCE": {
       "title": "Security, measurement, delivery and Run",
-      "count": 92,
+      "count": 102,
       "nodes": [
         "R35",
         "R35.1",
@@ -5262,6 +5496,15 @@
         "R48.1",
         "R49",
         "R49.1",
+        "R53",
+        "R53.1",
+        "R53.2",
+        "R53.3",
+        "R55",
+        "R55.1",
+        "R55.2",
+        "R54",
+        "R54.1",
         "R50",
         "R50.1",
         "R51",
@@ -5274,6 +5517,7 @@
         "R47.3",
         "R33",
         "R33.1",
+        "R33.3",
         "R33.2",
         "R34",
         "R34.1",
@@ -5336,5 +5580,5 @@
   "nodeCoveragePct": 100,
   "phaseCoveragePct": 100,
   "sourceCoveragePct": 100,
-  "verdict": "PASS, coherence 100.0 percent, assertions 254 of 254 at 100.0 percent, ADM node 100.0, phase 100.0, source 100.0 percent"
+  "verdict": "PASS, coherence 100.0 percent, assertions 280 of 280 at 100.0 percent, ADM node 100.0, phase 100.0, source 100.0 percent"
 }

@@ -517,6 +517,48 @@ export const NODES: TreeNode[] = [
   F("R49.1", "Retry a transient fault to the bound, surface a permanent one at once", "boot", "R49",
     "adapters/registry", "callAdapterWithRetry", "T2-contract", ["S11.5"]),
 
+  R("R53", "One ledger, many tenants, isolated by the database rather than by the caller", "cross", "P.cross",
+    [], ["R33"],
+    "One store per subsidiary put a file behind each deployment. That is defensible for a single pilot " +
+    "and indefensible for a group: it multiplies backup, migration and monitoring by the number of " +
+    "subsidiaries, and it leaves no view across them, which is the view P11 makes the group the " +
+    "audience for. The store discipline of R33 is unchanged; the ledger holds more than one tenant."),
+  F("R53.1", "Refuse isolation left to the caller, and refuse a query with no tenant context", "cross", "R53",
+    "ops/stores", "assertTenantIsolation", "T8-security", [],
+    "Derived. An application that must remember to filter will forget, and that failure is silent and " +
+    "crosses tenants, which is the one failure a governance product cannot have."),
+  F("R53.2", "Scope every read to the calling tenant, refusing when there is no context", "cross", "R53",
+    "ops/stores", "scopeToTenant", "T8-security", [],
+    "Derived. The read path refuses rather than widening, so a missing context is an error and never " +
+    "an accidental disclosure."),
+  F("R53.3", "Keep the image portable: only the ledger may live outside it, and by environment", "cross", "R53",
+    "ops/stores", "assertImageStillPortable", "T8-security", [],
+    "Derived. The artefact stays one image; the ledger becomes a connection string, so the same build " +
+    "serves a single tenant install and the shared group install."),
+
+  R("R55", "The transcript and the note are documents in the ledger, and they are evidence", "visit", "P.visit",
+    ["S6.2.1"], ["R4.7"],
+    "Derived from the store rule. A transcript is a paid, non deterministic model output and so is the " +
+    "note extracted from it, which makes both evidence rather than recomputable state. Held as " +
+    "documents in the ledger they keep the locked field order and their provenance, and they commit " +
+    "with the audit row that accounts for them."),
+  F("R55.1", "Refuse a note document that breaks the locked order or populates a field with no provenance", "visit", "R55",
+    "bff/notes", "assertNoteDocument", "T3-grounding", ["S6.2.1"],
+    "Derived. A document store is not a licence to lose the contract R4.3 and R4.4 depend on."),
+  F("R55.2", "Refuse a note, transcript and audit row written apart, or in separate transactions", "visit", "R55",
+    "bff/notes", "assertAtomicNoteCommit", "T8-security", [],
+    "Derived. A note with no audit row, and an audit row for a note that never landed, both look like " +
+    "success and are worse than a failure."),
+
+  R("R54", "The audit chain appends inside one database transaction", "followup", "P.followup",
+    ["S14.1"], ["X7"],
+    "Derived, and from a defect already met in production on the platform this build starts from: the " +
+    "chain read the previous sequence and hash, computed, then inserted, serialised only by an in " +
+    "process mutex. A process local guard stops meaning anything at the second worker, which is " +
+    "exactly what leaving one instance introduces."),
+  F("R54.1", "Refuse an append outside a transaction, or one guarded by a process local lock", "followup", "R54",
+    "ops/stores", "assertChainAppend", "T8-security", ["S14.1"]),
+
   R("R50", "The stores carry a version, and a mismatch is refused rather than migrated silently", "cross", "P.cross",
     [], ["R33"],
     "Derived from the store discipline. The stores travel inside the image, so their schema travels " +
@@ -557,14 +599,19 @@ export const NODES: TreeNode[] = [
     "ops/packaging", "readiness", "T7-load", [],
     "Derived. One boolean cannot say which of the three stores failed."),
 
-  R("R33", "Three stores, one rule each, so the analytical layer is rebuildable", "cross", "P.cross",
+  R("R33", "Two stores, one rule each, so the analytical layer is rebuildable", "cross", "P.cross",
     [], ["R32"],
     "Derived from the store discipline of the platform this build starts from. Evidence lives in the " +
-    "ledger, recomputable state in the analytical store, bytes in object storage and never " +
-    "authoritative. It is what makes R26 reversibility a copy rather than a project."),
+    "ledger and recomputable state in the analytical store. Object storage was dropped from version " +
+    "one because tracing the audio showed nothing needed it: the live path streams, the offline path " +
+    "queues on the device, and what is transcribed is deleted."),
   F("R33.1", "Route every write by determinism and cost, refusing a misplaced one", "cross", "R33",
     "ops/stores", "routeWrite", "T8-security", [],
     "Derived. Non deterministic or paid for is evidence; deterministic and recomputable is not."),
+  F("R33.3", "Refuse audio at rest on the server, and audio that neither streams nor queues", "cross", "R33",
+    "ops/stores", "assertNoServerSideAudio", "T8-security", [],
+    "Derived. This is what stops a third store returning quietly: the only reason to add object " +
+    "storage back would be audio needing somewhere to live, and it does not."),
   F("R33.2", "Refuse analytical state that cannot be rebuilt from the ledger", "cross", "R33",
     "ops/stores", "assertRebuildable", "T8-security", [],
     "Derived. Losing the analytical store must cost a rebuild, not the record."),

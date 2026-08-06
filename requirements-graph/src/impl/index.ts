@@ -854,11 +854,21 @@ export interface ImageSpec {
 }
 
 /** One image, several supervised processes, no managed service dependency. */
+/**
+ * The ledger is the one dependency permitted outside the image, because one
+ * store per subsidiary multiplies backup, migration and monitoring by the
+ * number of subsidiaries and leaves no view across them. Everything else still
+ * travels inside: an image needing a managed object store or a managed search
+ * makes the next subsidiary a procurement rather than a deployment.
+ */
+export const EXTERNAL_ALLOWED = new Set(["ledger"]);
+
 export function assertSelfContained(spec: ImageSpec): ImageSpec {
-  if (spec.managedServices.length > 0) {
+  const disallowed = spec.managedServices.filter((m) => !EXTERNAL_ALLOWED.has(m));
+  if (disallowed.length > 0) {
     throw new Error(
-      `image depends on managed services: ${spec.managedServices.join(", ")}. ` +
-      "The portability claim requires the stores to travel inside the image.",
+      `image depends on managed services beyond the ledger: ${disallowed.join(", ")}. ` +
+      "Everything except the ledger travels inside the image.",
     );
   }
   if (spec.volumes.length !== 1) {
@@ -884,7 +894,7 @@ export function assertNoEmbeddedPlacement(spec: ImageSpec): ImageSpec {
 // starts from. The rule is what makes the export at contract end a copy rather
 // than a project, and what lets the analytical store be rebuilt from evidence.
 
-export type StoreKind = "ledger" | "analytical" | "object";
+export type StoreKind = "ledger" | "analytical";
 
 export interface StoreWrite {
   store: StoreKind;
@@ -894,17 +904,36 @@ export interface StoreWrite {
 }
 
 /**
+ * Object storage came out of version one. Tracing the audio proves it was never
+ * needed: the live path streams to transcription and never lands a file, the
+ * offline path queues on the device because there is no network to reach a
+ * server with, and what is transcribed is deleted. The export of R26.1 is a
+ * bulk read generated on demand, not a store that must exist continuously.
+ *
+ * Two stores, then, and this refuses the thing that would quietly bring a third
+ * back: audio at rest on the server.
+ */
+export function assertNoServerSideAudio(
+  where: { streamedToTranscription: boolean; persistedServerSide: boolean; queuedOnDevice: boolean },
+): true {
+  if (where.persistedServerSide) {
+    throw new Error("audio at rest on the server: S14.3 deletes it, and nothing else needs it");
+  }
+  if (!where.streamedToTranscription && !where.queuedOnDevice) {
+    throw new Error("audio must either stream to transcription or queue on the device, X4.b");
+  }
+  return true;
+}
+
+/**
  * Anything non deterministic or paid for is evidence and belongs in the ledger.
  * Anything deterministic and recomputable belongs in the analytical store.
  * Object storage holds bytes and is never authoritative for state.
  */
 export function routeWrite(w: StoreWrite): StoreKind {
-  if (w.store === "object" && w.authoritative) {
-    throw new Error("object storage is never authoritative for state");
-  }
   const mustBeEvidence = !w.deterministic || w.paidFor;
-  const target: StoreKind = w.store === "object" ? "object" : mustBeEvidence ? "ledger" : "analytical";
-  if (w.store !== "object" && w.store !== target) {
+  const target: StoreKind = mustBeEvidence ? "ledger" : "analytical";
+  if (w.store !== target) {
     throw new Error(
       `write routed to ${w.store} but the rule puts it in ${target}: ` +
       `deterministic=${w.deterministic}, paidFor=${w.paidFor}`,
@@ -1533,6 +1562,146 @@ export function assertSecretsFromEnvironment(config: Record<string, string>): tr
   return true;
 }
 
+
+// ========================= one database, many tenants, enforced by the database
+//
+// The per subsidiary instance model put one SQLite file behind each deployment,
+// which is defensible for one pilot and indefensible for a group: fifty files
+// means fifty backups, fifty migrations, fifty things to watch, and no view
+// across the subsidiaries at all, which is the view the group is the audience
+// for. The store DISCIPLINE survives unchanged, evidence in the ledger,
+// recomputable state in the analytical store, bytes in object storage. What
+// changes is the ledger's engine and the fact that it now holds more than one
+// tenant.
+
+export interface TenantScopedRow { tenantId: string; [k: string]: unknown }
+
+/**
+ * A tenant key on every row is necessary and nowhere near sufficient. An
+ * application that must REMEMBER to filter will eventually forget, and the
+ * failure is silent and cross tenant. So the check is that isolation is
+ * enforced below the application, and a query arriving without a tenant context
+ * is refused rather than answered broadly.
+ */
+export function assertTenantIsolation(
+  opts: { rowLevelSecurity: boolean; tenantContext: string | null },
+): true {
+  if (!opts.rowLevelSecurity) {
+    throw new Error("tenant isolation must be enforced by the database, not remembered by the caller");
+  }
+  if (!opts.tenantContext) {
+    throw new Error("a query with no tenant context is refused, never answered across tenants");
+  }
+  return true;
+}
+
+export function scopeToTenant<T extends TenantScopedRow>(rows: T[], tenantId: string): T[] {
+  if (!tenantId) throw new Error("no tenant context: refusing rather than returning every tenant");
+  return rows.filter((r) => r.tenantId === tenantId);
+}
+
+/**
+ * The audit chain is append only and each row carries the hash of the one
+ * before, so the sequence and the hash must be read and written inside ONE
+ * transaction. Read, compute, insert under an in process lock is the defect
+ * this refuses: a process local mutex stops meaning anything the moment a
+ * second worker exists, which is the whole point of leaving one instance.
+ */
+export function assertChainAppend(
+  opts: { inTransaction: boolean; guardedBy: "process-mutex" | "database" | "none" },
+): true {
+  if (!opts.inTransaction) {
+    throw new Error("the chain append reads the previous hash and writes the next: one transaction");
+  }
+  if (opts.guardedBy !== "database") {
+    throw new Error(`guarded by ${opts.guardedBy}: a process local guard fails at the second worker`);
+  }
+  return true;
+}
+
+/**
+ * The image stays one image. What leaves it is the ledger, which becomes a
+ * connection string rather than a file, so the same artefact serves a single
+ * tenant install with the database in its own compose file and the group
+ * install pointing at one shared database.
+ */
+export function assertImageStillPortable(
+  spec: { externalDependencies: string[]; configuredBy: "environment" | "baked" },
+): true {
+  if (spec.configuredBy !== "environment") {
+    throw new Error("an external dependency baked into the image is a rebuild to move");
+  }
+  const allowed = new Set(["ledger"]);
+  const extra = spec.externalDependencies.filter((d) => !allowed.has(d));
+  if (extra.length) {
+    throw new Error(`only the ledger may live outside the image, found ${extra.join(", ")}`);
+  }
+  return true;
+}
+
+
+// ===================== the transcript and the note are documents, and evidence
+//
+// A transcript is a paid, non deterministic model output, and so is the note
+// extracted from it. By the store rule that makes both EVIDENCE, which puts
+// them in the ledger rather than in object storage. Holding them as documents
+// in the same engine as the audit row is what lets the note, its provenance and
+// the row that records it commit together: a note that landed without its audit
+// row, or an audit row for a note that did not land, are both worse than a
+// failure, because both look like success.
+
+export interface NoteDocument {
+  tenantId: string;
+  visitId: string;
+  /** The locked ProClient field order, R4.3. A document is not an excuse for a free shape. */
+  fields: Record<string, string>;
+  /** Every populated field maps to the adapter row it came from, R4.4. */
+  provenance: Record<string, string>;
+  transcript: string;
+}
+
+export const LOCKED_FIELD_ORDER = [
+  "compte", "interlocuteur", "date", "gammes", "interet",
+  "objections", "concurrence", "etape", "valeur", "prochaineAction",
+] as const;
+
+/**
+ * A document store is not a licence to lose the contract. The note keeps its
+ * locked order and every populated field keeps its provenance, or the grounding
+ * rule of R4.4 becomes unenforceable the moment the note is a blob.
+ */
+export function assertNoteDocument(d: NoteDocument): NoteDocument {
+  if (!d.tenantId) throw new Error("a note document with no tenant cannot be isolated");
+  const keys = Object.keys(d.fields);
+  const order = (LOCKED_FIELD_ORDER as readonly string[]).filter((f) => keys.includes(f));
+  if (keys.join(",") !== order.join(",")) {
+    throw new Error("the note does not follow the locked ProClient field order, R4.3");
+  }
+  const unprovenanced = keys.filter((k) => d.fields[k] !== "" && !d.provenance[k]);
+  if (unprovenanced.length) {
+    throw new Error(`populated without provenance: ${unprovenanced.join(", ")}, R4.4`);
+  }
+  return d;
+}
+
+/**
+ * The note, its transcript and the audit row are one unit of work. Splitting
+ * them across two stores means a crash between the writes leaves a note nobody
+ * can account for, or an account of a note that does not exist.
+ */
+export function assertAtomicNoteCommit(
+  parts: { note: boolean; transcript: boolean; auditRow: boolean; sameTransaction: boolean },
+): true {
+  const written = [parts.note, parts.transcript, parts.auditRow];
+  if (written.some(Boolean) && !written.every(Boolean)) {
+    throw new Error("the note, its transcript and its audit row are written together or not at all");
+  }
+  if (written.every(Boolean) && !parts.sameTransaction) {
+    throw new Error("written separately: a crash between them leaves an unaccountable note");
+  }
+  return true;
+}
+
 export const IMPL: Record<string, Record<string, unknown>> = {
   "planner/cadence": { cadenceDebt, rankByDebt, complianceByClass },
   "planner/assemble": { takeDayCandidates, computeSlack },
@@ -1542,7 +1711,7 @@ export const IMPL: Record<string, Record<string, unknown>> = {
   "bff/auth": { resolveRepFromToken, onBehalfOf, requireMfa, assertLeastPrivilege,
                 requireConditionalAccess, offboard, assertActive },
   "bff/graph": { syncCalendar, createMailDraft, createTask, createAppointment },
-  "bff/notes": { persistNote, fallbackToSharePoint },
+  "bff/notes": { assertNoteDocument, assertAtomicNoteCommit, persistNote, fallbackToSharePoint },
   "bff/orders": { portfolioOrderStatus },
   "bff/approvals": { issueApproval, writeAuditRow },
   "graph/debrief": { extractNote, verifyGrounding },
@@ -1558,7 +1727,9 @@ export const IMPL: Record<string, Record<string, unknown>> = {
   "ops/reversibility": { exportAll },
   "ops/packaging": { assertSelfContained, assertNoEmbeddedPlacement,
                      assertImageDefinition, assertComposeBringsUpTheStack, readiness },
-  "ops/stores": { routeWrite, assertRebuildable, assertStoreVersion, assertBackupUsable },
+  "ops/stores": { routeWrite, assertRebuildable, assertNoServerSideAudio, assertStoreVersion, assertBackupUsable,
+                  assertTenantIsolation, scopeToTenant, assertChainAppend,
+                  assertImageStillPortable },
   "graph/ner": { windowText, assertLabelsAreArguments },
   "ops/delivery": { acceptanceRecord },
   "ops/run": { meterInference, newMeterStore, enforceMonthlyCap, usageReport, subsidiaryProfile },

@@ -257,7 +257,7 @@ LEVERS = {                                    # minutes per representative per d
 }
 V1_LEVERS = ["visit capture", "planning", "correspondence"]
 WORKING_DAYS = 220                            # S3.4, pending the 214 alignment of S18.6
-EFFORT_LO, EFFORT_HI = 155, 228               # the version one packages of Phase E
+EFFORT_LO, EFFORT_HI = 163, 240               # the version one packages of Phase E
 EFFORT_MID = (EFFORT_LO + EFFORT_HI) / 2
 HORIZON = 3                                   # years, the Run stream horizon
 BETA_FR_REVENUE = 14_000_000                  # S2.1, Beta France revenue in euros
@@ -386,17 +386,17 @@ DERIVATIONS: dict[str, tuple[str, object]] = {
               round(TOTAL_SPEND * 6 / 500) * 500),
 
     # the resource profile, an allocation of the same packages
-    "24 to 36": ("the front end role, re added from the packages it owns", ROLE_DAYS[_FE]),
-    "60 to 88": ("the back end role, re added from the packages it owns", ROLE_DAYS[_BE]),
+    "26 to 39": ("the front end role, re added from the packages it owns", ROLE_DAYS[_FE]),
+    "64 to 94": ("the back end role, re added from the packages it owns", ROLE_DAYS[_BE]),
     "18 to 26": ("the reasoning role, re added from the packages it owns", ROLE_DAYS[_RE]),
     "38 to 56": ("the delivery role, re added from the packages it owns", ROLE_DAYS[_DEL]),
-    "155 to 228": ("every version one package added", _sum(PKG_DAYS)),
+    "163 to 240": ("every version one package added", _sum(PKG_DAYS)),
     "18 to 27": ("every deferred package added", _sum(DEF_DAYS)),
-    "2.6 to 3.8": ("the five role shares added, each rounded to a tenth", _SHARE_TOTAL),
-    "15 to 22": ("the security role, re added from the package it owns", ROLE_DAYS[_SEC]),
+    "2.7 to 4.0": ("the five role shares added, each rounded to a tenth", _SHARE_TOTAL),
+    "17 to 25": ("the security role, re added from the package it owns", ROLE_DAYS[_SEC]),
     "10 to 14": ("the measurement and Run package as printed", (10, 14)),
-    "0.4 to 0.6": ("the front end days over the sixty working days", _share(_FE)),
-    "1.0 to 1.5": ("the back end days over sixty", _share(_BE)),
+    "0.4 to 0.7": ("the front end days over the sixty working days", _share(_FE)),
+    "1.1 to 1.6": ("the back end days over sixty", _share(_BE)),
     "0.3 to 0.4": ("the reasoning days over sixty", _share(_RE)),
     "0.6 to 0.9": ("the delivery days over sixty", _share(_DEL)),
     "0.3": ("the security days over sixty, both ends landing on the same tenth", _share(_SEC)[0]),

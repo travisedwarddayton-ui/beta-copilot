@@ -396,13 +396,13 @@ def container_stack():
         p.append(_cell(167 + i * 95, 37, 89, 46, n, t, r))
 
     p.append('<text x="167" y="99" font-family="Helvetica,Arial" font-size="6.2" '
-             'fill="#6b7280">the stores, on one volume</text>')
-    for i, (n, t, r) in enumerate([(9, "SQLite", "R2.4 X7.a"), (10, "DuckDB", "R1.1 R3.5"),
-                                   (11, "MinIO", "R4.1.a R26.1")]):
-        p.append(_cell(167 + i * 127, 103, 121, 46, n, t, r))
+             'fill="#6b7280">the stores, two of them</text>')
+    for i, (n, t, r) in enumerate([(9, "the ledger|shared, tenant keyed, outside", "R53.1 X7.a"),
+                                   (10, "DuckDB|the extracts, in the image", "R1.1 R3.5")]):
+        p.append(_cell(167 + i * 190, 103, 184, 46, n, t, r))
 
     p.append('<text x="167" y="172" font-family="Helvetica,Arial" font-size="6.4" fill="#4b5563">'
-             'No managed database, no managed object store. One compose file is a running system.</text>')
+             'One image, two stores. The ledger is a connection string, so one database serves the group.</text>')
 
     group(570, 144, "OUTSIDE THE IMAGE")
     for n, t, r, yy, ic in [(12, "Microsoft Graph", "R5.1.a", 22, "Mail.svg"),

@@ -1066,9 +1066,14 @@ export const GATES: Record<string, Assertion[]> = {
     }},
   ],
   "R32.1": [
-    { name: "an image depending on a managed service is refused", clause: "derived", run: () => {
+    { name: "a managed service beyond the ledger is refused", clause: "derived", run: () => {
       throws(() => I.assertSelfContained({ processes: ["app"], volumes: ["/data"],
-        managedServices: ["postgres"], env: {} }), "a managed dependency was accepted");
+        managedServices: ["search"], env: {} }), "a second external dependency was accepted");
+    }},
+    { name: "the ledger outside the image is permitted, and only the ledger", clause: "derived", run: () => {
+      const spec = I.assertSelfContained({ processes: ["app"], volumes: ["/data"],
+        managedServices: ["ledger"], env: {} });
+      eq(spec.managedServices, ["ledger"], "the permitted dependency was lost");
     }},
     { name: "one volume and no managed service is accepted", clause: "derived", run: () => {
       const spec = I.assertSelfContained({ processes: ["app", "minio", "outbound"],
@@ -1122,6 +1127,104 @@ export const GATES: Record<string, Assertion[]> = {
       throws(() => I.callAdapterWithRetry(null, 0, () => true), "an adapter was called zero times");
     }},
   ],
+  "R53.1": [
+    { name: "isolation left to the caller is refused", clause: "derived", run: () => {
+      throws(() => I.assertTenantIsolation({ rowLevelSecurity: false, tenantContext: "beta-fr" }),
+        "isolation was left to the application to remember");
+    }},
+    { name: "a query with no tenant context is refused, never answered broadly", clause: "derived", run: () => {
+      throws(() => I.assertTenantIsolation({ rowLevelSecurity: true, tenantContext: null }),
+        "a contextless query was answered");
+    }},
+    { name: "database enforced isolation with a context passes", clause: "derived", run: () => {
+      ok(I.assertTenantIsolation({ rowLevelSecurity: true, tenantContext: "beta-fr" }) === true,
+        "a correct configuration was refused");
+    }},
+  ],
+  "R53.2": [
+    { name: "a read returns only the calling tenant", clause: "derived", run: () => {
+      const rows = [{ tenantId: "fr", id: 1 }, { tenantId: "it", id: 2 }];
+      eq(I.scopeToTenant(rows, "fr").map((r) => r.id), [1], "another tenant's rows were returned");
+    }},
+    { name: "no tenant context refuses rather than returning everything", clause: "derived", run: () => {
+      throws(() => I.scopeToTenant([{ tenantId: "fr", id: 1 }], ""), "every tenant was returned");
+    }},
+  ],
+  "R53.3": [
+    { name: "a dependency beyond the ledger outside the image is refused", clause: "derived", run: () => {
+      throws(() => I.assertImageStillPortable({ externalDependencies: ["ledger", "search"],
+        configuredBy: "environment" }), "the image grew a second external dependency");
+    }},
+    { name: "a baked dependency is refused, it is a rebuild to move", clause: "derived", run: () => {
+      throws(() => I.assertImageStillPortable({ externalDependencies: ["ledger"],
+        configuredBy: "baked" }), "an endpoint was baked into the image");
+    }},
+    { name: "the ledger as a connection string keeps the image portable", clause: "derived", run: () => {
+      ok(I.assertImageStillPortable({ externalDependencies: ["ledger"],
+        configuredBy: "environment" }) === true, "a portable image was refused");
+    }},
+  ],
+  "R55.1": [
+    { name: "a note out of the locked order is refused", clause: "S6.2.1", run: () => {
+      throws(() => I.assertNoteDocument({ tenantId: "fr", visitId: "v", transcript: "t",
+        fields: { interlocuteur: "M", compte: "A" }, provenance: { interlocuteur: "b", compte: "b" } }),
+        "a reordered note passed");
+    }},
+    { name: "a populated field with no provenance is refused", clause: "S6.2.1", run: () => {
+      throws(() => I.assertNoteDocument({ tenantId: "fr", visitId: "v", transcript: "t",
+        fields: { compte: "Garage" }, provenance: {} }), "an unprovenanced field passed");
+    }},
+    { name: "a note with no tenant cannot be isolated and is refused", clause: "derived", run: () => {
+      throws(() => I.assertNoteDocument({ tenantId: "", visitId: "v", transcript: "t",
+        fields: {}, provenance: {} }), "an unisolatable document passed");
+    }},
+    { name: "a note in order with provenance passes", clause: "S6.2.1", run: () => {
+      const d = I.assertNoteDocument({ tenantId: "fr", visitId: "v", transcript: "t",
+        fields: { compte: "Garage", interet: "haut" },
+        provenance: { compte: "book:a1", interet: "transcript" } });
+      eq(Object.keys(d.fields).length, 2, "the document was altered");
+    }},
+  ],
+  "R55.2": [
+    { name: "a note written without its audit row is refused", clause: "derived", run: () => {
+      throws(() => I.assertAtomicNoteCommit({ note: true, transcript: true, auditRow: false,
+        sameTransaction: true }), "a note landed unaccounted for");
+    }},
+    { name: "an audit row for a note that did not land is refused", clause: "derived", run: () => {
+      throws(() => I.assertAtomicNoteCommit({ note: false, transcript: false, auditRow: true,
+        sameTransaction: true }), "an account of a note that does not exist");
+    }},
+    { name: "all three in separate transactions is refused", clause: "derived", run: () => {
+      throws(() => I.assertAtomicNoteCommit({ note: true, transcript: true, auditRow: true,
+        sameTransaction: false }), "a crash between the writes was possible");
+    }},
+    { name: "writing nothing is not a violation", clause: "derived", run: () => {
+      ok(I.assertAtomicNoteCommit({ note: false, transcript: false, auditRow: false,
+        sameTransaction: false }) === true, "a no op was treated as a partial write");
+    }},
+    { name: "all three together in one transaction passes", clause: "derived", run: () => {
+      ok(I.assertAtomicNoteCommit({ note: true, transcript: true, auditRow: true,
+        sameTransaction: true }) === true, "a correct commit was refused");
+    }},
+  ],
+  "R54.1": [
+    { name: "an append outside a transaction is refused", clause: "S14.1", run: () => {
+      throws(() => I.assertChainAppend({ inTransaction: false, guardedBy: "database" }),
+        "the chain was appended without a transaction");
+    }},
+    { name: "a process local mutex is refused, it fails at the second worker", clause: "S14.1", run: () => {
+      throws(() => I.assertChainAppend({ inTransaction: true, guardedBy: "process-mutex" }),
+        "a process local guard was accepted");
+    }},
+    { name: "an unguarded append is refused", clause: "S14.1", run: () => {
+      throws(() => I.assertChainAppend({ inTransaction: true, guardedBy: "none" }),
+        "an unguarded append was accepted");
+    }},
+    { name: "a transactional, database guarded append passes", clause: "S14.1", run: () => {
+      ok(I.assertChainAppend({ inTransaction: true, guardedBy: "database" }) === true,
+        "a correct append was refused");
+    }},
+  ],
   "R50.1": [
     { name: "a store newer than the build is refused", clause: "derived", run: () => {
       throws(() => I.assertStoreVersion(4, 3, "ledger"), "a newer store was opened");
@@ -1136,15 +1239,15 @@ export const GATES: Record<string, Assertion[]> = {
   "R51.1": [
     { name: "a backup omitting a store is refused", clause: "derived", run: () => {
       throws(() => I.assertBackupUsable({ takenAt: "t", stores: ["ledger"], restoreVerifiedAt: "t" },
-        ["ledger", "analytical", "object"]), "an incomplete backup passed");
+        ["ledger", "analytical"]), "an incomplete backup passed");
     }},
     { name: "a backup with no verified restore is refused", clause: "derived", run: () => {
       throws(() => I.assertBackupUsable({ takenAt: "t", stores: ["ledger"], restoreVerifiedAt: null },
         ["ledger"]), "an unverified backup passed");
     }},
     { name: "a complete, restored backup passes", clause: "derived", run: () => {
-      ok(I.assertBackupUsable({ takenAt: "t", stores: ["ledger", "analytical", "object"],
-        restoreVerifiedAt: "t2" }, ["ledger", "analytical", "object"]) === true, "a good backup failed");
+      ok(I.assertBackupUsable({ takenAt: "t", stores: ["ledger", "analytical"],
+        restoreVerifiedAt: "t2" }, ["ledger", "analytical"]) === true, "a good backup failed");
     }},
   ],
   "R52.1": [
@@ -1198,12 +1301,12 @@ export const GATES: Record<string, Assertion[]> = {
       throws(() => I.readiness({}), "readiness reported nothing by name");
     }},
     { name: "one failed store makes the whole thing not ready, and is named", clause: "derived", run: () => {
-      const h = I.readiness({ sqlite: true, duckdb: false, minio: true });
+      const h = I.readiness({ ledger: true, analytical: false });
       ok(!h.ok, "a failed store still reported ready");
-      ok(h.stores["duckdb"] === false, "the failed store was not named");
+      ok(h.stores["analytical"] === false, "the failed store was not named");
     }},
     { name: "all stores up reports ready", clause: "derived", run: () => {
-      ok(I.readiness({ sqlite: true, duckdb: true, minio: true }).ok, "a healthy stack reported unready");
+      ok(I.readiness({ ledger: true, analytical: true }).ok, "a healthy stack reported unready");
     }},
   ],
   "R33.1": [
@@ -1215,9 +1318,27 @@ export const GATES: Record<string, Assertion[]> = {
       ok(I.routeWrite({ store: "ledger", deterministic: false, paidFor: false,
         authoritative: true }) === "ledger", "evidence was not routed to the ledger");
     }},
-    { name: "authoritative object storage is refused", clause: "derived", run: () => {
-      throws(() => I.routeWrite({ store: "object", deterministic: true, paidFor: false,
-        authoritative: true }), "object storage was made authoritative");
+    { name: "a deterministic recomputable write belongs in the analytical store", clause: "derived", run: () => {
+      ok(I.routeWrite({ store: "analytical", deterministic: true, paidFor: false,
+        authoritative: false }) === "analytical", "recomputable state was routed to the ledger");
+    }},
+  ],
+  "R33.3": [
+    { name: "audio at rest on the server is refused", clause: "derived", run: () => {
+      throws(() => I.assertNoServerSideAudio({ streamedToTranscription: true,
+        persistedServerSide: true, queuedOnDevice: false }), "audio was landed server side");
+    }},
+    { name: "audio that neither streams nor queues is refused", clause: "derived", run: () => {
+      throws(() => I.assertNoServerSideAudio({ streamedToTranscription: false,
+        persistedServerSide: false, queuedOnDevice: false }), "audio went nowhere");
+    }},
+    { name: "the live path streams and lands nothing", clause: "derived", run: () => {
+      ok(I.assertNoServerSideAudio({ streamedToTranscription: true, persistedServerSide: false,
+        queuedOnDevice: false }) === true, "the streaming path was refused");
+    }},
+    { name: "the offline path queues on the device", clause: "X4.b", run: () => {
+      ok(I.assertNoServerSideAudio({ streamedToTranscription: false, persistedServerSide: false,
+        queuedOnDevice: true }) === true, "the offline path was refused");
     }},
   ],
   "R33.2": [

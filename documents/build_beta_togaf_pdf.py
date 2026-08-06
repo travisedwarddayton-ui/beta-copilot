@@ -224,7 +224,7 @@ PACKAGES = [
     ("Planner: cadence, route, injection", ["R1", "R2", "R3", "R35", "R36"], "18 to 26",
      "Adapters. Cadence debt and ranking, exact tour ordering, a self hosted OSRM instance, slack, "
      "injection with both guards, the deterministic plan key and its store."),
-    ("Voice loop and the note contract", ["R4", "C7", "C7b", "R5.2", "R5.3", "X3", "X4", "R34", "R37", "R38"], "24 to 36",
+    ("Voice loop and the note contract", ["R4", "C7", "C7b", "R5.2", "R5.3", "X3", "X4", "R34", "R37", "R38", "R55"], "26 to 39",
      "None, runs in parallel from day one. <b>The widest range in the table</b>, because the turn "
      "machine on the representatives' actual handset is the largest technical unknown. Carries the "
      "approval gate, the French copy rule, the French locale and the offline cache and queue."),
@@ -237,14 +237,14 @@ PACKAGES = [
      "part that always costs more than it looks. Also the supporting actions of E1 bullets three and "
      "four: order status, the customer service memo, the client email draft and the fallback that "
      "stops an unresolvable request dead ending."),
-    ("Security and compliance", ["R20", "R21", "R23", "R24", "X7", "R41", "R43", "R44", "R46"], "15 to 22",
+    ("Security and compliance", ["R20", "R21", "R23", "R24", "X7", "R41", "R43", "R44", "R46", "R54"], "17 to 25",
      "Before production data. Encryption posture, environment separation, the append only audit of "
      "every external action, impact assessment support and penetration test coordination. <b>The test "
      "itself is a third party cost, not person days.</b>"),
     ("Measurement and Run obligations", ["R25", "R29", "R30", "R31", "R11.1"], "10 to 14",
      "Before pilot day one. Baseline capture, five indicators, inference metering, the monthly cap, "
      "the quarterly report, per subsidiary sizing and the concurrency harness."),
-    ("Packaging and the store discipline", ["R32", "R33", "R47", "R50", "R51", "R52"], "10 to 15",
+    ("Packaging, the store discipline and tenancy", ["R32", "R33", "R47", "R50", "R51", "R52", "R53"], "14 to 21",
      "The image, the supervised processes, one volume, and the three store rule that makes the export "
      "at contract end a copy rather than a project. <b>Costed as a port rather than a build</b>, because "
      "the platform this version one starts from already runs this shape. It was previously the one "
@@ -309,7 +309,7 @@ ROLES = [
      "locale."),
     ("Back end and integration",
      ["Identity and adapter foundation", "ProClient write back connector",
-      "Microsoft 365 and the voice actions", "Packaging and the store discipline"],
+      "Microsoft 365 and the voice actions", "Packaging, the store discipline and tenancy"],
      "The BFF, adapters, Graph, the connector, the outbound service, the voice actions, the approval ledger and "
      "audit."),
     ("Reasoning, LangGraph", ["Planner: cadence, route, injection"],
@@ -1658,10 +1658,12 @@ separated with production data refused inside a test environment. The impact ass
 Beta DPO, and R24 refuses a purpose that is not in the agreed register, which makes the register a
 control rather than a filing cabinet.</p>
 <h3>Application architecture: one self contained image</h3>
-<p>Version one ships as a single container image that carries its own stores. Nothing inside it is a
-managed service the next subsidiary has to buy before the system will start, and that is what turns the
-portability clause of the vision from an aspiration into a fact: <b>one compose file is a running
-system.</b> <b>It is infrastructure agnostic.</b></p>
+<p>Version one ships as a single container image. The analytical store travels inside it. <b>The ledger
+is the one dependency outside</b>, reached through a connection string and shared across subsidiaries,
+because a store per subsidiary would multiply backup, migration and monitoring by the number of them and
+leave no view across the group. Everything else travelling inside is what keeps the next subsidiary a
+deployment rather than a procurement, and it is what turns the portability clause of the vision from an
+aspiration into a fact. <b>It is infrastructure agnostic.</b></p>
 <div class="gviz"><div class="gt">Version one, one image</div>""" + container_stack() + """</div>
 <table>
   <tr><th style="width:6mm">#</th><th style="width:20mm">Inside the image</th>
@@ -1679,22 +1681,22 @@ system.</b> <b>It is infrastructure agnostic.</b></p>
       locally before anything is sent for generation, which narrows what crosses the boundary at all and
       gives the grounding gate a local candidate to check each field
       against.</td><td class="mono">R4.3.a R4.4.a</td></tr>
-  <tr><td class="n">9</td><td><b>SQLite</b></td><td>The transactional store: the week's plan, the approval ledger, the audit
-      trail. One file on the volume, and a backup is a copy of it.</td><td class="mono">R2.4 X7.a</td></tr>
+  <tr><td class="n">9</td><td><b>The ledger</b></td><td>The transactional store and the system of record:
+      the week's plan, the approval ledger, the audit trail. <b>Shared across subsidiaries and keyed by
+      tenant</b>, with isolation enforced by the database rather than remembered by the application, and
+      the audit chain appended inside one transaction.</td><td class="mono">R53.1 R54.1 X7.a</td></tr>
   <tr><td class="n">10</td><td><b>DuckDB</b></td><td>The analytical store: the SAP extracts, the class book and the prospect
       universe, queried where they land rather than loaded into a server first. Visit debt and the
       ranking are queries.</td><td class="mono">R1.1 R1.2 R3.5 R19.1</td></tr>
-  <tr><td class="n">11</td><td><b>MinIO</b></td><td>The object store: visit audio while it is being transcribed and nothing
-      after it, and the open format export at contract end.</td><td class="mono">R4.1.a R26.1</td></tr>
 </table>
 <div class="seam"><div class="t">What the microservice is worth</div>
-  <b>One service, one image, one deployment.</b> Installing in the next subsidiary is running the
-  image, not procuring a database and an object store in whichever tenant that subsidiary happens to
-  have, which is what the group reference rests on and why a subsidiary profile is a sizing rather than
-  a project, R31.1.<br>
+  <b>One service, one image, one deployment.</b> Installing in the next subsidiary is running the image
+  against a ledger that already exists, not standing up an estate in whichever tenant that subsidiary
+  happens to have. That is what the group reference rests on, and why a subsidiary profile is a sizing
+  rather than a project, R31.1.<br>
   <b>The boundary is the container, which is what makes the sovereignty answer short.</b> Encryption and
   environment separation are asserted over stores inside one boundary rather than across four managed
-  services, R20.1 and R21.1, and every store is a file in an open format, so the export at contract end
+  services, R20.1 and R21.1, and both stores export in an open format, so the export at contract end
   is a copy rather than a project, R26.1.<br>
   <b>It comes back from a restart on its own.</b> The plan persists under an idempotency key and an
   offline capture is replay safe, R2.4 and X4.b, so the demonstration, the pilot and the production
@@ -1819,10 +1821,11 @@ PHASE_D = """
       system is a redeploy and a volume copy, not a rebuild, so <b>the hosting question stops being a
       lock in and becomes a choice that can be revisited after the pilot rather than
       before it.</b></td></tr>
-  <tr><td>State</td><td>Inside the image, on a persistent volume. SQLite carries the plan, the approval
-      ledger and the audit trail; DuckDB carries the extracts; MinIO carries audio while it is being
-      transcribed and the export after that. <b>No managed database is procured for the pilot</b>, which
-      is what makes the next subsidiary a deployment rather than a purchase.</td></tr>
+  <tr><td>State</td><td>The analytical store stays inside the image on a persistent
+      volume. <b>The ledger is the one dependency outside it</b>, shared across subsidiaries and reached
+      through a connection string, so the same image serves a single tenant install and the group.
+      Everything else travelling inside is what keeps the next subsidiary a deployment rather than a
+      procurement.</td></tr>
   <tr><td>The cost of collapsing to one image</td><td>The outbound sender held the credentials in its
       own deployable, and process isolation was doing part of that work. In one image it becomes a
       separate process with its own secret scope inside the boundary, so the control is now a build
@@ -1901,7 +1904,7 @@ the sources rather than from feel.</p>
   localisation are included. <b>This is the one assumption in the model</b> and it is the first thing to
   validate against the first completed package.</div></div>
 </div>
-""" + pkg_table(PACKAGES, "Version one total", "155 to 228",
+""" + pkg_table(PACKAGES, "Version one total", "163 to 240",
     "The number a version one quote should carry. Excludes the penetration test, which is a third party cost. Every requirement and function node in the tree sits in exactly one package above, checked at build time.") + """
 <h3>The sequencing judgement, and why the two critical paths differ</h3>
 <div class="gate"><div class="t">The sequencing judgement</div>
@@ -1961,7 +1964,7 @@ second estimate</b>, and it is a team shape rather than five job descriptions.</
 <h3>What is computed here, and what still needs a quote</h3>
 <table>
   <tr><th style="width:36mm">Line</th><th style="width:22mm">State</th><th>Basis</th></tr>
-  <tr><td>Build effort</td><td><b>Computed</b>, 155 to 228 days for version one, 18 to 27 more if the
+  <tr><td>Build effort</td><td><b>Computed</b>, 163 to 240 days for version one, 18 to 27 more if the
       deferred scope is confirmed</td><td>Two anchors from the sources, one stated multiplier, eleven
       packages, checked against the plan's own envelope.</td></tr>
   <tr><td>Build price</td><td><b>Modelled</b></td><td>The rate grid, effort against a swept band. One
@@ -1970,8 +1973,8 @@ second estimate</b>, and it is a team shape rather than five job descriptions.</
   <tr><td>Run, inference</td><td><b>Computed</b></td><td>Published per million token rates against the
       specification's volumes. Metered and capped by R29 and R30.</td></tr>
   <tr><td>Run, hosting</td><td><b>Blocked</b></td><td>Footprint at ten users: the container and its
-      volume, an ingress, the OSRM host. No managed database line, because the stores travel inside the
-      image.</td></tr>
+      volume, an ingress, the OSRM host, and one shared ledger for the group rather than one per
+      subsidiary.</td></tr>
   <tr><td>Run, European speech</td><td><b>Blocked</b></td><td>Per minute transcription and per
       character synthesis, European hosted. Ask latency in the same conversation.</td></tr>
   <tr><td>Run, maintenance</td><td><b>Sizing derived</b></td><td>22 to 44 person days a year against
@@ -2342,8 +2345,9 @@ the three it does not cover.</b></p>
       <td>The debrief and action graphs, the grounding gate that returns a run to extraction, and the
       approval gate that suspends one in flight.</td><td class="mono">R4.3.a R4.4.a</td></tr>
   <tr><td><b>Stores</b><br>PostgreSQL, MongoDB, ClickHouse, Elastic</td><td><b>Strong</b>, production</td>
-      <td>The stores here are smaller and embedded, SQLite, DuckDB and MinIO, which is the same
-      discipline at lower operating cost.</td><td class="mono">R2.4 X7.a R1.1</td></tr>
+      <td>The same discipline: evidence in the ledger, recomputable state in the analytical store,
+      bytes in object storage. The engine differs because one store per subsidiary would multiply
+      backup, migration and monitoring by the number of subsidiaries.</td><td class="mono">R2.4 X7.a R1.1</td></tr>
   <tr><td><b>Adapters and integrations</b><br>third party APIs, authentication, messaging</td>
       <td><b>Strong</b>, repeated</td>
       <td>One adapter per source and never a shared client, opened read only in sample or live
@@ -2377,7 +2381,7 @@ than as a new build. What follows is what that shell already does, verified agai
 rather than remembered.</p>
 <table>
   <tr><th style="width:36mm">What the shell already carries</th><th>What it means for this build</th></tr>
-  <tr><td><b>One image, several processes</b></td><td>MinIO and the application run as supervised
+  <tr><td><b>One image, several processes</b></td><td>The application and its analytical store run as supervised
       processes inside a single container against one data volume, started by one compose file. The
       packaging work Phase C describes is a port rather than an invention, and the outbound sender keeps
       its own process and its own secret scope, which is the isolation Phase D names as the cost of
@@ -2446,7 +2450,7 @@ VALUE = """<h2><span class="ph">Value</span> What version one actually delivers 
       <td><b>Yes</b></td><td>UC2, the second use case.</td></tr>
   <tr><td>Planning, optimised route and calendar synchronisation</td><td class="r">30 to 40</td>
       <td><b>Yes</b></td><td>UC1, the first use case.</td></tr>
-  <tr><td>Correspondence, drafted emails, memos, order status</td><td class="r">24 to 36</td>
+  <tr><td>Correspondence, drafted emails, memos, order status</td><td class="r">26 to 39</td>
       <td><b>Yes</b></td><td>The supporting voice actions of E1.</td></tr>
   <tr><td>Preparation, the pre visit brief</td><td class="r">15 to 20</td>
       <td><b>No</b></td><td>Excluded by E2, sold on P7, deferred package R14.</td></tr>

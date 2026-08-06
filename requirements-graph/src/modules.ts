@@ -133,6 +133,8 @@ export const MODULES: ModuleSpec[] = [
     layer: "bff",
     path: "services/bff/src/notes/notes.service.ts",
     exports: {
+      assertNoteDocument: "(d: NoteDocument) => NoteDocument",
+      assertAtomicNoteCommit: "(parts: { note: boolean; transcript: boolean; auditRow: boolean; sameTransaction: boolean }) => true",
       persistNote: "(repId: string, note: VisitNote) => NoteRef",
       fallbackToSharePoint: "(note: VisitNote, reason: string) => NoteRef",
     },
@@ -406,8 +408,13 @@ export const MODULES: ModuleSpec[] = [
     path: "ops/stores/discipline.ts",
     exports: {
       routeWrite: "(w: StoreWrite) => StoreKind",
+      assertNoServerSideAudio: "(where: { streamedToTranscription: boolean; persistedServerSide: boolean; queuedOnDevice: boolean }) => true",
       assertStoreVersion: "(onDisk: number, expected: number, store: string) => true",
       assertBackupUsable: "(b: BackupRecord, required: string[]) => true",
+      assertTenantIsolation: "(opts: { rowLevelSecurity: boolean; tenantContext: string | null }) => true",
+      scopeToTenant: "(rows: T[], tenantId: string) => T[]",
+      assertChainAppend: "(opts: { inTransaction: boolean; guardedBy: string }) => true",
+      assertImageStillPortable: "(spec: { externalDependencies: string[]; configuredBy: string }) => true",
       assertRebuildable: "(analytical: string[], derivableFrom: string[]) => true",
     },
   },
