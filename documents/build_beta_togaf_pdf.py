@@ -811,9 +811,53 @@ profit and loss position by stream, in Phase F; and the value created counter ch
 price, also in Phase F, together with the frame for benchmarking a second quote against ours.</p>
 <p><b>Settled here:</b> the two use cases above, the conceptual target architecture, the application and
 technology architecture, the security and sovereignty position, the build effort in person days, and
-the pricing and value models with their sensitivity. <b>Still open:</b> Bartholdi Tech's cost per person
-day, which is the one input that turns the pricing grid into a quote, three vendor quotes, and whether
-Beta's condition on cloud is about where the data sits or about who can be compelled to produce it.</p>
+the pricing and value models with their sensitivity. <b>Still open</b> is the table below, and it is
+longer than it was: reading the sources line by line turned up scope that is promised somewhere and
+priced nowhere, which is exactly the kind of thing that is cheap now and expensive in Sprint 1.</p>
+
+<h3>Everything still open, in one place</h3>
+<p>Scattered through the phases these read as footnotes. Collected, they are the agenda for the pricing
+conversation and for the meeting of 27 or 28 August. Each says where it is argued in full.</p>
+<table>
+  <tr><th style="width:52mm">Open item</th><th style="width:26mm">Owner</th><th>Where, and why it is open</th></tr>
+  <tr><td><b>Cost per person day</b></td><td>Bartholdi Tech</td>
+      <td>Phase E. The one input that turns the rate grid into a quote. Everything else in the price is
+      computed.</td></tr>
+  <tr><td>The market rate the at cost Build is discounted from</td><td>Bartholdi Tech</td>
+      <td>Phase F. Without it the reference partnership has no number attached and earns no credit.</td></tr>
+  <tr><td>Azure footprint and European speech quotes</td><td>Bartholdi Tech</td>
+      <td>Phase F. Two of the four Run lines. The third is computed and the fourth is a derived
+      sizing.</td></tr>
+  <tr><td>Penetration test</td><td>Bartholdi Tech</td>
+      <td>Phase F. A third party invoice, outside the person day model, required by P9 before
+      production data.</td></tr>
+  <tr><td><b>The Power Automate half of the fallback</b></td><td>Framing</td>
+      <td>Phase E. P8 sells an automated fallback, the specification describes manual paste three
+      times, and only the SharePoint half is built.</td></tr>
+  <tr><td><b>Contact reconciliation</b></td><td>Framing</td>
+      <td>Phase C. S12.3 puts it in phase one. No node, no package, no figure.</td></tr>
+  <tr><td><b>Deduplication against the client book</b></td><td>Framing</td>
+      <td>Phase C. S9.3 makes it mandatory. What is built deduplicates the list against itself.</td></tr>
+  <tr><td>Prospect preparation</td><td>Framing</td>
+      <td>Phase E. Injection is in version one, the brief is deferred, and the deferred brief is
+      account shaped so it would not cover prospects anyway.</td></tr>
+  <tr><td>Warranty and security fix commitments</td><td>Framing</td>
+      <td>Phase F. P15 grants three months of correction and P9 and P15 both promise fixes without
+      delay. The Run sizing is against the twenty four business hour response.</td></tr>
+  <tr><td>French numerals spoken rather than typed</td><td>Build</td>
+      <td>Phase C. The date parser reads digits. A representative says dans trois jours.</td></tr>
+  <tr><td>The sponsor's mobile number, and transfers outside the Union</td><td>Framing and the DPO</td>
+      <td>Phase D. S14.2 wants a pre push scan, S14.3 wants transfers recorded while the demonstration
+      stack is still United States hosted.</td></tr>
+  <tr><td><b>The signed definition</b></td><td>Beta, first week of September</td>
+      <td>Phase F. Qualified appointment and qualified contact, both, plus the working days figure.
+      Three sources give three different visit counts until it is signed.</td></tr>
+  <tr><td><b>What two hours is worth</b></td><td>Rafael, early September</td>
+      <td>Phase F. The indicator basket and the money conversion. Our own estimate is in the document
+      and marked as ours.</td></tr>
+  <tr><td>Residency or jurisdiction on the cloud condition</td><td>The IT meeting</td>
+      <td>Phase D. Both options are priced so the question can be answered rather than assumed.</td></tr>
+</table>
 """
 
 WHEEL = f"""
