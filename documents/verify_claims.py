@@ -740,9 +740,16 @@ UC2 = "Post-visit voice debrief (voice-to-text) with automatic recap email"
 # use case two and in scope. The catalogue FEATURE, lookup and search, is not.
 EXCLUDED = {
     "catalogue feature": r"catalogue (?:tab|feature|lookup|search|space)|"
-                         r"(?:lookup|search|browse)[^.]{0,30}catalogue",
+                         r"(?:lookup|search|browse)[^.]{0,30}catalogue|"
+                         r"family filtering|competitor equivalence|active promotions",
     "manager cockpit": r"\bcockpit\b",
-    "pre visit brief": r"pre visit brief|\bthe brief\b|\bbriefs\b",
+    # Named and described. Two capability cards in Phase B described the brief
+    # and the catalogue by their content and never used either word, so they sat
+    # in the Business Architecture as though they were version one scope. The
+    # shapes below are the ones P6 and P7 sell, and they are what a reader
+    # recognises even when the feature is not named.
+    "pre visit brief": r"pre visit brief|\bthe brief\b|\bbriefs\b|"
+                       r"discovery questions|upsell paths|differentiation angle",
     "voice receptionist": r"\breceptionist\b",
 }
 DEFER_WORDS = re.compile(

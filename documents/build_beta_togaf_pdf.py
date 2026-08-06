@@ -1575,12 +1575,14 @@ of them appears beneath UC1 or UC2.</p>
   <div class="box"><div class="t">Prospection</div><p>Converting that slack into qualified prospect
   visits from COFAQ and the business registry. <b>Deduplicated within the source lists today, and not
   yet against the client book</b>, which S9.3 makes mandatory. See the note in Phase C.</p></div>
-  <div class="box"><div class="t">Visit preparation</div><p>Challenges, three discovery questions,
-  two upsell paths, one differentiation angle, delivered in under a minute.</p></div>
+  <div class="box off"><div class="t">Visit preparation</div><p>Challenges, three discovery questions,
+  two upsell paths, one differentiation angle, delivered in under a minute. <b>Deferred, and outside
+  version one:</b> this is the pre visit brief that E2 excludes and P7 sells.</p></div>
   <div class="box"><div class="t">Visit capture</div><p>Spoken debrief to a structured CRM note in the
   locked field order, with a recap email drafted for the representative to send.</p></div>
-  <div class="box"><div class="t">Selling moment support</div><p>Promotions, family filtering and
-  competitor equivalence at hand during the conversation.</p></div>
+  <div class="box off"><div class="t">Selling moment support</div><p>Promotions, family filtering and
+  competitor equivalence at hand during the conversation. <b>Deferred, and outside version one:</b>
+  this is the catalogue that E2 excludes and P6 sells.</p></div>
   <div class="box"><div class="t">Follow up and service</div><p>Order status, memo to customer service,
   tasks and appointments, all by voice and all behind an approval.</p></div>
   <div class="box"><div class="t">Assurance</div><p>Approval audit, encryption, environment
