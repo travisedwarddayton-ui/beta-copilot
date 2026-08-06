@@ -343,19 +343,56 @@ def derivation_register():
     return "".join(out)
 
 
+# Grouped by use case rather than by tree order, because version one IS two use
+# cases and a reader wants to see what each one costs in requirements. The
+# grouping is the database's own classification, not a second opinion about it:
+# useCase comes from the gate run, and the gate refuses to let a deferred node
+# sit inside a version one group.
+UC_ORDER = ["UC1", "UC2", "SUPPORTING", "FOUNDATION", "ASSURANCE", "DEFERRED"]
+UC_HEADING = {
+    "UC1": ("Use case one, plan and route the day",
+            "E1 bullet one. The week built from the client book against the class cadence, "
+            "ordered to minimise travel, with prospect stops injected into the capacity the "
+            "cadence leaves free."),
+    "UC2": ("Use case two, debrief the visit by voice",
+            "E1 bullet two. The visit dictated once and returned as a structured note in the "
+            "locked ProClient field order, with a recap email drafted beside it."),
+    "SUPPORTING": ("Supporting, the voice actions that hang off use case two",
+                   "E1 bullets three and four. Order status, the memo to customer service, the "
+                   "client email draft, tasks and appointments. Actions in the same loop rather "
+                   "than use cases of their own."),
+    "FOUNDATION": ("Foundation, needed by both and owned by neither",
+                   "Identity, the adapters, the client book and the data both use cases stand on."),
+    "ASSURANCE": ("Assurance, security, measurement and delivery",
+                  "The obligations that are not features: encryption, environment separation, "
+                  "the audit, the indicator basket and acceptance."),
+    "DEFERRED": ("Deferred, excluded from version one by E2 and sold by the proposal",
+                 "Built and gated in the database so they are estimable, and kept outside the "
+                 "version one total so a quote does not silently include them."),
+}
+
+
 def appendix():
-    out = ['<table><tr><th style="width:14mm">Node</th><th>Requirement</th>'
-           '<th style="width:19mm">Evidence</th><th style="width:40mm">Implemented by</th>'
-           '<th style="width:16mm">ADM</th><th class="r" style="width:11mm">Checks</th></tr>']
-    for n in INV:
-        if n["kind"] in ("root", "phase"):
+    out = []
+    for uc in UC_ORDER:
+        rows = [n for n in INV
+                if n["kind"] not in ("root", "phase") and n.get("useCase") == uc]
+        if not rows:
             continue
-        impl = mono(f'{n["module"]}.{n["fn"]}') if n["module"] else "composite"
-        adm = mono(", ".join(a for a in n["adm"] if a not in ("E", "RM")) or "E")
-        out.append(f'<tr><td class="n">{mono(n["id"])}</td><td>{n["title"]}</td>'
-                   f'<td>{mono(ev(n))}</td><td>{impl}</td><td>{adm}</td>'
-                   f'<td class="r">{n["assertions"] or ""}</td></tr>')
-    out.append("</table>")
+        title, blurb = UC_HEADING[uc]
+        checks = sum(n["assertions"] or 0 for n in rows)
+        out.append(f'<h3>{title}</h3><p>{blurb} <b>{len(rows)} requirements, '
+                   f'{checks} checks.</b></p>')
+        out.append('<table><tr><th style="width:14mm">Node</th><th>Requirement</th>'
+                   '<th style="width:19mm">Evidence</th><th style="width:40mm">Implemented by</th>'
+                   '<th style="width:16mm">ADM</th><th class="r" style="width:11mm">Checks</th></tr>')
+        for n in rows:
+            impl = mono(f'{n["module"]}.{n["fn"]}') if n["module"] else "composite"
+            adm = mono(", ".join(a for a in n["adm"] if a not in ("E", "RM")) or "E")
+            out.append(f'<tr><td class="n">{mono(n["id"])}</td><td>{n["title"]}</td>'
+                       f'<td>{mono(ev(n))}</td><td>{impl}</td><td>{adm}</td>'
+                       f'<td class="r">{n["assertions"] or ""}</td></tr>')
+        out.append("</table>")
     return "".join(out)
 
 
