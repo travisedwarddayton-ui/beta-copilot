@@ -1,0 +1,249 @@
+[17:07:50] them: and 100% through resellers. Okay. Our top two, let's say, sectors or industry and automotive.
+[17:08:06] them: So the idea of course is to pick one geographical area. We can pick the one of one employee that he's already met, which is Fred Carlini, is dealing with automotive only. And the idea is to feed.
+[17:08:25] them: the usual, let's say, resellers that we have in beta with additional targets that are a priority to me as a manager. Okay? Just and to make sure that of course the optimization of contacts per day is something that is not present today in PowerBi and will be very interesting.
+[17:08:31] them: into the optimization of the time, of course, in productivity and growth.
+[17:08:45] them: And then roll it out through an example of visit, let's say, a reseller's visit from the sales employee, meaning it can be, let's say.
+[17:08:55] them: an analysis priority of the data. So what I was suggesting together with Eves is to take an example of one resellers.
+[17:09:12] them: make an analysis based on other, let's say, with the similar size, similar sector, but on some product families, for example, where there is a development, there is a gap, there is a potential on something like that. And to extract that,
+[17:09:20] them: and to make sure that we can feed very concretely, pragmatically the sales rate with
+[17:09:40] them: the let's say the impactful data, which will mean a proposal of products, a promotion, personalized with the argumentation against the competition, something that will let's turnkey, let's say a proposal for let's say the 10-drash-
+[17:09:47] them: threat to go after during the visit and to take the example right after that of course in a
+[17:09:51] them: chronologically to to,
+[17:10:11] them: To make the, let's take the example of the visit, the argumentation, the registration, let's say, of the visit, it can be during the call or after the call when he turns back into his car and say, okay, this is the action plan that we agreed on, and these are the next steps and so on. So to add,
+[17:10:30] them: A very, let's say, pragmatic example of what could be an added value of a data analysis that no sales rep alone and no manager alone can provide in, let's say, less than three hours. And this, the idea is to make it happen live in, let's say, 30, 30.
+[17:10:33] you : Thank you.
+[17:10:39] them: And then we can go further. We can go further. One question for you. ...to be a logical idea.
+[17:10:49] them: Yeah, one question for you, Matthias, if I may. And I just put that in the chat. What is the main difference between a sales agent and a field sales?
+[17:11:08] them: On an agent, yeah, it's an external company and such simple as that, you know, so they are like VRT in France, you know, what we call, they, you know, they are not employees. So they own in Italy or in some other countries right now, they are rolling it out because Alessandro and.
+[17:11:11] them: It's pretty important to understand that.
+[17:11:30] them: really believes that the Italian example should be applied everywhere. So we will not enter ourselves into that debate. So that's why he's taking now Spain as a new example, not to put 100% sales employee, but to recruit some sales agency to give them.
+[17:11:50] them: the beta the beta card whatsoever with of course some objective and with of course the percentage on the on the turnover that they can realize with uh but most of them these agents the big difference is that in Italy beta is so well known this is then their main let's
+[17:12:09] them: professional cards and they of course they put all their means all their energy they are let's say several let's say in every geographical area several persons working for that agency and focusing on that it's totally different in the other branches in the other countries where is better to have one
+[17:12:26] them: that's a 100% focus to recruit like in France and it depends also about the law and regulation. So but that's why somehow even the vocabulary around power BI, I don't know if you know if it is around agents.
+[17:12:32] them: It's only agents. It's never sales rep or whatever. Because in Italy, there are agents.
+[17:12:41] them: At the end is the same, but agents are not beta people, where in the other branches they are beta people.
+[17:12:49] them: Okay, but when... That's why we have to make a small presentation that fits all the times of...
+[17:12:51] them: organizations.
+[17:12:58] them: And when they, so there are kind of subcontractors, we know the model.
+[17:13:04] them: But operationally, is there any big difference that we need to know?
+[17:13:11] them: because we have the requirements, we have everything, have all the recordings, the sessions, history with...
+[17:13:22] them: Fred and so on and so forth. But in real life, there are operationally some differences in the way that they operate versus the self-pill legend?
+[17:13:32] them: No, but it can be a difference, let's say, in the way they are managed and in the way they will decide. Because as private companies, these agents,
+[17:13:52] them: can or we decide whether or not they want to have that type of like the application. So the idea is to get one step, let's say, forward and because they are always, even when they are agents, they are beta area managers dealing with these agents.
+[17:14:06] them: And the idea is to feed them with this exact same type of methodology and procedure and analysis and data crunching to give them some netting back to inside.
+[17:14:21] them: There are monocard or multi-card? Multi-card? They can be multi-cards. In Italy, most of the time, let's say, data will be the card number one by far, by far, which makes a great difference.
+[17:14:23] them: Okay, and that can be able to.
+[17:14:26] them: any of the competitor
+[17:14:45] them: No, no, completely, directly, completely don't know. But as they are active in the tool, let's say tooling industry, they can sell some different types of, let's say, tooling or given the same type of customers. If I talk about automotive resellers, they may have some lubricants on the cards, nothing to do.
+[17:14:50] them: let's say with tools but the same type of customers and rich.
+[17:15:10] them: So usually do they have their own CRM on systems? So they all use the same set of systems that are provided by beta, whatever they do. Honestly, it's not my territory, but as far as I know, very, very traditional. You know, it's the old...
+[17:15:30] them: management types you know with people no I don't think they have a little maybe local CRM solutions but I can investigate I can dive a little bit into that to see in there in Spain for sure no in Italy I wouldn't say that no agent I
+[17:15:50] them: as a PRM local solution to better address the needs of the data of the data resellers. But honestly, it will surprise me. You know, they rely on what data can provide them with. And this is what I will see next week when I will be at the nette agents resellers meeting. All the content.
+[17:15:59] them: Content, marketing, products, training is given by data to these agents and then they go on the field to visit the beta resellers.
+[17:16:04] them: but they are not data employees. But that IDM of the day, to me, does not matter. What we have to...
+[17:16:05] them: Um.
+[17:16:24] them: open the light on in the head of Alessandro, who is the son, and Roberto, who is the father, is to make sure that we have a solution that can fit all types. Because at the end of the day, there are some beta area managers managing these little agents.
+[17:16:30] them: in terms of IOR that do not depend one another one on
+[17:16:37] them: Clear to me. I don't know if Travis or Rafael, you had a question.
+[17:16:41] them: I mean, we have all the requirements. We know what to do on that first part.
+[17:16:44] them: So I don't think there is any issue here.
+[17:16:46] them: Very much. I've had.
+[17:16:52] you : Okay, but just to clarify, you said operationally speaking, there's no distinction between the manager view and the agent view.
+[17:16:53] you : So.
+[17:16:55] you : Are there specific?
+[17:17:04] you : say measures or features that we should focus on that would assist the management view more or less from the agent view.
+[17:17:10] them: No, to me it would be exactly the same. It would be exactly the same.
+[17:17:21] them: Matthew, I don't know if you can just one example so I can share maybe one example is with a lot of speeches.
+[17:17:22] them: Dan.
+[17:17:32] them: You just to screen this is for a BIA, you know.
+[17:17:53] them: So this solution has been developed exactly the same for all branches, including Italy, whether they are run my agents or say employees. So at the end of the day, the idea for us will be to have a speech where we will pick, and I will help you on that.
+[17:18:12] them: In one area that Fred knows, the one of Fred Kallini, Ronald's Southeast Automotive, we can pick, for example, one reseller and say, okay, this retailer is minus 17% in sales compared to last year. I would like AI.
+[17:18:16] them: To get an example of a similar resellers,
+[17:18:24] them: Whether again it's run by agents or direct let's say beta sales rep
+[17:18:38] them: to have an example or where could be, let's say, the biggest potential in terms of product families. And then help me, you know, if I, and I can shoot maybe, you can check, I will select the...
+[17:18:41] them: If I take.
+[17:18:45] them: I talked about Jacob's service. Sorry.
+[17:18:55] them: 3.
+[17:19:12] them: Okay, so I have the detail here out there, minus 70% by product family. One idea could be to bring, let's say, inside of these product families, a similar reseller with much better results.
+[17:19:32] them: depending on the product families and to get personalized proposals to do, and especially if we compared to last year, you know, something happened. Why, I don't know, he's doing, let's say, minus 75% on containers. Containers, these are the roll of cabinets, I don't know, whatever product. But yeah.
+[17:19:49] them: There is to make a tangible example of what could be and then argumentation, product, main let the key benefits against maybe the competitors and so on, to make sure that we will make that a priority for the sales rep or for the agent.
+[17:19:55] them: You know, so it should be even if the data is already, of course, available in power BI.
+[17:20:15] them: to avoid any kind of objection and to put some added value into the analysis, into the proposal, the speed of identifying, let's say, the potential, and the way to, let's say, get back to growth or accelerate a growth that is maybe a little bit higher than...
+[17:20:34] them: than all the product families. Mattias, sorry if you want to ask what I'm saying. No, no, go ahead, go ahead. So I clearly see what you suggest in terms of product recommendations. In terms of potential, do you have some hints?
+[17:20:40] them: for us regarding how we could measure potential for a given reseller.
+[17:20:50] them: Not in terms of what I know what could be like the relevant potential and a relevant market.
+[17:20:54] them: But the best, not again to lose.
+[17:21:09] them: that much time on developing something else, we can rely very easily on the left on the back on the on this right. We have everything if I take I don't know maybe customer details if I selected already
+[17:21:15] them: or maybe customer status, sorry. Can this one?
+[17:21:43] them: Yeah, only one example there where you can see full year turnover from this reseller. And then we can have it of course by productivity. Everything again is available. If we agree that there can be one specific reason why this reseller three years ago and two
+[17:21:51] them: 2003 achieved 151,000 euros. Maybe this is the record year, but
+[17:22:10] them: Let's be honest, this is a reseller that is worth at least on average 100k euros per year. And then we have the detailed byproduct family and byproducts. Why this customer this reseller today is doing minus 17? Is there any specific reason? Maybe, and the sales rep should know about that.
+[17:22:30] them: But the idea in the sum of priorities that he have and that an agent in Italy, especially because of course the turnover is much bigger, is to help them, to have exactly to manage their priorities into saying, okay, be careful. This customer will off, maybe, I don't know, as we said on.
+[17:22:47] them: the roller cabs on on something else. Did the competitor enter our fields? Did they change the way? Did they add, let's say, a tender two or three years ago that was explaining? These, the AI won't explain, but that will put the focus.
+[17:22:58] them: on some clear priority with the necessary tools for the sales rep or the agent to be fully prepared to make sure that there is no missed opportunity.
+[17:23:02] them: Clear. Thank you.
+[17:23:04] them: It's very clear. Is it okay?
+[17:23:09] them: Yeah, no, perfect. Okay.
+[17:23:11] them: So we talked about the cells.
+[17:23:15] them: agent experience and the management.
+[17:23:17] them: The management aspect.
+[17:23:19] them: Um,
+[17:23:22] them: the routine of their daily
+[17:23:23] them: Did he work?
+[17:23:24] them: Um,
+[17:23:30] them: What else do you see in this killer app that will be a killing feature?
+[17:23:33] them: Thank you.
+[17:23:53] them: During, let's say, and this is for the manager, this is something that can't be done, what would be, let's say, the optimization of course of the profitability. Having a look at the margin, of course, is to make sure that the manager will be able, whether again,
+[17:23:57] them: It's an employee or agent's branch.
+[17:24:17] them: will be able to orient, let's say, the work of the sales team towards the best profitable sales opportunity. And this is something I don't want. Nobody, let's say, wants the sales rep or the agent to focus on that. You know, it's not the type of information that is clearly, let's say, shared.
+[17:24:27] them: But this is something that is available. I can provide you with, let's say, with the agreement, let's say the pricing, all the pricing, let's say,
+[17:24:42] them: work engine and to make sure and with of course with the let's say the the cost whether it's a transfer price for the branch or the the the global cost and the total let's say margin
+[17:24:51] them: for Bita, an idea would be, let's say, to make them understand that the manager this way can on top.
+[17:24:58] them: prioritize, let's say, the same opportunities by margin, by profitability. This is something that...
+[17:25:01] them: to me could let's say
+[17:25:07] them: BDN somehow of the killer demo and
+[17:25:15] them: Yeah, that's it. And together with the, we also mentioned, Eve, I don't know if you remember, you already worked a lot.
+[17:25:22] them: something that is really time consuming. We can work, for example, on a tender. We receive sometimes a lot of tenders.
+[17:25:30] them: Most of the time, of course, in each country, the tender is oriented on the leader of the market.
+[17:25:37] them: in the French market and in many markets, FACOM is the clear leader. For the French market, it's really...
+[17:25:39] them: By far, the greatest market.
+[17:25:57] them: So we take a lot of time today, sales time, into trying to find the equivalent. I didn't mention that, Travis, but we have a wide catalog. More than now, it's more than 20,000 references.
+[17:26:07] them: So it's a hell of a job when we receive, let's say, a tender with the references, FACOM or equivalent, to put it, let's say, in font. AI allows that.
+[17:26:17] them: Beta already know that, they already have some attempts, but let's say the idea would be to have a full solution. Let's say in.
+[17:26:20] them: for five minutes.
+[17:26:36] them: able to provide, let's say, with the manager and then from the manager to the sales guy, whether it's an agent, whether it's a sales rep, with that kind of information and very easily accessible kind of, let's say, priority and data.
+[17:26:38] them: And Travis, I have the full flush.
+[17:26:42] them: of the Faccom references today.
+[17:26:44] them: We've done already a match.
+[17:26:49] them: which was matching at what 90, 93%?
+[17:26:51] them: which was a good score.
+[17:26:53] them: or every references.
+[17:27:05] them: Yeah. So I think we can elevate a bit if we put some additional training on the data, which would not should be a problem.
+[17:27:15] them: But I mean it's not a difficult one to crack. Knowing all those references are anyway available today can be fetched.
+[17:27:34] them: from multiple source. And let's not double underestimate that because really that can be a game changer in many, many aspects. Because again, there can be one-repercent equivalence, but most of the time I can take an example, I don't know if you do bricolage or a DIY, if we got, I don't know.
+[17:27:54] them: For the set of hexagonal keys, whatever. FACOM has eight, we have eight sockets and we have ten. So it's not exactly the same, but DAI can help us to say, okay, this is the equivalent, but be careful. On price might be a little bit more expensive, but they are two additional, let's say.
+[17:28:06] them: citizenship to socket in our pets compared to FACOM. So this type of things that on a scale of hundreds, thousands sometimes of references inside a tender can be a game changer.
+[17:28:19] them: Can we have a tender because I ask if we can have a tender because we want to train the data on one or two tenders that you have? Pass one. Yeah. Maybe one you've lost when you won.
+[17:28:38] them: You know, just that we can check the data quickly. Yeah, I can definitely provide that. I sent you an example, but today we do not have the outcome yet. It can be a good example for a start. But for example, I could even find, let's say, some tenders where honestly we did not.
+[17:28:58] them: participate because we could not we did not have the time and resources to make the comparison and make the offer so we have very simple to say okay this one for example that was potential i know 50 000 k that we could not even let's say take our chance because we did not have the resources all the time to make that time
+[17:29:03] them: And Travis Heiner worked on a very similar.
+[17:29:07] them: topic okay so we'll connect with him
+[17:29:14] them: and ensure that we never had drawn what we've done in that area already.
+[17:29:19] them: which basically you put your RFPA.
+[17:29:23] them: And then you have the full, you know, the full work being done.
+[17:29:25] them: in the background.
+[17:29:27] them: with the document here.
+[17:29:37] them: the big addition is this matching of existing reference versus the competitor one. Because most of the time, and you will see that in the notes.
+[17:29:43] them: the people issuing their RFP work with some vendors already.
+[17:29:46] them: So you can see that very quickly.
+[17:29:47] them: that they have,
+[17:29:56] them: somehow a tweak in in and and they are pushing towards the reference of one of the competitor through the RFP.
+[17:30:00] them: So you will see that in the data. You will see it's very visible.
+[17:30:08] them: But yeah, if you can provide two or three examples, that will be useful.
+[17:30:16] them: Okay. Absolutely. That doesn't have to be in the app, right? It can be... No, no, no, not at all. Not at all.
+[17:30:25] them: Okay. Not as all, but of course. The idea, again, what's our objective? At the end of the day.
+[17:30:29] them: is to get the validation to get access to the data.
+[17:30:32] them: Really, this is the first.
+[17:30:42] them: Once, let's say, we are able to make a killer demo like that with some tangible examples like that, it will be easy for me and for us to convince.
+[17:30:44] them: the CEO of Alessandro.
+[17:31:00] them: to tell the IT manager to get, let's say that we can get access to the full data and make it then a lifetime for the French, let's say, subsidy first.
+[17:31:07] them: give us some months and then to get of course a tangible feedback for the rest of the branches and for the rest of the group.
+[17:31:10] them: Um, okay.
+[17:31:22] them: That's a lot. We already have lots of data and requirements on paper. Is there anything else, Matthias, that you see, because we will be working on it?
+[17:31:24] them: Yeah.
+[17:31:34] them: Anything else you see as a killer? For the presentation, don't worry, I have all those feedback. It's good. Yeah.
+[17:31:39] them: Yeah, then maybe it can be the last thing, but not the leap.
+[17:31:46] them: to make sure that when we will come to let's say of course the financial proposal when they would say okay but how much will it cost
+[17:31:51] them: and so on to make sure if that in your proposition you highlight the sack that
+[17:31:54] them: It's very, very...
+[17:32:00] them: I wouldn't say cheat, but again, that's why I ask you if you could have one example.
+[17:32:19] them: from one company, even totally outside of our, let's say, sector, where you have tangible results, you know, after a few months, maybe a little bit more, it can be difficult, let's say, with existence. To make sure, let's say, to have tangible example of the return on investments from that case and to make sure that they understand that.
+[17:32:39] them: The price that you are, let's say the deal that you are proposing to beta is something exceptional. Why do you do that? Not because of Mathias and so on, because it helps you as well to fine tune your own, let's say, model and so on. But they have to understand that this right is something that is very low compared.
+[17:32:43] them: to what it should be somehow. So yeah.
+[17:32:54] you : Mm-hmm.
+[17:32:58] them: And Mattis, this is why Rafael is always asking for the same question, because we are trying to get to the outcome, revenue, margin, because if we have a kind of margin mix, features, whatever.
+[17:33:01] them: What are the key drivers?
+[17:33:06] them: because this is what we'll use to benchmark her against any other case we have.
+[17:33:14] them: on the outcome potential. Okay, not to oversell because we never oversell. No. Look.
+[17:33:22] them: compared to any other business case we have, cost for money, taking those KPIs in mind.
+[17:33:32] them: we consider that the outcome should be around this. Because we can also work on a different pricing model. And Travis can...
+[17:33:37] them: you know, show you in the future. If we pass the test of the killer hub,
+[17:33:39] them: that we can off the platform.
+[17:33:47] them: and do like a SaaS. Okay? So at the beginning you pay just by rap. That's it. So you don't take any risk on the bill.
+[17:33:57] them: Okay, it has a different implication on the IP, okay, but not on the build itself, but we can have a model, a financial model that fits this.
+[17:34:00] them: But our drivers is how much?
+[17:34:03] them: outcome that we can
+[17:34:05] them: consider
+[17:34:06] them: being an uplift.
+[17:34:10] them: to the solution. Okay, if I implement this.
+[17:34:15] them: Here is, so we have one, which is the sales productivity or agent productivity.
+[17:34:21] them: we expect to save two hours a day, okay, based on all what we know already.
+[17:34:24] them: should be one okay
+[17:34:27] them: Today we said one hour should go back to the rep.
+[17:34:29] them: That's for you?
+[17:34:36] them: One hour, we should go back to productivity, meeting new prospect and revenue increase or margin increase.
+[17:34:39] them: But at the group level,
+[17:34:46] them: If we consider the outcome and the other KPI, what can they be? Just just...
+[17:34:49] them: That's just that we want to have those drivers in mind.
+[17:34:52] them: Revenue margin.
+[17:34:54] them: What can we expect?
+[17:34:56] them: Um.
+[17:34:59] them: Yes, again.
+[17:35:19] them: To have it in mind, we are acting today in a market that is, let's say, declining. Automotive is not going well. Industry, at least in France, is not going well. For the last, in France, we are a challenger. I have roughly 5, 6% of let's say market share.
+[17:35:23] them: potential is still huge in a declining market.
+[17:35:28] them: The idea is that to make sure that
+[17:35:45] them: even in a declining market, we can go on taking market share. Not something that's, let's say, and for the last lecture, for the first time, I lost a little bit of sales and probably not market share, but I was not doing better than the market.
+[17:36:01] them: So the idea, even if we can, if I can deliver a promise myself, not Bartolian Labs, as better friends, to deliver an average 3% growth every year, that's enough, you know? Not only based on that.
+[17:36:07] them: As I said, of course, sales productivity.
+[17:36:09] them: Um,
+[17:36:21] them: let's say bigger number of contacts per day. So by definition, mathematically, nothing impossible to achieve a 3% growth average, let's say, per year.
+[17:36:33] them: better profitability because orienting with the capability of to let it drive the sales into the most profitable sales.
+[17:36:53] them: And open the door, but to me that could be only at the end of the presentation, open the door to all the other types of back of it functions that we could, let's say, bring productivity. And I already listed several, let's say, examples.
+[17:37:13] them: We have the customer, let's say customer service of course, finance administration for sure. So many tangible examples. So the idea is to say, okay, again, let's not lose our first objective. Let's not get them lost. Our first objective is to get the validation, to get access to the IT base.
+[17:37:16] them: for this sales business case.
+[17:37:28] them: But afterwards, we have to open the door to say, okay, what we are developing if you grant us with the RIT access, it will be, let's say, it will fit.
+[17:37:34] them: the needs of the other branches, including Italy, which is the bigger domestic market.
+[17:37:47] them: And of course, opening the door to many, many, many other, let's say productivity in terms of back office functions. After sales, training, onboarding.
+[17:37:48] them: HR.
+[17:37:55] them: finance and so on and I I already listed to me what what could be let's say the biggest let's say
+[17:38:06] them: the biggest opportunities and this is something that could be to me but only in one slide at the end of the day to make them understand
+[17:38:08] them: What, let's say,
+[17:38:11] them: Pragmatically, it could, the letty could represent.
+[17:38:14] them: Just a
+[17:38:16] them: on those administrative tasks.
+[17:38:20] them: I didn't see anything about Not de Frey.
+[17:38:24] them: Do you have an app today for that? Yes, yes.
+[17:38:26] them: What app are you using?
+[17:38:27] them: Zendok.
+[17:38:29] them: The Dundock.
+[17:38:50] them: You know it? Z-E-E-N, doc. So, okay, you scan, I... That's, yeah, again, so... You scan on the fly? Did it work well? Yeah, this is... Yes, TFMO, but mainly for internal issues, I still want my legislative assistant. It takes...
+[17:39:10] them: It's a lot of time into, let's say, managing the sales rep and so on. So there is a kind of methodology I have to sit there. For the record, let's say I fired the sales director end of July. So they have discovered that, let's say, the sales team end of July. So that's why next week's meeting will be.
+[17:39:22] them: It's very important to, it's not an IT issue. IT works well, Zendok works well. It's more than methodology by the human as usual.
+[17:39:36] them: Honestly, we have more than what we have in terms of requirements usually. We have, we've got Tezata apart from the RFP. We just need two or...
+[17:39:39] them: three examples on that front.
+[17:39:41] them: When
+[17:39:49] them: Just a logistic question. When do you intend to show that Kedar app? Are we...
+[17:40:09] them: Is there any specific date? To me, yeah, the idea would be to be, it could have been possible, but I think you are not available anymore end of next week. But I will know it, let's say only on Monday when I will be there in Sobiko and all the HQ team will be back. The idea is to...
+[17:40:28] them: So yeah, find something by mid-September. But Francois, Travis and Rafa can be available next week. I don't need necessary to be there. So if you have a slot, if you have the slot, we take the slot. Okay, it will be already out. Okay. But it can be, let's say it will be.
+[17:40:48] them: Thursday, next Thursday afternoon, so I think it's 27th, or on Friday, maybe Friday morning, something like that. Because the team, let's say the meeting, sorry, will be over, everyone will be, and then I can stay. We'll go to buy a car and I can stay in HQ to organize that meeting.
+[17:41:07] them: So to make sure that let's say Alessandro and maybe and probably, if possible the CEO, can attend the meeting. But I will only know that probably on the, yeah, one day or Tuesday. We'll give you a... If it's not possible, I will tell you by the beginning of next week and then...
+[17:41:09] them: Let's set.
+[17:41:14] them: a date that can sit our agendas and of course not too much.
+[17:41:20] them: No, yeah, no worries. I will tell you, honestly, you will test it before. Okay.
+[17:41:26] them: That you have the full package, the demo, the killer hub.
+[17:41:29] them: the full set of slides.
+[17:41:31] them: Okay, Olu-Hidi.
+[17:41:37] them: If we give you that on Monday, maybe then you can, no, not Monday.
+[17:41:44] them: maybe Tuesday or Wednesday, but you tell us before. Yeah, I will be in a meeting, so really, we'll be at.
+[17:42:06] them: But okay. Yeah, yeah, it would be and I would like to show that as well to the other sales ret who have not bought they did like outside let's tell Ted and Ted to make them understand what's at stake, to have them let's say thirsty about that solution and so that they can let
+[17:42:25] them: I could say do their lobbying work as well, you know, for the HQ team and so on. So I will definitely rely on that. So yeah, possibly, possibly if we can have an update on the app for by Wednesday, I intend to show something on Thursday morning internally, to my same guys.
+[17:42:28] them: I'll this you give us a
+[17:42:34] them: an honest flag before telling us if it's possible or not with the engineering team.
+[17:42:40] them: Okay, and if it's possible, you will know my chest. Okay. All right.
+[17:42:41] them: Fantastic.
+[17:42:42] them: um
+[17:42:44] them: Listen.
+[17:42:53] them: Thank you for all those insights and input. Very, very useful. Rafael or Travis, I don't know if you have the last question.
+[17:42:55] them: Otherwise,
+[17:42:56] you : No, I have what I need.
+[17:42:56] them: You know.

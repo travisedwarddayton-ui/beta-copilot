@@ -47,8 +47,14 @@ import unicodedata
 from claims import REGISTER, prose_blocks
 
 HERE = pathlib.Path(__file__).parent
-CORPUS = pathlib.Path(
-    "/tmp/claude-1000/-home-deathstar/0fab721d-eee9-4cfc-8a47-abd0996b61e3/scratchpad")
+# The corpus used to live in a session scratchpad under /tmp, which meant this
+# verifier stopped being runnable the moment that session ended and nobody
+# noticed, because nothing runs it on a schedule. It is rebuilt into the
+# repository by tools/corpus_build.py, from the primary artifacts, with a
+# manifest carrying the sha256 of each origin file.
+import os
+
+CORPUS = pathlib.Path(os.environ.get("BETA_CORPUS", HERE.parent / "corpus"))
 
 FILES = {
     "P": CORPUS / "beta_deck.txt",        # the client facing proposal, by slide

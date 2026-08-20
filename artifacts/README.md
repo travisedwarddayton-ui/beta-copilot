@@ -1,0 +1,73 @@
+# The Beta artifact database
+
+One parquet file, `beta_artifacts.parquet`, holding every citable unit of this
+engagement in one table: the proposal slides, the specification sections, the
+scope email items, the transcript lines of every call that mentions Beta, the
+WhatsApp thread messages, the product standard pages, the requirement tree, the
+gate assertions, the module map and its exports, the claims register, the pages
+of every document we issued, the mailbox, and the attachments.
+
+    python tools/corpus_build.py        # primary artifacts  -> corpus/
+    python tools/artifacts_parquet.py   # corpus + graph     -> this parquet
+    python tools/artifact_inventory.py  # the other direction: what is missing
+
+Run them in that order. The first two are idempotent, the third is the gate.
+
+## Why it exists
+
+Every one of those sources is readable on its own and none of them was queryable
+with the others, which is how the same figure ends up right in one document and
+stale in another with nobody finding out. A single table makes the question
+"what does every source say about the ProClient connector" a query instead of an
+afternoon.
+
+The second reason is that the corpus itself had already been lost once. The
+claim verifier read its sources from a session scratchpad under `/tmp`, and when
+that session ended the one machine that could check a claim against the document
+it cites stopped being runnable. `tools/corpus_build.py` rebuilds it from the
+primary artifacts into `corpus/`, which is in the repository, with a manifest
+carrying the sha256 of every origin file.
+
+## What grounded means
+
+A row is grounded when its text traces to a primary artifact that still exists
+on this machine, by path and sha256, at a locator that resolves: slide 6,
+section 12.4, line 254, message 7, node R13.4, page 12. Requirements are
+grounded through their evidence keys, and every key must resolve to a row that
+is actually in the table. Nine nodes carry a written derivation instead of a
+source and are marked as such, which is the same warning the requirement gate
+has always printed.
+
+`GROUNDING.md` is regenerated on every build and is the report to read.
+
+## Two gates, pointing in opposite directions
+
+`GROUNDING.md` answers "is every row traceable". It cannot answer "is every
+artifact in the table", because a source nobody listed produces no row and
+therefore no complaint. `tools/artifact_inventory.py` sweeps the machine for
+Beta artifacts and fails if it finds one the parquet does not hold. A second
+copy of a file already held is not a gap, but the tool proves that by sha256
+rather than assuming it from the file name, which matters here: three documents
+exist twice under the same name with different bytes, the 5 August builds that
+went to the client and the later rebuilds.
+
+## The columns worth knowing
+
+| Column | What it is for |
+| --- | --- |
+| `unit_id` | The citation. `P6`, `S12.4`, `E2`, `T:59`, `W7`, `REQ:R13.4` |
+| `kind` | source_segment, requirement, assertion, module, export, claim, deliverable, note, communication, attachment, dataset |
+| `authority_rank` | 1 proposal, 2 scope email, 3 specification, 4 calls and thread, 5 the standard, 6 ours |
+| `evidence_unit_ids` | Resolved references into this same table |
+| `unresolved_evidence` | Anything cited that does not resolve. Empty is the only acceptable value |
+| `grounded`, `grounding_method`, `grounding_detail` | Why the row is believed |
+| `artifact_sha256` | The origin file, so a changed source shows up as a changed digest |
+
+## What is in it and what is not
+
+The four calls of 17 August are in the table as transcript lines. They happened
+after the requirement tree was frozen on 6 August, and no requirement reflects
+them yet. The same is true of the two V9 proposal decks: they are ingested, and
+the tree is still grounded in V2. Both are visible in the table rather than
+being quietly reconciled, because a reconciliation is a decision for the
+engagement rather than a step in an extract.

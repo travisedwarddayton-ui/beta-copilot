@@ -1,0 +1,203 @@
+[16:35:54] them: is the managing director of the French.
+[16:35:59] them: Uh, severe. Uh, uh,
+[16:36:02] them: Dumb-Tum, I don't know if you know Dumb-Tum what it means.
+[16:36:03] you : No, no, what does that mean?
+[16:36:07] them: This is the French territory that are outside.
+[16:36:09] them: France.
+[16:36:12] them: Guyana
+[16:36:14] them: Yeah.
+[16:36:15] you : Yeah, I understand. Territories. Yeah.
+[16:36:16] them: Sorry, Torres.
+[16:36:19] them: And, um,
+[16:36:20] them: is
+[16:36:24] them: on our side is a good friend. Okay, so.
+[16:36:30] them: What he wants is to convince, finally convince the IT department and the leadership of Beta.
+[16:36:32] them: to go on
+[16:36:36] them: our journey together. Okay, so he's with us.
+[16:36:38] them: He's a friend. Okay.
+[16:36:40] them: For that.
+[16:36:42] them: we need to deliver
+[16:36:44] them: uh...
+[16:36:45] them: a demo.
+[16:36:53] them: which we already have built part of it, but now we need to...
+[16:36:59] them: make that a stunning demo. Okay, that will work for one rep.
+[16:37:02] them: in France on your own territory.
+[16:37:08] them: that we will present with the leadership of Beta early September.
+[16:37:09] them: Okay.
+[16:37:17] them: The demo needs to be an app as you can use on your phone, whatever is your phone.
+[16:37:32] them: that he's able to do all the requirements that I will send you, including recording, you know, customer meeting on the fly and so on, all the discussion we had. I don't know if you had time to look at this.
+[16:37:33] you : Yeah, of course. Yes, I have.
+[16:37:39] them: Okay, okay. So he wants that demo, that killer app is calling that the killer app.
+[16:37:43] them: that the Veta leadership say.
+[16:37:45] them: Good to go.
+[16:37:53] them: We've made a proposal already. So it's not a pricing issue. It's really doing final.
+[16:37:57] them: I will say closing on that deal.
+[16:37:58] you : Yeah, confidence.
+[16:38:01] them: Confidence.
+[16:38:02] them: Um,
+[16:38:07] them: So in the next goal that we have in half an hour,
+[16:38:10] them: what we need to do is to say okay
+[16:38:15] them: So far it was done like with engineers.
+[16:38:20] them: that we're not, you know, dedicated to the topic.
+[16:38:27] them: You as a CTO, you will make this killer app, okay.
+[16:38:28] them: um
+[16:38:32] them: with the team to be able to deliver that.
+[16:38:45] them: beginning of September, we need to set a date. That we can present the whole stuff, the proposal, the killer app, based on the final requirements we will make together with him.
+[16:38:48] them: Raphael is the product owner.
+[16:38:57] them: Okay, but I don't think he's available today. I think he's on vacation to you today. Rafael is the product owner.
+[16:39:00] them: And I'm the self-guy.
+[16:39:02] them: And you're the engineering guy.
+[16:39:04] them: that will build that confidence.
+[16:39:06] them: and that kiddha'at.
+[16:39:08] them: Okay.
+[16:39:11] you : I've already started on this, by the way. So this is not new.
+[16:39:12] them: Okay.
+[16:39:15] you : Um,
+[16:39:17] them: What do you need?
+[16:39:22] them: Because there are requirements you don't have yet, okay, on that tab.
+[16:39:36] them: So we need a session where we go with Rafa and yourself through all the features that we want to show. We don't want to show everything. We want to limit that to three or four core requirements. Okay.
+[16:39:40] them: And that's just what we need to do. One wrap.
+[16:39:47] them: and just that killer app with the fuel requirement that will
+[16:39:52] them: which installed from now up to the demo.
+[16:39:58] you : I anticipated the situation and I had already started developing it.
+[16:40:01] you : You're right, I don't have all the requirements, but I do have some.
+[16:40:04] you : So I've started already. Number...
+[16:40:12] you : Number of questions I have is what platform? So let me say running on mobile. Do we anticipate an Android device or Apple? Okay.
+[16:40:13] them: Yes.
+[16:40:28] them: Yeah, they are multi-device. In fact, they pay their phone, but the guys can buy any phone, which is a problem. Okay. But we need to consider Android or iPhone.
+[16:40:30] you : Of course, but for the demo specifically.
+[16:40:37] them: Yeah, for the demo, we don't care. We can use any phone or we can do...
+[16:40:42] them: We can put it on our phone and we don't care.
+[16:40:51] you : Okay, not scary. Sounds good. When does Raphael come back and we can do a requirements call?
+[16:40:58] them: Yeah, I will be there because I did develop the first one, the first demo.
+[16:41:01] them: Okay, and I know the requirements he's looking for.
+[16:41:03] them: Um,
+[16:41:07] them: And I can tell you what's in, what's out of scope.
+[16:41:10] them: And that will be also a way to...
+[16:41:15] them: to upskill Rafael, which was not involved at the beginning of that deal.
+[16:41:18] them: um
+[16:41:27] them: To me, 80% chance that we complete that year and get it in.
+[16:41:29] them: If we do a good job. Okay.
+[16:41:31] them: I am not really...
+[16:41:35] them: worried about that one. I just want to be sure that we can platform it.
+[16:41:40] them: and reuse it as much as we need because there are so many fields as wrap on the ground.
+[16:41:42] them: But
+[16:41:47] them: By the way, they were a guy called Luca Gallagher.
+[16:41:49] them: He has developed.
+[16:41:57] them: another feature which was the ability for the field thread.
+[16:42:00] them: to call a number.
+[16:42:04] them: to record a session that then will go to their email.
+[16:42:06] them: Imagine.
+[16:42:24] them: I must feel that rep. I call a number. I say, here is the conversation I had with my client today. They want three of those references. By the way, they had an issue on one of the last delivery, and they want to know when the next order will deliver. Boom.
+[16:42:35] them: This goes to his email, he has a track, it goes also to Salesforce, everything or to their CRM, in that case which is pro-client.
+[16:42:39] them: and everything is being followed up automatically.
+[16:42:45] them: On paper, that's not a very complex.
+[16:42:46] them: Solution.
+[16:42:52] them: In reality, the complexity comes from our field sales rep.
+[16:42:58] them: organized at his day, how is discipline.
+[16:43:05] them: and how and the user experience. It's all about the user experience. Simplicity at the core, you know.
+[16:43:07] them: This is, yeah.
+[16:43:11] you : That's always a hard part. Yeah, functional requirements are one thing, but user adoption is a different.
+[16:43:12] them: Yep.
+[16:43:15] them: So.
+[16:43:23] them: Just to continue on this, in Italy, they have a different model for setting. They use a
+[16:43:42] them: self-agent, so not agentic agent, but self-agent. So it means those are not employees of data. It's a channel, okay? Which means that during the conversations with the Italian
+[16:43:57] them: quarter, they might come and say, okay, it's good for France, but or for the countries where we have field fed rep. But what about sales agents, okay? And which are not our direct employees.
+[16:44:10] them: And our response should be our app adapts to any of the situation in terms of setting motion. If you're using a sales agent, in fact, it's even better for them because they would have...
+[16:44:15] them: available all the necessary tools from VEDA.
+[16:44:23] them: to handle their life. But there might be different requirements. Like you cannot set the visits.
+[16:44:44] them: of a sales agent. He manage his own, you know, so there are features that will be not available for sales agent in Italy, but some others might be very interesting, like, you know, giving them the last promotions or whatever. This is also where Matthias needs to help us.
+[16:44:46] them: To say maybe we.
+[16:44:50] them: If it's not too complex, we insert in a demo.
+[16:44:55] them: a feature for Serrajan in Italy if we have the requirements available.
+[16:44:59] them: Um,
+[16:45:03] them: That's it. I don't think I can add a lot. I will.
+[16:45:13] them: I'm sure I give you what has been developed, the JITAB and everything that were done like.
+[16:45:17] them: in a very artisanal way.
+[16:45:21] them: Okay, but which was sufficient to coin, seem to go.
+[16:45:23] you : Sounds good.
+[16:45:26] you : Back to when Raphael gets back.
+[16:45:27] you : Is he gone just for today?
+[16:45:30] them: Uh...
+[16:45:38] them: I think no Rafael doesn't know the account very well. It doesn't have any background. I don't know if it was your question, but
+[16:45:39] you : No.
+[16:45:40] them: is
+[16:45:42] you : What I'm asking is when we can have the requirements call.
+[16:45:49] them: I think tomorrow or the day after her.
+[16:45:52] them: Maybe, maybe tomorrow.
+[16:46:02] them: Yeah, if you have time tomorrow or Wednesday I'm going to Barcelona. So it will be...
+[16:46:06] them: more difficult. Or maybe we call him when we are together on Wednesday.
+[16:46:09] them: Okay.
+[16:46:16] you : Okay, let me do this. Let me you want to reach out to Raphael and just get get him on the schedule for doing a
+[16:46:16] them: Mm-hmm.
+[16:46:18] you : Recurrent call.
+[16:46:19] them: Okay.
+[16:46:24] them: Anything where I can help you in the interim?
+[16:46:31] them: Thank you.
+[16:46:33] you : Not yet. I'm almost done with this roadmap. Basically for each product we have, each client. I'm building out the technical roadmap and what that looks like.
+[16:46:42] you : This is going to help us focus a little bit better on what our priorities are. Today we had our first grooming session for...
+[16:46:50] you : for the team. So we are executing right now on the Quito security application, so that should be good to go.
+[16:46:59] you : So no, right now my head is down. I'm under the water. By tomorrow, I'll have something to show you. And then we'll iterate on that.
+[16:47:05] them: How was your, you went to an innovation day or something?
+[16:47:07] them: Yeah.
+[16:47:18] you : Yeah, in Malaga. So as a part of the startup Oasis, WhatsApp community, there's a bunch of small little startups and companies that come together and they have cake and coffee and just shoot the shit and talk.
+[16:47:21] you : So I met a few people.
+[16:47:31] you : two people who I'm working with directly. One person is a playwright. Interesting opportunity there. Basically, he has an agentic platform that
+[16:47:34] you : that he built that outputs
+[16:47:37] you : cinema quality scripts.
+[16:47:56] you : And what he did is he's strung together a bunch of chat GPT agents. And it's just a POC today. But he's already taking revenue. And so he's basically taking this POC strung together with GPTs. And...
+[16:47:59] you : already securing clients to generate playwright scripts.
+[16:48:07] you : My goal is to figure out what a long-term roadmap will look like for them and then and then get them in as a client.
+[16:48:08] them: Oh yeah.
+[16:48:24] you : But yeah, I really think there's a lot of potential there just because of the buying opportunity. So he's had already two, the client he talked about was one client, wanted to give him $240,000 just to do a playwright automation script.
+[16:48:28] you : So I mean not bad for your first client.
+[16:48:39] you : So I got a couple that I'm working on. Let me get it on the roadmap and kind of see where they fit and how we can get them on board. But that's what I'm working on.
+[16:48:41] them: What about the dentist?
+[16:48:42] you : Yeah, lumina dent.
+[16:48:52] you : I've reached it a couple times. He's right now, he went back to Russia for a minute. So we're still in negotiations on when they want to join.
+[16:49:00] you : That's a healthcare continuity application. I think that's a huge opportunity, especially in Barcelona. So working on it. He's just out of town.
+[16:49:06] them: Okay, cool.
+[16:49:16] you : Oh, question. I don't know if you want to go this direction. I don't know if we have a need for it, but I had the thought that I could connect with with
+[16:49:21] you : state level and federal level projects to bid on.
+[16:49:24] you : submit proposals for IT work.
+[16:49:32] you : and plug them into our operations and see if we can fulfill some government-level RFPs.
+[16:49:33] them: In the US or?
+[16:49:34] you : Yeah, yeah, USID.
+[16:49:35] them: Yeah, sure.
+[16:49:40] you : Yeah, I thought that would be the answer. So I already started this path yesterday.
+[16:49:45] them: And, you know, I think let me send you a name.
+[16:49:50] them: You need to contact my friend Jan Sullivan.
+[16:49:54] them: Jan Sullivan.
+[16:50:00] them: Okay, is uh, Liuzi in Santa Barbara.
+[16:50:03] them: He's a very, very good friend. He was a...
+[16:50:06] them: general partner at Deloitte.
+[16:50:09] them: He had his own company.
+[16:50:12] them: before, which was acquired by Deloitte.
+[16:50:16] them: This guy is extremely smart.
+[16:50:19] them: And he's here to help us, okay?
+[16:50:21] them: So he knows.
+[16:50:23] them: A lot of people.
+[16:50:27] them: He has a lot of money. Money is not an issue.
+[16:50:30] them: But he's a friend. He wants to help us.
+[16:50:32] them: Um,
+[16:50:36] them: It's good if you can have a conversation saying, hey, look.
+[16:50:40] them: We are trying to apply to some federal blah blah blah.
+[16:50:43] them: See if he can help us. Okay.
+[16:50:44] them: um
+[16:50:46] them: through the network.
+[16:51:05] them: Maybe also he has some cool ideas about how we can contribute from on some US projects. Okay, because he's doing some ventures also. So might be a good opportunity to have a chat and explore opportunities together.
+[16:51:07] you : Yeah, we'll do. Sounds good.
+[16:51:09] them: Very good guy.
+[16:51:11] them: You can trust him 100%.
+[16:51:16] them: He's a friend for 25 years.
+[16:51:25] them: Jan Sullivan. And tell me when you have talked to him. Okay.
+[16:51:25] you : Okay, okay, sounds good.
+[16:51:28] them: And I will circle back.
+[16:51:31] them: Fantastic.
+[16:51:34] them: And, uh,
+[16:51:37] them: I see you anyway on Wednesday, okay?
+[16:51:41] them: Fantastic. Let's go to the call in a few minutes with...
+[16:51:45] them: our friend Matthias. Thank you, sir.
+[16:51:46] you : Thanks to you. Be sure. Bye now.
+[16:51:49] them: Bye.
+[16:53:26] them: Thank you.

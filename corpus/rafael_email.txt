@@ -1,0 +1,31 @@
+FROM: rafael@bartholdi-advisory.com
+TO: travis.dayton@realtimedata.ai
+CC: thomas@qytos.eu, yves@bartholdi-advisory.com
+DATE: 5 August 2026 16:13 CEST
+SUBJECT: Beta Tools – inputs needed for your estimate (answer ideally by EOD tomorrow)
+
+Hi Travis,
+
+Thanks for the discussion today. To finalize the proposal we're sending to Beta on Friday, here's a precise recap (Yves and Thomas in copy).
+
+1) Scope of the deliverable (first version, the one for Friday's proposal)
+- Sales rep companion app (planning + route): visit cadence algorithm, geographic route optimization, prospect injection into the route
+- Post-visit voice debrief (voice-to-text) with automatic recap email
+- Simple follow-up: order status tracking, message to customer service
+- Voice-guided actions: client email draft, task/appointment creation in Microsoft 365
+- Target: 10 users for this first version 
+2) Features considered but excluded from this first version
+- Product catalogue (lookup/search by reference)
+- Manager cockpit (dashboard, attrition/whitespace alerts, pre-visit briefs)
+- Voice receptionist (inbound capture / missed call handling) 
+3) Beta's current infrastructure
+- SAP (with ProClient as the CRM/Order Management module)
+- Azure
+- Microsoft 365 (calendar, tasks, email) 
+4) What we need from you 
+a) Cost and ressources estimates:
+   - Build (V1 implementation)    - Run (hosting, tokens, maintenance) b) A draft architecture proposal, clearly addressing:
+   - IP ownership (of the solution)    - Cybersecurity    - Data sovereignty (EU-based hosting/processing ideally) 
+Thanks in advance, happy to clarify anything.
+
+Rafael

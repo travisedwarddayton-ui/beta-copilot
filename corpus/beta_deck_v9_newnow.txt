@@ -1,0 +1,453 @@
+===== SLIDE 1 =====
+Bartholdi Labs  X
+T E C H N I C A L   A N D   A R C H I T E C T U R E   P R O P O S A L
+Beta Field Sales Copilot
+AI Sales Centre of Excellence for Beta France
+REFERENCE
+PROP BETA 2026 001 V4
+DATE
+August 6, 2026. Valid 30 days
+ISSUER
+Bartholdi Labs | New Now
+CONTACT
+Yves Cabanac | yves@bartholdi-advisory.com
+Confidential. Restricted to Beta France and Bartholdi Labs under mutual NDA.
+===== SLIDE 2 =====
+B
+2
+Who are we ?
+Bartholdi Labs operates within the Letztec group, holding based in Luxembourg. One contract gives access to the full stack.
+LETZTEC GROUP   |   European technology group, Luxembourg holding
+INNOVATION EXECUTION
+Bartholdi Labs
+The innovation execution platform: AI Centres of Excellence, 90 day COREV sprints and ecosystem orchestration for enterprises, institutions and governments.
+VENTURE CREATION AND CAPITAL
+Bartholdi Ventures
+The venture arm: venture studio, spin off services, co investments and club deals to build and fund the next European champions.
+CYBERSECURITY
+Qytos – Sovereign Security Solutions
+The enterprise cybersecurity house: the sovereign security envelope for every solution the group delivers, GDPR compliant by design.
+ENGINEERING AND DELIVERY
+Bartholdi Tech: the engineering and delivery backbone. Software, AI, Cloud, Cyber expertise powering all three activities of the group.
+Delivering Business Outcome
+Creating the next European Champions
+Stay Secure, Safe and Compliant
+Technology is our passion – Business outcome our driver – AI our breakfast - Data our lunch - And modem AI Architecture our dinner.
+===== SLIDE 3 =====
+HOW WE COVER THE MARKET
+Four owners,
+four geographies,
+six verticals
+Bartholdi Labs runs a cross-functional model. Each partner carries one company-wide function and one geography, and every vertical has a named owner.
+ORGANISATION
+Cross-functional coverage and geographies
+Bartholdi Labs · July 2026
+CEO
+François Hoehlinger
+GEOGRAPHY
+France & United Kingdom
+SCOPE
+Strategy, capital, key accounts
+COO
+Rainer Rabenstein
+GEOGRAPHY
+DACH
+SCOPE
+Delivery, operations, event ops
+CPO
+Yves Cabanac
+GEOGRAPHY
+Iberia, Italy
+SCOPE
+Offer, product, methodology
+ADMIN
+FINANCE & VENTURES
+Guillaume Cuny
+Cyril Gerhardt
+GEOGRAPHY
+Benelux
+SCOPE
+Legal, finance, group admin
+CTO
+Travis Dayton
+GEOGRAPHY
+Bartholdi Tech (Horizontal)
+SCOPE
+Tech authority and securityownership
+VERTICALS WE WORK
+Owned across functions and geographies
+01
+Sales & Sales Enablement
+Sales Efficiency, Sales AI center of excellence, Sales Enablement. Sales Productivity
+02
+Cybersecurity
+Critical infrastructure, preemptive security, sovereign stack
+03
+Medtech & Health
+Care operations, coordination backbone, medico-social
+04
+Energy
+Grid, storage, industrial decarbonisation
+05
+Transportation & Mobility
+OEMs, operators, fleets, infrastructure
+06
+Public sector
+Regions, agencies, procurement and public programmes
+===== SLIDE 4 =====
+Bartholdi Labs | Beta France | Confidential
+7
+Key facts
+NewNow’s offer
+Data & AI Strategy
+Data & AI Engineering
+Data & AI Solutions
+2020
+year of foundation
+2
+offices in Frankfurt & Berlin
+100+
+developers within network
+NewNow is the trusted partner in 4 industries (Finance, FMCG, Tech, Food and Medical Industry)
+300+
+projects conducted across our partner team
+NPS 91
+clients highly recommend our services
+50%+
+of our clients work with us over multiple years
+Outlier Tech & Strategy Talent
+C-Level Experience
+We apply highly diverse thinking and experience across multiple generations to drive real business impact
++
++
+NewNow is on a mission to make AI understandable and controllable
+===== SLIDE 5 =====
+Two partners, one accountable system
+NewNow builds the AI sales assistant, Bartholdi secures, delivers and scales it — one system that returns two hours a day per rep.
+NEWNOW
+Builds the AI sales assistant
+Solution development and technical foundation
+BARTHOLDI LABS
+Secures, delivers and scales it
+Sovereign security envelope, EU run and group rollout
+1
+Product speed meets delivery rigour
+NewNow ships the working assistant fast, Bartholdi hardens it for production.
+2
+AI depth meets sovereign security
+NewNow's AI engineering inside Bartholdi's EU sovereign envelope, GDPR by design.
+3
+Field UX meets enterprise integration
+A voice-first rep app wired cleanly into SAP, ProClient and the Microsoft stack.
+4
+One build partner, one run partner
+NewNow builds, Bartholdi operates and supports, under one accountable contract.
+5
+Pilot proof meets group scale
+A fast France pilot, packaged by Bartholdi to roll out across the subsidiaries.
+6
+Two references, de-risked choice
+NewNow's client track record plus Bartholdi's security house behind one solution.
+Bartholdi Labs | Beta France | Confidential
+===== SLIDE 6 =====
+01. CONTEXT AND PURPOSE
+Purpose of this proposal
+Beta France serves around 250 distributors and tens of thousands of end customers and a catalogue of about 16,000 references. Field reps currently achieve two to five qualified visits per day, held back by admin workload, route preparation, CRM data entry and calls missed during visits.
+Following the July 30, 2026 exchange between Mathias Haudebert and Yves Cabanac, this proposal formalises a complete end to end offer, structured in two clearly separated streams, as requested by Beta management and group IT.
+Reference partnership. The Build stream is offered at exceptional conditions under NDA. Beta France becomes the flagship sales reference of the Bartholdi Labs portfolio for field sales rep experience, transferable to the other Gruppo Beta subsidiaries.
+Build stream
+Construction and production release of the full solution: mobile field app, AI sales assistant, ProClient, SAP and Microsoft integrations, security and compliance to Beta HQ requirements, training and full delivery.
+Run stream
+Annual recurring operations: sovereign EU hosting, AI inference, maintenance and support. A transparent and predictable model, designed to be priced per subsidiary for a group rollout.
+Bartholdi Labs | Beta France | Confidential
+2
+===== SLIDE 7 =====
+02. SCOPE
+A complete end to end solution, one accountable partner
+Mobile field app
+A web app installable on any phone, built for reps on the road. Four spaces: Plan, Visit, Catalogue, Follow up. A working perversion (POC) is already live and tested by Beta France since July 2026.
+AI sales assistant
+Pre visit brief in under one minute, structured post visit CRM note, competitor equivalences, voice actions to create tasks, memos and appointments in Microsoft 365.
+Integrations
+ProClient read (and write if enabled at a point), Microsoft stack with Entra ID single sign on, Graph mail, Outlook, SharePoint and Power BI, plus an interface to the group SAP environment.
+Delivery and enablement
+Scope definition, project management, implementation, formal acceptance, training, onboarding readiness, process documentation and skills transfer to Beta teams.
+Bartholdi Labs | Beta France | Confidential
+3
+===== SLIDE 8 =====
+03. THE FIELD APPLICATION
+Four spaces that structure the rep’s day
+Plan
+Day and week views, optimised route, visit cadence engine by customer class A, B and C, on route prospect injection from COFAQ data and the business registry.
+Visit
+Customer or prospect selection, live audio capture of the visit, structured note and recap email generated automatically, ready for the CRM.
+Catalogue
+Active promotions and the full catalogue filtered across 57 product families, with competitor equivalences (external scrapping when available) at hand during the conversation.
+Follow up
+Guided voice actions: order status, memo to after sales, draft email, task and appointment creation with French date inference.
+Already in the field
+A functional preversion is live and tested by Beta France since July 2026. This proposal covers the hardened, secured production version, fully integrated with the Beta information system.
+7
+capabilities built and demonstrated across successive releases
+Bartholdi Labs | Beta France | Confidential
+4
+===== SLIDE 9 =====
+04. THE AI SALES ASSISTANT
+A commercial copilot that works while the rep drives
+Pre visit brief
+Probable customer challenges, three high impact discovery questions, two concrete upsell paths for the customer’s trade, one differentiation angle against the installed competitor. Under one minute.
+Post visit CRM note
+From a spoken hot dictation, a structured note ready for ProClient with locked field order, estimated value, next action and a suggested follow up calibrated to interest level.
+Competitive edge
+Product equivalences against Facom, USAG, Würth, Gedore and Wera, with about 80 percent coverage on core hand tools. Wera gaps across half of the Beta range are a commercial opportunity.
+Voice to Microsoft 365
+Tasks and appointments created by voice command, drafts prepared for the next day’s plan, every external send gated behind explicit human approval.
+Bartholdi Labs | Beta France | Confidential
+5
+===== SLIDE 10 =====
+05. INTEGRATIONS
+Wired into the Beta information system
+ProClient
+Read access to accounts, contacts and history, then a write back connector so every field note lands in the CRM without retyping.
+The write back connector is the decisive first workstream of the project, with a documented SharePoint and Power Automate fallback so the pilot date is never held hostage.
+Microsoft stack
+Entra ID single sign on with MFA, mail through Microsoft Graph, Outlook calendar, SharePoint for notes and documents, Power BI extracts for management analytics.
+Production target is Microsoft native, matching the stack Beta already runs.
+SAP
+Interface to the group SAP environment for product master data and orders, through API or structured extracts, scoped with group IT during framing.
+A real time interface for stock and order tracking is available as an option.
+Bartholdi Labs | Beta France | Confidential
+6
+===== SLIDE 11 =====
+06. SECURITY AND COMPLIANCE
+Beta HQ requirements, engineered in from day one
+Bartholdi Labs | Beta France | Confidential
+7
+Sovereignty
+Identity and access
+Entra ID single sign on with MFA, role based permissions, no credentials in the mobile app, all technical secrets server side.
+Data protection
+Approval gate
+Technical reversibility
+Assurance
+Data and processing hosted in the European Union, GDPR compliance, data protection impact assessment run with the Beta DPO.
+Data and processing hosted in the European Union, GDPR compliance, data protection impact assessment run with the Beta DPO.
+No external send without explicit human approval: emails, order submissions and CRM writes always pass a user validation.
+Adapter architecture isolating every external system, so any component can be replaced without a rebuild, including EU hosted voice providers before any real customer call.
+Approach aligned with ISO 27001 practices, external penetration test planned before production data access, critical security fixes without delay.
+===== SLIDE 12 =====
+07. FOR THE BETA IT MEETING
+What we will instruct together with group IT
+No production access is required before the security framework is jointly validated.
+1
+Read access modality to ProClient data: available API, read replica or scheduled extracts.
+2
+Entra ID app registration and the scope of Microsoft Graph permissions, validated with the Microsoft 365 administrator.
+3
+Access to the relevant Power BI extracts and a dedicated SharePoint project site.
+4
+ProClient technical documentation and SAP contact points for the interface study.
+5
+Working session with the DPO for the impact assessment and the processing register.
+6
+Test accounts and an anonymised dataset for the acceptance phase.
+Bartholdi Labs | Beta France | Confidential
+8
+===== SLIDE 13 =====
+08. APPROACH AND TIMELINE
+Framing, decisive workstream, 90 day pilot, scale
+PHASE 1
+Framing and access
+2 to 3 weeks
+Specifications validated with Beta France and group IT, DPO session, formal definition of the qualified appointment metric, pilot rep selection, firm quote and detailed plan. Ends with a fully informed go or no go decision.
+PHASE 2
+Sprint 1: ProClient connector
+2 to 3 weeks
+The write back connector is the decisive dependency and is built first, in parallel with the end of framing, with a documented fallback so the pilot start date is protected.
+PHASE 3
+90 day V1 working solution
+Days 1 to 90
+On an initially outsourced EU host, so Beta stands up no infrastructure to begin. Days 1 to 15 field prep and baseline, days 16 to 60 production use in two week sprints, days 61 to 90 results, ROI and the Gruppo Beta readout.
+PHASE 4
+Industrialisation
+On pilot validation
+Final hardening, switch of components marked for production, user base extension, rollout preparation to the other group subsidiaries without a rebuild.
+Bartholdi Labs | Beta France | Confidential
+9
+===== SLIDE 14 =====
+09. MEASUREMENT
+A basket of indicators, baselined before the pilot
+Every indicator is measured before the pilot starts, then tracked weekly. The 90 day review is a factual conversation, not an opinion.
+Qualified appointments
+per rep per day, against the definition validated in framing
+Net selling time
+hours actually spent in front of the customer
+Admin hours saved
+per rep per week, from route prep to CRM entry
+CRM notes without retyping
+share of visit notes landing in ProClient automatically
+Visit to follow up delay
+average days between the visit and the customer follow up
+Honest framing: routing alone yields roughly 20 percent uplift. Reaching 4 to 5 qualified appointments requires the full system: routing, voice to CRM, opportunity scoring and territory density. We measure the trajectory of the basket, not one headline number.
+Bartholdi Labs | Beta France | Confidential
+10
+===== SLIDE 15 =====
+10. ARCHITECTURE
+One product, one image, sovereign by design
+Hosting
+European region, on infrastructure determined by Beta
+EU boundary
+Packaging
+One self contained container image carrying its own stores
+One image
+Portability
+Runs on managed cloud, Kubernetes or a sovereign host, unchanged
+No lock in
+State
+Embedded stores on one volume, no managed database to procure
+Inside the image
+Identity
+Entra ID SSO with MFA, delegated scopes, no send permission
+Least privilege
+Geography
+Self hosted routing keeps route data inside the boundary
+EU resident
+Secrets
+Injected at start up from the vault, never in app or browser
+Server side
+Observability
+Structured logs, latency metrics and the approval audit trail
+From day one
+ONE COMPOSE FILE
+One image
+Moving the system is a redeploy and a volume copy, not a rebuild. The next subsidiary is a deployment, not a purchase, which is what makes the group rollout real.
+Every production swap point is marked in advance: voice stack to European providers, routing engine, sending credential and the ProClient write back.
+Full architecture dossier available under NDA.
+Bartholdi Labs | Beta France | Confidential
+11
+===== SLIDE 16 =====
+11. ARCHITECTURE
+Engineered for trust: three refusals, hard gates
+It will not invent
+An unresolvable code, price or date comes back empty, gap stated
+Fail closed
+It will not send alone
+Every outbound action behind a one tap approval bound to its payload
+Approval gate
+It will not drop a request
+An utterance matching nothing becomes a follow up task, never silence
+Fallback task
+It never commits
+No spoken promise on price, stock, availability or delivery
+Business rule
+Compliance as a command. Architecture compliance runs as an automated gate in the build pipeline: 132 requirement nodes and 140 assertions, failing closed on every commit. A requirement cannot enter the build without a test that proves it, so the day 90 review rests on evidence, not opinion.
+Hard gates
+Security framework
+No production data access before the security framework is jointly validated with group IT, and an external penetration test before any production data.
+Connector acceptance
+Read only toward ProClient until the write back connector passes acceptance against named criteria, with the SharePoint fallback always available.
+Baseline before reporting
+Reporting refuses any indicator with no baseline captured in days 1 to 15, so day 90 is a factual conversation.
+Bartholdi Labs | Beta France | Confidential
+12
+===== SLIDE 17 =====
+12. INVESTMENT
+Build stream: construction and production release
+Framing and access security
+Specifications, DPO session, security plan, firm quote
+Fixed fee
+Production application
+Hardening of the mobile app and the AI assistant
+In Build package
+ProClient connector
+Read and write back, tests, documented fallback
+In Build package
+Microsoft integrations
+Entra ID, Graph, SharePoint, Power BI, Outlook
+In Build package
+SAP interface
+Master data interface study, scoped in framing
+Framing quote
+Security and compliance
+Impact assessment, audit log, external pen test
+Framing quote
+Training and documentation
+Rep and management sessions, guides, processes
+In Build package
+Project management
+Governance, milestones, committees, acceptance
+In Build package
+GLOBAL BUILD PACKAGE
+Exceptional conditions under NDA, as part of the reference partnership. The range is narrowed into a firm quote at the end of framing.
+The framing fee is payable at signature and deducted from the Build package if the full project is confirmed.
+All figures are established in the firm quote at the end of framing. Amounts exclude VAT.
+Bartholdi Labs | Beta France | Confidential
+13
+===== SLIDE 18 =====
+13. INVESTMENT
+Run stream: recurring operations, plus options
+Sovereign hosting
+EU infrastructure, dedicated environments
+Per year
+AI inference
+Model consumption, billed on actuals with a monthly cap
+Per rep, per month
+Maintenance and support
+Fixes, security watch, minor evolutions, 24 business hour response
+Per year
+Monitoring
+Supervision, alerting, quarterly usage reports
+Included in maintenance
+Group model. For a group rollout, the Run stream is priced per subsidiary, scaled to sales force size and data volumes. An indicative grid per subsidiary is available on request, so the group has full visibility before any commitment.
+Options
+Voice receptionist
+Inbound calls answered during visits, qualified and turned into callback tasks. Activation after telecom provisioning and DPO validation, with EU hosted voice providers for any real customer call.
+SAP real time
+Live interface to the group ERP for stock and order tracking.
+Group rollout
+Extension to the other Gruppo Beta subsidiaries on the validated pilot, without a rebuild.
+Bartholdi Labs | Beta France | Confidential
+14
+===== SLIDE 19 =====
+14. TERMS
+Commitments, and no lock in by design
+Payment
+The payment schedule and the firm quote are established at the end of framing, once scope and the security framework are validated with Beta France and group IT. Run operations are billed annually, with inference on actuals under an agreed monthly cap.
+Reversibility
+Beta owns its data at all times. At contract end, all data, documented flows and operations documentation are returned in open formats. The adapter architecture means any component can be replaced without a rebuild. Beta always knows where it stands and can always walk away.
+Ownership and warranty
+Perpetual usage licence granted to Beta France on full Build payment. Three month warranty after final acceptance, critical security fixes without delay. Reusable generic components remain Bartholdi Labs property, which is what allows cost sharing across clients to Beta’s benefit.
+Confidentiality
+This offer is strictly confidential between the parties under the NDA. Mutual confidentiality for the project duration plus five years. Offer valid 30 days from issue. In return for the at cost Build, Beta France accepts the principle of a client testimony and regional introductions, on jointly agreed terms.
+Bartholdi Labs | Beta France | Confidential
+15
+===== SLIDE 20 =====
+18. TIMELINE
+The road to day 90, at a glance
+Bartholdi Labs | Beta France | Confidential
+28
+===== SLIDE 21 =====
+15. NEXT STEPS
+From agreement to Sprint 1
+1
+NDA and proposal validation
+Beta – Bartholdi Labs
+2
+Technical meeting with Beta group IT
+Proposed dates: End of August – Early Setptember
+3
+Framing signature and framing fee payment
+Beta
+4
+Requirements interviews with Mathias Haudebert and pilot reps
+First week of September 2026
+5
+Test access to ProClient and Power BI
+Beta group IT, during framing
+6
+Sprint 1 launch: ProClient connector
+Bartholdi Labs, at end of framing
+7
+Firm quote and full contract signature
+Bartholdi Labs, at end of framing
+Where innovation becomes industrial value

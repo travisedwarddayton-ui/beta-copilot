@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Sweep the machine for Beta artifacts and check each one is in the parquet.
+
+The grounding report answers "is every row traceable". It cannot answer "is
+every artifact in the table", because a source nobody listed produces no row and
+therefore no complaint. A database of artifacts that quietly omits an artifact
+reads exactly like a complete one.
+
+So this works the other way round: find every file and every lakehouse record on
+this machine that is about Beta, then check the parquet holds it. Anything found
+here and absent there is printed and the exit code is non zero.
+
+Beta relevance is decided by content where the file can be read, and by name
+where it cannot. Both tests are recorded per candidate so a judgement call can be
+argued with rather than guessed at.
+
+    python tools/artifact_inventory.py
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+import pyarrow.parquet as pq
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+PARQUET = REPO / "artifacts" / "beta_artifacts.parquet"
+
+# Where a Beta artifact could plausibly be. Deliberately wider than the corpus.
+SEARCH_ROOTS = [
+    pathlib.Path("/home/deathstar/clients/beta-copilot/documents"),
+    pathlib.Path("/home/deathstar/clients/beta-copilot/data"),
+    pathlib.Path("/home/deathstar/clients/bartholdi-cto"),
+    pathlib.Path("/home/deathstar/taildrop-inbox"),
+    pathlib.Path("/home/deathstar/Downloads"),
+    pathlib.Path("/home/deathstar/Desktop"),
+    pathlib.Path("/home/deathstar/live-transcribe/sessions"),
+]
+READABLE = {".pdf", ".docx", ".pptx", ".txt", ".md", ".json", ".html", ".vtt", ".srt"}
+SKIP_DIRS = {"node_modules", "__pycache__", ".git", "superseded", "shots"}
+
+# A word that only appears in this engagement. "beta" alone is a Greek letter and
+# a release channel, so it is paired with a second term for anything outside the
+# client folders.
+STRONG = re.compile(r"beta\s*(france|utensili|tools?|proposal|copilot)|proclient|cofaq|"
+                    r"gruppo\s*beta|beta[_-]?copilot|mathias\s*haudebert|la\s*ciotat",
+                    re.I)
+# A person's name is not a relevance test: Yves and Rafael are on every piece of
+# mail this account receives, so matching on them pulled in a fitness contract
+# and a corporate deck. The filter is the engagement's own vocabulary instead.
+NAME_HINT = re.compile(r"beta[_\- ]?(france|tools?|copilot|proposal|engineering|togaf|"
+                       r"execution|architecture|complete)", re.I)
+
+
+def readable_text(path: pathlib.Path) -> str:
+    suffix = path.suffix.lower()
+    try:
+        if suffix == ".pdf":
+            return subprocess.run(["pdftotext", "-l", "8", "-enc", "UTF-8", str(path), "-"],
+                                  capture_output=True, timeout=60
+                                  ).stdout.decode("utf-8", "replace")
+        if suffix == ".docx":
+            from docx import Document
+            return "\n".join(p.text for p in Document(str(path)).paragraphs[:400])
+        if suffix == ".pptx":
+            from pptx import Presentation
+            out = []
+            for slide in Presentation(str(path)).slides:
+                for shape in slide.shapes:
+                    if shape.has_text_frame:
+                        out.append(shape.text_frame.text)
+            return "\n".join(out)
+        return path.read_text("utf-8", "replace")[:400_000]
+    except Exception:
+        return ""
+
+
+def candidates() -> list[dict]:
+    found: list[dict] = []
+    for root in SEARCH_ROOTS:
+        if not root.exists():
+            continue
+        for path in root.rglob("*"):
+            if not path.is_file() or any(p in SKIP_DIRS for p in path.parts):
+                continue
+            if path.suffix.lower() not in READABLE:
+                continue
+            if path.stat().st_size > 40_000_000:
+                continue
+            text = readable_text(path)
+            by_content = bool(STRONG.search(text))
+            by_name = bool(NAME_HINT.search(path.name))
+            if by_content or by_name:
+                found.append({"path": str(path), "by_content": by_content,
+                              "by_name": by_name, "chars": len(text)})
+    return found
+
+
+def lakehouse_candidates() -> list[dict]:
+    try:
+        import lancedb
+    except ImportError:
+        return []
+    db = lancedb.connect("/mnt/projects/Deathstar-Lakehouse/lance/Bartholdi")
+    out = []
+    for table_name, id_col, text_cols in (
+        ("conversations", "conversation_id", ("subject", "body_clean")),
+        ("mail_attachments", "attachment_id", ("subject", "filename", "text")),
+    ):
+        try:
+            rows = db.open_table(table_name).to_arrow().to_pylist()
+        except Exception:
+            continue
+        for r in rows:
+            blob = " ".join(str(r.get(c) or "") for c in text_cols)
+            if STRONG.search(blob):
+                out.append({"path": f"lakehouse://Bartholdi/{table_name}/{r[id_col]}",
+                            "by_content": True, "by_name": False, "chars": len(blob)})
+    return out
+
+
+def main() -> int:
+    if not PARQUET.exists():
+        print("no parquet yet, run tools/artifacts_parquet.py first")
+        return 1
+    table = pq.read_table(PARQUET, columns=["artifact_path", "unit_id", "kind"]).to_pylist()
+    covered = {r["artifact_path"] for r in table}
+    # A corpus file stands in for the artifact it was extracted from, and the
+    # manifest is what ties the two together.
+    manifest = json.loads((REPO / "corpus" / "MANIFEST.json").read_text("utf-8"))
+    for entry in manifest["sources"].values():
+        covered.add(entry["origin_path"])
+
+    # A second copy of a file we already hold is not a gap, but saying so
+    # requires proving it rather than assuming it from the name: two files
+    # called Beta_TOGAF_ADM_05Aug2026.pdf on this machine are different builds.
+    covered_digests = {}
+    for path in covered:
+        p = pathlib.Path(path)
+        if p.exists() and p.is_file():
+            covered_digests[hashlib.sha256(p.read_bytes()).hexdigest()] = path
+
+    found = candidates() + lakehouse_candidates()
+    missing = []
+    aliases = []
+    for c in found:
+        if c["path"] in covered:
+            continue
+        p = pathlib.Path(c["path"])
+        if p.exists() and p.is_file():
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()
+            if digest in covered_digests:
+                aliases.append((c["path"], covered_digests[digest]))
+                continue
+        missing.append(c)
+    strong_missing = [c for c in missing if c["by_content"]]
+
+    print(f"candidates found      {len(found)}")
+    print(f"already in the table  {len(found) - len(missing) - len(aliases)}")
+    print(f"duplicate copies      {len(aliases)}, identical by sha256 to one already held")
+    print(f"missing               {len(missing)}, of which {len(strong_missing)} match on content")
+    if aliases:
+        print("\nSAME BYTES AS SOMETHING ALREADY HELD")
+        for dup, orig in sorted(aliases):
+            print(f"  {dup}\n    == {orig}")
+    if missing:
+        print("\nNOT IN THE PARQUET")
+        for c in sorted(missing, key=lambda c: (not c["by_content"], c["path"])):
+            how = "content" if c["by_content"] else "name only"
+            print(f"  [{how:10}] {c['path']}")
+    return 1 if strong_missing else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

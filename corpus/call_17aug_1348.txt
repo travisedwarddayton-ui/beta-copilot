@@ -1,0 +1,261 @@
+[13:48:24] them: So maybe as an introduction I can show you what the product is working right now, just to give you some context, especially for you obviously because I think I don't, you didn't see the product yet. And after that, based on the specification, I have...
+[13:48:43] them: written user stories that are now available in the notion workspace and maybe the goal is to go through this user story and write all the questions that you might have that I could help you to define how we can scope it and based
+[13:48:49] you : Thank you.
+[13:48:56] them: On all this question, I can create a feedback loop with Alex, with the Quito, and make sure we have all the answers that we need to start working.
+[13:48:58] them: If it's okay for you guys.
+[13:49:18] them: Cool, just to add one little thing. So for Alicia and I, on top of that, the goal will be also to understand how you work, how you organize the progress for Quito's, what tools and methods you are using and you will use so that we can.
+[13:49:37] them: you can probably replicate the same idea for Planet Fitness and other potential clients. Yes, okay. So as you will see, I've proposed the methods regarding the user stories, but it's not something that is fixed, so it's just to be discussed together.
+[13:49:49] them: So if we want to change it and find a method that will suit on it better, I mean, we can work it together. Okay.
+[13:49:57] them: Okay, so just an interruption about the product and what Smelfly is doing.
+[13:50:17] them: So MailFleur is Kaito's first project. So with Kytos we are building cyber security softwares. And the first one we've built is MailFlaer. So the main purpose of MailFlear is to secure your email inboxes. So basically what it will do, it will...
+[13:50:36] them: It will scan the email you are receiving and it will score it on a risk-based criteria and will say this mail is secure, this mail is not. And in addition to the fact that it will secure email, it will also educate the user. So one important point for the product is that
+[13:50:49] them: when an email is flagged as a security issue, it will explain why and it will explain how you have to behave with this email. So that's really important for us to give the right information at the right moment.
+[13:51:08] them: So for now, what we've done is that we've built the product for Gmail for B2C customer. So for now you can apply, you can set up your account, your personal account as an individual or with your family, up to five seats.
+[13:51:28] them: And we are starting the friends and family period. So the product is ready and we are onboarding more and more users to test it at large scale. And after that the goal for us is to advertise broadly to have a...
+[13:51:30] them: more users as possible.
+[13:51:37] them: So I will show you how you can log in to Melfare. I will just share my screen.
+[13:51:45] them: I will show you thanks to a small video because all my emails are already equipped with Melfer.
+[13:51:47] them: I will be able to see my screen?
+[13:52:09] them: Yes, we can. Okay, perfect. So one thing that is really important is that the onboarding processes should be really easy for the customer. And so it relies on Google SSO so that you just have to log in with your Google account accept the technical...
+[13:52:28] them: requirements and then you're good to go. So the goal is ready to have as few steps as possible regarding account creation. So to do it you go on Melfare website, you click and get started and then you will log in with your Google account. You select your Google account. You
+[13:52:42] them: You will access, yeah, the section will icon. Then you select the pricing. So for now we have essential family, as I was saying. And the goal with the next phase is to also have the enterprise the one.
+[13:52:51] them: So then you go through the Stripe pages. You can add promo codes or here, for example, is the one for the friends and family period.
+[13:52:56] them: Yes, then it's...
+[13:53:07] them: Okay, so not stripe is okay. And the last step is to enable the real-time monitoring, which will give the product the authorization to scan the email and score it.
+[13:53:15] them: Then you just confirm it with the Google screens and then it's done.
+[13:53:17] them: Okay.
+[13:53:37] them: and how it's behave in the email box. So what it will do? So for every email you are receiving, you will have a small tag like this one. So this one, for example, is okay, so you have a secure tag. So it's really easy and directly integrated in.
+[13:53:56] them: in your Gmail and for example for a security topic like this one for example you will have a label like security fishing for example and you will receive directly in the thread the content to which will explain why it's a it's a
+[13:53:59] them: Security Alert and all you can do it.
+[13:54:07] them: and this information are displayed in the language in which your email is set up.
+[13:54:13] them: Do you have any question regarding the product?
+[13:54:22] them: For me it's clear so far. Any analysis? Do you have some questions?
+[13:54:32] them: No, personally I've been through this before with Thomas and also by myself because I already have access to it.
+[13:54:53] them: Cool. It's all everything clear. Thank you, Thomas. Alisa, for me it's pretty clear. I had also a chance to lead to the documentation that you sent me. And so I understood that we have a 15-day roadman.
+[13:55:14] them: Yeah, so that's the 15-day world map has been set up by Alex. So Alex is a CATOCTO and that's something that we have to discuss together today to see if it's something feasible or not. And just to give more context, so Alex is...
+[13:55:31] them: strongly relies on agentic development. So maybe we also have to discuss what kind of tools we want to set up. And so this may be on the Travis side, but what are the tools that we want to have to manage these kind of timelines.
+[13:55:50] them: And if there's something that we say as a team is not possible to do it in this timeline, I mean, for me it's fine. It's just that we have to explain it to Alex, who is our client in the... Just to understand, no one has started working on that yet. No, on the Google.
+[13:55:53] them: We've got to workspace now. Okay, thank you.
+[13:55:57] you : And Thomas, the timeline we talked about last week is that we had two weeks.
+[13:56:18] them: Yes, so that's the requirement from Alex. So I understand it's really short. So for me it's the goal of the discussion today to see if we can actually do it or if we have to work with Alex to say, okay, it will take like three weeks or four and let's discuss that together. Okay.
+[13:56:34] them: Maybe it would be interesting to understand to have an overview of what's expected, like what are the next developments that are in the line. Sure. So yes, I've shared with you all the...
+[13:56:54] them: Oh, the fireflies here. I'm sure with you all the specifications. So the specification has been written by Alex. So the business objective for this new feature is to enable B2B to use the product.
+[13:57:02] them: And so first we will focus on Google Workspace accounts.
+[13:57:08] them: And after that, the goal is to move to Microsoft as well and to have it.
+[13:57:13] them: to have Milfair available for Microsoft for B2C and after that for B2C.
+[13:57:33] them: So here, yes, the goal is to create the possibility to use Melfare in Google workspace, so to have different roles as well, to have an owner, an admin, and users. And the goal is to set up Melfare for whole organization by the owner and the admins. So that the Melfare
+[13:57:37] them: protection will be used for all the people in the workspace.
+[13:57:45] them: So we are quite good to do. I will share maybe the notion.
+[13:57:50] them: Thank you.
+[13:58:04] them: Okay, so how I've designed the notion so far.
+[13:58:25] them: So I've put the specification again here. So what I've done is that I've built the user story like that. So we have the classic header, like as a user I want to, etc. And we are acceptance criteria as well.
+[13:58:30] them: based it on the connectorized trailer, either, sorry, and here's accepting criteria.
+[13:58:38] them: So that's how all the user stories are written right now.
+[13:58:40] them: Yeah.
+[13:59:01] them: So this is in the Kito's notion, right? So yes, just to give you all the lines. So yes, you all have access to this directory, so the Yves space. In Yves space, we have two different folders, the Bartol G ones and the Qytos ones.
+[13:59:04] them: Titus, you have product.
+[13:59:06] them: and then project follow-up.
+[13:59:08] them: Bartol Ditek.
+[13:59:10] them: and the Google workspace V2B.
+[13:59:19] them: Alicia, do you have access to this? Yes, but can you please send the link on the chart so I can access it faster? Sure.
+[13:59:29] them: Thank you.
+[13:59:32] them: Okay.
+[13:59:45] them: So here in the ocean you can also find the technical invariance and the glossary based on the spec content.
+[13:59:48] them: And so,
+[13:59:59] them: here in the backlog. So I've created all the user story based on the template we just talked about.
+[14:00:13] them: So maybe we can go through all the stories together and see if we have a question. Regarding this kind of story. Okay, one question before. How are the tags organized?
+[14:00:34] them: Which one? Sorry? The tags, like, so they are categorized by group, I see. So, A, B, C, D, E, what is the logic? So the A, B, C, tags are the epics, and so it's like a functional...
+[14:00:49] them: successful part of the project. So for example, the here is how you set up your account. So I mean on the MIFR website, then all you handle the organization and authorization and so on.
+[14:00:52] them: Okay.
+[14:01:03] them: Okay, so maybe let's go through this and let's see if we have a question regarding this.
+[14:01:23] them: So the first one is how you access to Melfare as, I mean, or you select if you are a Google workspace or if you are personal or if it's a personal access. So for now we only have personal access. So the goal is to add the...
+[14:01:29] them: the workspace as well. Sorry, my screen works. Okay, it's okay.
+[14:01:31] them: So.
+[14:01:33] them: Any question regarding this one?
+[14:01:38] them: Okay for me.
+[14:02:01] them: Okay, so... So here the purpose is to give the user the choice so you can set up for personal or workspace account but that's the goal of US number two is to check that
+[14:02:13] them: on server side and make sure that if is logging with a personal account after clicking on the workspace once it will be related to
+[14:02:19] them: to the correct space, so to the personal one, for example.
+[14:02:29] them: Okay.
+[14:02:38] you : Question, do we have any mock-ups as to what the end stage should look like or some kind of design?
+[14:02:43] them: Yes, we do have some knockups here in this.
+[14:02:45] them: And...
+[14:02:47] you : Are those designs connected to the stories that we're creating?
+[14:02:51] them: Not yet, I have to doubt.
+[14:02:56] them: I just I fill these lines.
+[14:03:05] them: Yes, so here we have the design. You can select Google Workspace or personal or family, and then you have the...
+[14:03:08] them: how it should work.
+[14:03:23] them: Mm-hmm.
+[14:03:41] them: Yes, and then the number three is that if you are already connected, it means if you have connected before in the past, you should be recognized and you don't have, so you won't end up with the duplicate accounts.
+[14:04:00] them: You can consider that if we don't say anything it's okay. Okay.
+[14:04:02] them: So this point.
+[14:04:09] them: It's more of documentation.
+[14:04:21] them: So here it's for the setup for your workspace. You want to create your organization.
+[14:04:25] them: and you want to have authority regarding your workspace customer.
+[14:04:32] them: Okay.
+[14:04:58] them: Then as a super admin you want to authorize the mailfare for your organization in one action. So what we want to do is that we want to give the authorization at the admin level and then we don't want all the workspace user to
+[14:05:10] them: logging to a Melfare and accept it. So if the admin say all this account in my workspace should have access to Melfare and should be protected by Melfare, it should be activated directly. It should be activated directly.
+[14:05:19] them: Mm-hmm.
+[14:05:22] them: Okay.
+[14:05:34] them: I don't know if it makes sense to go through all the user story like that. So please let me know if you can maybe go in another.
+[14:05:51] you : Yeah, just the goal here is to make sure that both Lisa and any know know and agree on what the scope of work is. So we maximize clarity and that we can commit and we can commit to this work. And if there is not transparency, then we need to address it in this call because the assumption is
+[14:05:58] you : this is after this call is that we're on the we're on the same leveling field we know what to do we can execute against it
+[14:06:18] them: So maybe we can base the conversation on the specifications you've all had and maybe we can discuss about that and see if we have any question or point that or not clear and we can discuss it right now if it's make more sense.
+[14:06:28] you : Yeah, absolutely. Yes for me, but also any and Alicia ask questions as you guys need.
+[14:06:48] them: Yes, my only concern, sorry, Annie. Well, so my only concern is the fact that I do not have access to the repo. I don't have a GitHub account, so in order for me to understand what you've tried to refine.
+[14:07:07] them: here. First I need to check what we currently have, technically speaking, and how complex the code base is and how we can work from there. Regarding the documents that you have...
+[14:07:27] them: built and the tickets, I think they are really well written. So you can actually understand the scope. And I like the fact that you have divided them in tags. So basically everything that stands to authentication has its own tag, which helps us also keep track of.
+[14:07:46] them: Then, my only concern will be that we shouldn't do these meetings before actually us having some technical context behind, you know, because you are asking me to refine and understand the ticket.
+[14:08:06] them: I don't really have the knowledge yet of if we can do it and how we can do it, you know? Okay. At this point, I can just listen to your points and agree that it makes sense on the business side to add it. Okay. So, okay, so first point regarding your access, so I've asked.
+[14:08:25] them: to add your Bartologic account to the GitHub and so it will be done today I think so on Alex side to add you I don't have the authorization to do it and yes then I agree that maybe we
+[14:08:27] them: you should um
+[14:08:38] them: give it some more time so that you can go through the codes and the infrastructure and then discuss the question after this technical study.
+[14:08:54] them: Yeah, actually I totally agree with Alicia on that one because it's a bit hard to give an answer even to ask specific questions without knowing what is happening on behind the scenes.
+[14:08:57] them: Okay. Okay.
+[14:09:17] them: Yes, please. Yeah, user service are very well written. Also, the documentation I had a chance to read it before that meeting is very well written. We just might need a couple of days maybe to just, or at least the day to look what is going on and if we have any questions.
+[14:09:19] them: Good chance.
+[14:09:22] them: Okay, so...
+[14:09:30] them: So I think we agree on the fact that it's okay to write the user story like that.
+[14:09:45] them: and that we should give it some more time for you to go through the codes and through all this user story to maybe do a more focused meeting on the question that you will have.
+[14:09:51] them: Okay. Yeah, that sounds right. Actually, it's...
+[14:09:57] them: Okay, so
+[14:10:02] them: Yes, so Travis and Raffel, maybe you have something to add.
+[14:10:07] you : Just as a follow-up question, I want to make sure that I need to Alicia it
+[14:10:11] you : Is it clear? Do we do you do you do you have an understood?
+[14:10:15] you : Can we commit to completing this in two weeks?
+[14:10:27] them: Maybe the question to this answer will come after the study that you will make on the code.
+[14:10:36] you : Good. So and that means if we can't say yes or no to that, then we still need to refine. So that's how I'm measuring. The completion of this call is a yes or no.
+[14:10:37] them: Hmm.
+[14:10:38] them: Okay.
+[14:10:44] you : Okay, so where is the ambiguity now that we need to address?
+[14:10:47] them: Um,
+[14:11:07] them: For me, the ambiguity that we need to address is the technical level of understanding, if I can think like that. So just as Alicia for now, doesn't have the access to the code, obviously it's a really difficult for it to assess if it will be feasible or not.
+[14:11:27] them: So for me the next step is to make sure that any and LHG have access to all the technical documentation and code. And then they will be able to go through the code and through the user story and based on that we will
+[14:11:39] them: have all the questions that should be answered before we can say, okay, we have all the information necessary to go. And so the final point that you were mentioning.
+[14:11:50] them: Okay, yeah, that sounds right to me.
+[14:11:58] them: Maybe as the next step we can leave another meeting.
+[14:12:02] them: Yes, we can do that.
+[14:12:12] them: If so I think Alisa we will have access to the GitHub today any you already have access to the GitHub I'll do that yeah oh
+[14:12:19] them: because I haven't received any emails until now. So until the end of the day, I will let you know.
+[14:12:31] them: Yes, sure. And I will ask again Alex to make sure he will add you to the GitHub. And so based on that,
+[14:12:39] them: How much time do you need to go through the code and to the user story so that we'll be able to make the new meeting?
+[14:12:56] them: I have one question before. Toma Travis, is Alicia expected to also be involved in the estimation even if she's not going to proactively work in Quito so much as any?
+[14:13:02] them: Okay.
+[14:13:06] them: Yeah, yeah, it's good.
+[14:13:15] you : I value her opinion. So yes, we're a small team. So if we had 12 people, then I would say, well, it's not relevant, but I would say that I value the estimation regardless if she's working on it. And two, I don't want to create a single point of family.
+[14:13:16] you : Failure.
+[14:13:21] you : So cross-pollinating information right now is the best strategy.
+[14:13:36] them: Perfect, yeah, so I think it's a good idea and Alicia also it will be interesting because it will be also a good exercise for future projects.
+[14:13:40] them: Roger Thetz.
+[14:13:48] them: Okay, so when should we plan the next meeting?
+[14:13:56] them: Maybe on Wednesday will be enough for you.
+[14:13:59] you : So typically the pattern is we should do one grooming session every sprint.
+[14:14:01] them: Mm-hmm.
+[14:14:05] you : which for us is every two weeks from a developer sprint perspective.
+[14:14:13] you : And then what we do is we do stand-ups to be accountable to the decisions that we've made in the grooming session.
+[14:14:14] them: Mm-hmm.
+[14:14:15] you : So.
+[14:14:18] you : The question is,
+[14:14:27] you : Are we satisfied with the conversation so far? We've identified the scope of work. I feel like we should still get a measurement on...
+[14:14:40] you : our ability to commit to each story because each in theory each story constitutes as as a total amount of work needed to do the project in two weeks. So we don't have time to jump from meeting to meeting.
+[14:14:41] you : Um,
+[14:14:42] them: Thank you.
+[14:14:53] you : Unless you disagree. So if you say that, okay, we're you know, we have a scope defined. We have problems and solutions and now we got to get off the call and go execute then I'm all for that.
+[14:15:13] them: Maybe, Tomah, what we can do to not steal time from Travis is to have a call all the four of us maybe tomorrow at the end of the day or Wednesday. We try to come up with a first estimation and then get back to Travis and then we can see.
+[14:15:28] them: This as a, let's say, first trial of the method and then we retain what you suggest as the frequency of the meetings, which will be one long meeting every two weeks and shorter once every day.
+[14:15:45] you : Okay, good. So we can do that. We can adjourn. We can accept this and then tomorrow we can execute and then iterate. But I just don't want to I want to avoid a situation where we jump from meeting to meeting and we're not executing on the on the project
+[14:15:49] them: Okay, understood. Yes, okay, we can go like that. Okay.
+[14:15:51] you : Have I'm Lucia. Yeah, better. Good.
+[14:16:09] them: And I totally agree with you because the meeting's purpose is to align and to give results. So how I see this working guys is, first of all, getting access to the code base trying to...
+[14:16:12] them: use the tool locally.
+[14:16:32] them: and playing games, like basically test the tool locally to understand the codebase. And the next will be measuring the opportunities that you have built here in Ocean. Understanding each opportunity scope.
+[14:16:52] them: and estimating it. So what we can do is beside getting accesses, we can divide those opportunities. So half of them, any can have a look, and the rest I can have a look and give you some estimations, or at least...
+[14:17:11] them: give you an idea of how much of the codebase is affected based on the changes and the opportunities we are talking to. Also, another question that I've had here is regarding the infrastructure, do we have a team about it?
+[14:17:31] them: I mean a DevOps team? Yeah, a DevOps team. No, we don't have a DevOps team. So for now the DevOps operation relies on Alex, so the CTO and the development team.
+[14:17:52] them: Okay, because I noticed that we already have ARGO, Kubernetes, so we already have some pipelines set-it-ups. And if one of the features that you are proposing here needs further work in the infrastructure site, we need to...
+[14:18:11] them: allocate some time on that as well. So the only reason is this, if we have other people on that side or not. But yeah, for sure, we can have a look at it. Yes, okay. Yes, so we. Any, what's your thoughts on this? But in my opinion, let's collaborate together, try to maybe understand.
+[14:18:18] them: extend the feature scope and then come with a report so guys can view.
+[14:18:38] them: Yeah, I totally agree with that. So we can work to this unsyncrasely, actually. We can just look at the stories. We don't have to get in the meeting to do that. And creator maybe report an estimation between us and Cia. You can come up with an answer and everything.
+[14:18:40] them: But with, yeah.
+[14:18:49] them: I will just add an honor to the user story so that you will be able to stay who is working on which user story.
+[14:18:58] them: I mean, can you share with us if you have a preferred way we can give you reports or details for each of the...
+[14:19:01] them: Points.
+[14:19:04] them: features so if you have any preferred way
+[14:19:10] them: to share the information. If not, we can still use a notion. It's not a...
+[14:19:18] them: Yes, I think we can do it in a notion. I think it would be great if all the information stays in notions.
+[14:19:24] them: Okay, perfect. I think we have a plan.
+[14:19:30] you : Okay, so this sounds good. Thomas, am I invited on the meetings for tomorrow?
+[14:19:35] them: Yes, I will send the invitation with her, yes.
+[14:19:41] you : Okay, sounds good. Oh, actually, I do have a stand-up. Is this for 130 my time? 145?
+[14:19:54] them: Maybe we will concept the standard for tomorrow and do the meeting at the end of the day tomorrow or Wednesday if you prefer. So let me get you know.
+[14:20:06] you : Yeah, yeah, that sounds good. I think the more check-ins, the better because of for two reasons. We're a new team, and we have a high expectation for delivery. So I want to minimize the flailing and the wind as much as possible.
+[14:20:17] them: Okay, so I will, so we cancel the stand-up and we will do the meeting at the other day tomorrow. It's okay.
+[14:20:19] you : That's fine enough me as long as that happens
+[14:20:35] them: Okay, perfect. Okay, so let's stop this meeting here. Thank you very much for all your input. It's a great start to work as a team together, so I think it would be great and I will send the meeting for tomorrow.
+[14:20:44] them: In the meantime, if you have any problem with access, let me know and I will do my best to grant you all the access you need.
+[14:20:47] them: Thank you.
+[14:20:49] you : Sounds good. Thank you, everybody.
+[14:20:51] them: Thank you, guys. Okay, thank you. Bye-bye. Have a good day.
+[14:20:53] them: Thank you.
+[14:21:53] you : Is there anything in Orthodox law or practice?
+[14:21:56] you : that says that
+[14:22:00] you : One spouse is physically abusive.
+[14:22:05] you : then the victim of that violence.
+[14:22:10] you : cannot leave the house unannounced.
+[14:22:11] you : In other words,
+[14:22:13] you : I should have to stay at home and...
+[14:22:34] you : Okay, so can you say with confidence at the same time that
+[14:22:36] you : it would be understandable.
+[14:22:40] you : or even
+[14:22:41] you : a part of
+[14:22:47] you : I should leave the house.
+[14:22:52] you : a good measure of intervention because the alternative
+[14:22:54] you : are two things. Alternative is to X.
+[14:22:56] you : accept the violence.
+[14:22:59] you : and do nothing or except.
+[14:23:05] you : So clearly,
+[14:23:07] you : me leaving the house
+[14:23:08] them: Thank you.
+[14:23:10] you : was a good choice and
+[14:23:53] you : Sure. No, no, no, no. Keep it.
+[14:24:00] you : What I'm saying is, I think, religiously speaking...
+[14:24:06] you : I did the correct thing and actually I was gone for several days.
+[14:24:09] you : for the reason that
+[14:24:11] you : I needed time.
+[14:24:13] you : to calm down, which took time.
+[14:24:48] you : and it took me several days to figure out what I should do next.
+[14:24:49] you : And
+[14:24:53] you : I did end up calling her.
+[14:24:55] you : After two days.
+[14:25:01] you : And then she said come back home and that was the end of it because she had already been in the airport
+[14:51:28] them: Thank you.
+[14:57:55] them: Thank you.
+[15:01:05] them: Thank you.
+[15:04:38] them: 3.
+[15:09:49] them: Thank you.
+[16:00:41] you : Thank you.
+[16:09:51] them: Thank you.
+[16:24:29] them: Thank you.
+[16:27:36] them: Thank you.
+[16:30:02] you : Mm-hmm.
+[16:31:26] them: Thank you.
+[16:32:44] them: Thank you. Thank you.
+[16:34:34] you : Hello?
+[16:34:36] them: We were just talking about you.
+[16:34:37] you : I can tell.
+[16:34:39] them: Oh.
+[16:34:42] them: Yeah, we were
+[16:34:49] them: wondering about Kletus roadmap for the B2B. Peace.
+[16:34:51] them: You know.
+[16:34:53] you : I'm working on it right now.
+[16:34:57] them: How all things are going on your own?
+[16:34:59] you : I'm busy to say to the least.
+[16:35:01] them: Thank you.
+[16:35:06] you : Yeah, no, it's good. I would say natural and healthy for where we are.
+[16:35:16] you : My it's it's always noisy in the beginning of everything like in beginning of projects and hiring new people the first batch of hires were bringing in board
+[16:35:21] you : So that noise is somewhat predictable. I am working on a...
+[16:35:32] you : A comprehensive technology strategy now. Just your leading question for all of our clients and applications. So basically a totality of everything that we've talked about.
+[16:35:35] you : And I was preparing to show that on Wednesday's call.
+[16:35:37] them: Fantastic.
+[16:35:39] them: Um,
+[16:35:45] them: So let me focus on beta.

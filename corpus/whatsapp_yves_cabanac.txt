@@ -1,0 +1,75 @@
+1) [2026-07-16T15:02:00] Yves Cabanac: Invitation to join my WhatsApp group
+2) [2026-07-20T10:49:00] Travis Dayton: Good morning, François asks to onboard me for a client call tomorrow with ImVivo, I am not opposed. However, I’m not clear on the nature of our working arrangement and agreements.
+3) [2026-07-20T11:13:00] Yves Cabanac: Understand. Things are going fast...
+4) [2026-07-20T11:14:00] Yves Cabanac: I propose we have a call together on Friday
+5) [2026-07-20T11:14:00] Yves Cabanac: He wants to see how you look to some of our client calls (see that as a test)
+6) [2026-07-20T11:15:00] Yves Cabanac: Then, if we agree on collaborating together and you feel confortable. Let's talk about the conditions
+7) [2026-07-20T11:15:00] Yves Cabanac: after you have done a tour of our associate and see the kind of funnel we have
+8) [2026-07-20T11:18:00] Travis Dayton: Understood. I can do that. I’ll get back to him now
+9) [2026-07-20T11:18:00] Yves Cabanac: And I asked them to ask fast...
+10) [2026-07-20T11:18:00] Yves Cabanac: I loved your profile. I said, I want to see how we build a collaboration story for that guy....
+11) [2026-07-20T11:19:00] Travis Dayton: Got it
+12) [2026-07-22T19:29:00] Travis Dayton: Hi, we have a call tomorrow I look forward to having. I hope Invivo works out in our favour.
+13) [2026-07-23T10:06:00] Yves Cabanac: At what time ?
+14) [2026-07-23T10:07:00] Yves Cabanac: yes, will be good to talk
+15) [2026-07-23T10:07:00] Travis Dayton: i have it for 1, but we can do it sooner if youd like
+16) [2026-07-23T10:07:00] Yves Cabanac: Can't see it...
+17) [2026-07-23T10:11:00] Yves Cabanac: 1pm is perfect
+18) [2026-07-23T10:12:00] Yves Cabanac: Seems I got a sync issue on my calendar then
+19) [2026-07-23T10:14:00] Travis Dayton: its okay it happens to me some times.
+20) [2026-07-23T10:16:00] Yves Cabanac: I can't find it
+21) [2026-07-23T10:16:00] Yves Cabanac: Do you mind sending me back the meeting reqquest with the google meet on yves@bartholdi-advisory.com
+22) [2026-07-23T10:19:00] Travis Dayton: Sent it just now.
+23) [2026-07-23T10:22:00] Yves Cabanac: done
+24) [2026-07-23T12:58:00] Yves Cabanac: https://meet.google.com/zso-snhz-ywu
+25) [2026-07-24T19:24:00] Travis Dayton: Might have a client for us. Dentistry in Barcelona.
+26) [2026-07-25T13:13:00] Yves Cabanac: Sorry, was away yesterday
+27) [2026-07-25T13:13:00] Yves Cabanac: That will be great.
+28) [2026-07-27T09:54:00] Travis Dayton: Good morning, I’m reviewing the lead list, and it looks good. Question is - what is the valuation method? Usually I’d say 10% of value as the price
+29) [2026-07-27T09:58:00] Yves Cabanac: We are uploading the funnel in Zoho which is our CRM. We use classic method for funnel accuracy and forecast. 10 to 15% of top funnel conversion, 30 to 40% on mid-funnel, 90% on bottom funnel. As soon as the spanish funnel is in zoho with the rest of our funnel, I will share the full picture.
+30) [2026-07-27T10:05:00] Travis Dayton: I reached out Rainer, waiting for confirmation. I’d like to reach an agreement today if possible.
+31) [2026-07-27T10:37:00] Travis Dayton: Are we doing mockups on these yet:
+
+
+
+  1. #8 Marta Vidal. Dashboard. She asked for one.         
+
+  2. #2 Alejandro Juliá. Property prices by street.        
+
+  3. #6 Jaume Xicola. Supplier prices across markets.      
+
+  4. #4 Bernardo García-Manzano. Parts, prices, end of     
+
+  life.                                                    
+
+  5. #13 Jérémie Moritz. Ask a question, get a chart.      
+
+  6. #19 Jürgen Leijdekker. Funnel bottleneck alerts.      
+
+  7. #15 Marc Serin. Forecast per client, per SKU.
+32) [2026-07-27T11:00:00] Yves Cabanac: I have a call with the BD today at 12:45. Will ask where they are on each of them
+33) [2026-07-27T14:16:00] Travis Dayton: Call confirmed with Rainer today at 5PM.
+34) [2026-07-27T14:22:00] Yves Cabanac: Good !
+35) [2026-07-27T14:22:00] Travis Dayton: would you be against a call to cover the proposal?
+36) [2026-07-27T14:25:00] Yves Cabanac: Nope, just need the full leadership to have met you and collect their input. Then, let’s have a call tomorrow afternoon after you met Rainer.
+37) [2026-07-27T14:25:00] Travis Dayton: Perfect
+38) [2026-07-27T17:55:00] Travis Dayton: Call concluded. I expect I passed ;)
+39) [2026-07-27T20:02:00] Yves Cabanac: Let me ask
+40) [2026-07-28T11:32:00] Travis Dayton: Had a good call with Cyrille.
+41) [2026-07-28T12:24:00] Yves Cabanac: yep, he just told me. We have a meeting tomorrow for debrief and validate our proposals. I think those meetins are also for you to evaluate the kind of people we have in our leadership team. What are your thoughts on that front ?
+42) [2026-07-28T12:29:00] Travis Dayton: Sounds good. My initial thoughts are that we have the right people, and that’s the most important and hardest part.
+43) [2026-07-28T12:49:00] Travis Dayton: Furthermore, we all have the same mind, taken from different aspects that allow is to work in concert. Having served the leadership in my past, I know it’s uncommon that we all agree on what we are doing. The gap is real, Ai theory and practice is everywhere, my experience under pressure and and as architect absolutely fits. I wouldn’t be passionate about problems which I am ignorant of.
+44) [2026-07-28T13:43:00] Yves Cabanac: Do you mind sending me a full bio ?
+45) [2026-07-28T13:45:00] Travis Dayton: I will today.
+46) [2026-07-28T13:46:00] Yves Cabanac: Thks
+47) [2026-07-28T15:41:00] Travis Dayton: How would you like the bio? Shiny PDF or just a description in chat?
+48) [2026-07-28T15:52:00] Yves Cabanac: Shiny PDF
+49) [2026-07-28T15:52:00] Travis Dayton: Thought so.
+50) [2026-08-06T10:03:00] Yves Cabanac: Travis, you need to meet Redjon today or tomorrow
+51) [2026-08-06T10:04:00] Yves Cabanac: As he will start his work on mailflair
+52) [2026-08-06T10:04:00] Yves Cabanac: We said no to the india proposal. I have push for Bartholdi Tech to be the supplier instead
+53) [2026-08-06T10:05:00] Yves Cabanac: So, Qytos will now be a customer (internal group one) of Bartholdi Tech
+54) [2026-08-06T10:07:00] Yves Cabanac: So, now the challenge : Deliver PFG and Mailflair B2B roadmap with a pool of ressources based out of Tirana and with your support Travis
+55) [2026-08-06T10:10:00] Yves Cabanac: It's super critical that Alex, our CTO for Qytos get confidence in the collaboration with you, Travis.
+56) [2026-08-06T10:10:00] Yves Cabanac: Thomas will make the bridge
+57) [2026-08-06T10:10:00] Yves Cabanac: as the Product Leader

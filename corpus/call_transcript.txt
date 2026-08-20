@@ -1,0 +1,120 @@
+[13:16:45] them: a proposal for beta tools. I think you heard about them.
+[13:16:57] them: Basically, the idea would be to send a first draft of the proposal this Friday.
+[13:17:13] them: Yesterday we met a potential technical partner that is in the ecosystem of if.
+[13:17:31] them: whose name is new now and basically if so far he has been contacting with different providers so dev ID or Euse new now but
+[13:17:34] them: Some freelancers as well.
+[13:17:45] them: to explore the options and to also help us price what we can deliver to final clients.
+[13:17:54] them: What did you get some context of what's needed for beta tools for this first stage of the project?
+[13:17:57] you : Yeah.
+[13:18:04] you : I guess a quick summary would be that you have a set of sales agents. We want to provide...
+[13:18:12] you : We're going to capture some data that that's happening at the local client, but we also want to be able to free up.
+[13:18:18] you : couple of hours per day through integrating voice to text to
+[13:18:22] you : some automation behind that as a result of those texts.
+[13:18:27] you : things like notes and action items and purchases and such. That's the summary.
+[13:18:42] them: Exactly, yeah, you got it right. So basically, I'm having another meeting with if later on today.
+[13:18:56] them: format that's a proposal that we are sending on Friday. If asked for a quote for the development of such a tool from New Now.
+[13:19:02] them: and he wanted to know whether we could also estimate
+[13:19:08] them: the cost if we deal with it in-house.
+[13:19:17] them: Knowing that he already did a book, I don't know if he showed you. Thank you.
+[13:19:25] them: and basically the tool that we should deliver could be delivered.
+[13:19:30] them: as a product for them or as a subscription.
+[13:19:35] them: and in any case probably they wouldn't hold the IP.
+[13:19:40] you : Sure.
+[13:19:42] you : Let, let, the...
+[13:19:46] them: As always, I know that you don't have a lot of parameters to be able to estimate.
+[13:19:47] you : Let me clarify something.
+[13:19:56] you : Just because they hold the IP, that doesn't mean it undercuts the subscription model.
+[13:19:57] them: Yeah, yeah, yeah.
+[13:19:58] you : Because
+[13:20:01] you : They need a...
+[13:20:04] you : long-term support on the product.
+[13:20:06] them: Yeah.
+[13:20:06] you : So they can own it.
+[13:20:26] you : In the same way you own your house, right? Like, you own your house, but you don't really own your, you can't burn it down today and build a new one, right? Like, to what degree do you own your house, really? Right. So it's the same thing. They will own the product, but there needs to be an ongoing, reoccurring cost. Whether we call that a maintenance cost.
+[13:20:32] you : contract, whether we call that a hosting cost, whether we, whatever, it's still reoccurring.
+[13:20:34] them: Yeah, yeah, yeah. You're right.
+[13:20:36] you : Now,
+[13:20:43] you : Let me ask some questions. What's the vision here? Is this going to run natively on a phone?
+[13:20:50] them: I think that let me send you.
+[13:20:52] them: the detailed
+[13:20:58] them: requirements that if sent me.
+[13:21:02] them: Which is a long time.
+[13:21:07] them: 18 pages documentary in my opinion.
+[13:21:18] them: is not super right in some aspects, but it gives an idea. Let me send it to you quickly.
+[13:21:32] them: In that document, what I saw reading is that it could be a web app. Not necessarily...
+[13:21:36] them: App, phone app, uh...
+[13:21:40] you : So it can be a web app.
+[13:21:42] them: And again, yeah.
+[13:21:44] you : I mean, okay, we can make a web app.
+[13:21:52] you : Realistically, you could probably do a POC.
+[13:21:54] you : showing
+[13:21:58] you : login like a web app exists you can log into it
+[13:22:03] you : You can make voice notes, like hit a button, start recording.
+[13:22:07] you : generate a summary.
+[13:22:09] you : easily and
+[13:22:13] you : So we can tell the AI to...
+[13:22:26] you : highlight certain things, right? So I have to read the requirements, but like, like highlight customer name, highlight customer needs, highlight customer tooling needs, right? Highlight pain points, like, like we can prompt it to do that.
+[13:22:32] you : That, I would say, shouldn't cost us.
+[13:22:35] you : hardly anything because I
+[13:22:45] you : I or we like we can all do that. I think it'll take us like a day or two just to stand up something proving functionality right.
+[13:22:47] you : That for what I described
+[13:22:50] you : Two days like
+[13:22:53] you : Mm-hmm.
+[13:23:01] you : Okay, like what?
+[13:23:04] them: So that's a good starting layer for you to know there are some minimum requirements that should be part of the first deliverable that are added on.
+[13:23:08] you : Okay, that's why I'm hesitant. Like okay, like ultra-basic, no problem, but like depending on how complex it is, okay
+[13:23:24] them: Exactly. So I so what's for sure needed on top of that is first some kind of routing tool that suggests the order of the visits.
+[13:23:37] them: Okay, so there is a bit of logistical algorithm to schedule the visits and put it on the map. So that's one thing.
+[13:23:38] them: Uh,
+[13:23:43] them: if mentioned
+[13:23:51] them: He would like also to include pre-meeting briefings.
+[13:23:55] them: out loud probably
+[13:24:12] them: So read out briefings in which the commercial would get some suggestions of what to propose or some context background of what happened last time with this client, etc.
+[13:24:14] them: So that's another add-on.
+[13:24:22] them: There are others, but that are not, I think, not needed 100% in this first version.
+[13:24:23] you : Okay.
+[13:24:25] you : Um,
+[13:24:28] them: me check my notes as well
+[13:24:30] you : So let's see, I got product structure.
+[13:24:39] you : Create three separate product lines and platform, right? So we have a rep daily loop sales management cockpit inbound capture
+[13:24:48] them: The cockpit is something we would like to do but later on it's not included in this first version.
+[13:24:52] you : Okay, can we scope out what is required in the first version?
+[13:24:53] them: Yeah, yeah.
+[13:24:54] you : And could...
+[13:24:56] you : Could you?
+[13:25:03] you : make a clone of the document, highlight the ones that are required. And then what I can do, I can take that and I can generate.
+[13:25:16] them: Yeah.
+[13:25:19] you : a closer model on what it would take to implement it because right right now what I put it through cloud it'll just like here are all the requirements boom boom but if you over delivered that's a problem so I want to build I just want to scope out what's required
+[13:25:32] you : Yeah.
+[13:25:39] them: Yeah, so to do that, I would need to re-take, like to re-look at the notes from my last two days. So I cannot wait during the meeting, but I can send you that after. But all in all is basically...
+[13:25:58] them: So if you look at the document there are three main functionalities. In the first version we would focus on what it's in the document called Rep Daily Loop. So basically the map routing, the visit
+[13:26:00] them: preparation
+[13:26:03] them: basically the tool
+[13:26:05] them: for the commercial.
+[13:26:12] them: The cockpit is an add-on we will not include in this first version.
+[13:26:20] them: and the inbound capture of calls is also an add-on. We will not include in this first version.
+[13:26:25] them: But I can give you more detail in a written document.
+[13:26:27] you : Sure, let's do that.
+[13:26:37] you : What is the real expectation that the POC should show? Are we really just doing like a user interface mock-up to show what it looks like? Or...
+[13:26:42] them: So that's what Eve already did.
+[13:26:43] you : Mm-hmm.
+[13:26:46] them: So he already worked on something.
+[13:26:52] them: that shows how would it look like, interface, etc.
+[13:27:04] them: What we will include in the proposal this Friday is a usable functional product. Even if it's quite simple, it needs to be functional.
+[13:27:06] you : I got Eve calling me really quick.
+[13:27:09] them: Yeah, you get it, get it, for sure.
+[13:27:12] them: Thank you.
+[13:27:13] you : Hello.
+[13:27:15] you : I'm good.
+[13:27:26] you : No, no debt yet to break even here.
+[13:27:53] you : Um, not political background, if that's what you're asking for. Um, I structurally, yes.
+[13:27:55] you : but go ahead
+[13:28:07] you : Okay, I don't know what direction you're taking it. Like I don't know if there's some kind of internal politics that we should be aware of which happens
+[13:28:42] you : Yeah, we can do that.
+[13:28:45] you : No, no, no, no, no. Yeah, just a few minutes.
+[13:28:55] them: So come.
+[13:29:03] them: Yeah, sure, sure, sure.
+[13:29:05] you : I'm being hijacked, Raphael. I apologize. I know this is an important call to have. Could I ping you when I'm done? It's a complete hijacking. Sorry.
+[13:29:07] them: No problem. No problem. Yeah.
+[13:29:11] you : Okay, yeah, we will resume this call for sure. Sorry.
+[13:29:13] them: No problem. See you later.
