@@ -8,6 +8,11 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# The artifact database tools need pyarrow, lancedb and pylance. They live in a
+# venv rather than in the repo because they are analysis, not product: nothing
+# the container ships imports them.
+BETA_PY="${BETA_PY:-/home/deathstar/.venvs/beta/bin/python}"
+
 fail=0
 run() {
   local name="$1"; shift
@@ -17,6 +22,7 @@ run() {
 }
 
 run "requirement gate"        npx tsx requirements-graph/src/index.ts
+run "graph readme figures"    "$BETA_PY" tools/refresh_graph_readme.py --check
 run "corpus figures"          npx tsx validation/corpus.test.ts
 run "identity"               npx tsx validation/auth.test.ts
 run "use cases end to end"    npx tsx validation/routes.test.ts
@@ -37,6 +43,19 @@ if [ -n "${LEDGER_TEST_URL:-}" ]; then
 else
   echo "── ledger and isolation"
   echo "   SKIPPED, set LEDGER_TEST_URL to run. Persistence was not verified."
+  fail=1
+fi
+
+# The artifact database. These need pyarrow and lancedb, so they run only when
+# the venv that has them is there, and they say so rather than passing quietly.
+if [ -x "$BETA_PY" ]; then
+  run "artifact grounding"    "$BETA_PY" tools/artifacts_parquet.py
+  run "conflict register"     "$BETA_PY" tools/deltas.py
+  run "citation anchors"      "$BETA_PY" tools/citation_anchors.py --check
+  run "artifact completeness" "$BETA_PY" tools/artifact_inventory.py
+else
+  echo "── artifact database"
+  echo "   SKIPPED, no interpreter at $BETA_PY. Completeness was not verified."
   fail=1
 fi
 

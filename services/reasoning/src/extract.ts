@@ -46,6 +46,25 @@ export const reasoningUrl = (): string | undefined =>
 const MODEL = () => process.env["REASONING_MODEL"]?.trim() || "qwen3-30b";
 
 /**
+ * Whether to let the model think out loud before answering.
+ *
+ * Off by default, and measured rather than assumed. The resident model this
+ * deployment runs is a thinking model: left to reason it spent the whole token
+ * budget inside its own monologue and returned a null content with a finish
+ * reason of length, so every debrief failed with "no usable JSON" and the cause
+ * was invisible from the message. Raising the budget to 4000 fixed the parse and
+ * took 39.5 seconds for a one sentence dictation, against 4.7 seconds with
+ * thinking off, and the thought out answer was the worse of the two: it left the
+ * opportunity stage empty where the direct answer filled it.
+ *
+ * Extraction is a transcription task with a fixed schema, not a problem to
+ * solve. R38 puts a budget on the round trip and a representative standing at a
+ * van does not have forty seconds. Set REASONING_THINKING=1 to turn it back on
+ * for a model that needs it.
+ */
+const THINKING = () => process.env["REASONING_THINKING"]?.trim() === "1";
+
+/**
  * The contract the model must answer in.
  *
  * The field order is the ProClient order and is not negotiable, S6.2.1. Saying
@@ -117,6 +136,9 @@ export async function extractNoteByReasoning(
       // two different notes: R2.4's reasoning applies to extraction too.
       temperature: 0,
       max_tokens: 900,
+      // vLLM and the Qwen chat template read this. A server that does not know
+      // the field ignores it, and a model that never thinks is unaffected.
+      chat_template_kwargs: { enable_thinking: THINKING() },
       messages: [
         { role: "system", content: SYSTEM },
         { role: "user", content: transcript.trim() },
@@ -125,10 +147,21 @@ export async function extractNoteByReasoning(
   });
   if (!res.ok) throw new Error(`le moteur de raisonnement a repondu ${res.status}`);
 
-  const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const raw = body.choices?.[0]?.message?.content ?? "";
+  const body = (await res.json()) as {
+    choices?: { finish_reason?: string; message?: { content?: string | null } }[];
+  };
+  const choice = body.choices?.[0];
+  const raw = choice?.message?.content ?? "";
   const parsed = parseJsonObject(raw);
-  if (!parsed) throw new Error("le moteur de raisonnement n'a pas renvoye de JSON exploitable");
+  if (!parsed) {
+    // Say which of the two failures happened. A truncated answer and a
+    // malformed one need different fixes, and "no usable JSON" hid a token
+    // budget problem behind what read like a bad model.
+    const why = choice?.finish_reason === "length"
+      ? `le moteur a ete coupe a ${900} jetons sans repondre`
+      : "le moteur de raisonnement n'a pas renvoye de JSON exploitable";
+    throw new Error(why);
+  }
 
   const note = assembleNote(parsed, ctx);
   const filledByModel = NOTE_FIELD_ORDER.filter((f) => {

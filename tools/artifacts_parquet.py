@@ -499,6 +499,43 @@ TIGHT_BETA = re.compile(
     r"mathias\s*haudebert|la\s*ciotat|beta[_-]?copilot", re.I)
 
 
+STATUS_REPORTS = CTO / "status-reports"
+
+
+def add_status_reports() -> None:
+    """The portfolio status reports, which are generated on a date stamped run.
+
+    A new one appeared while this was being built and the completeness gate
+    caught it, which is the gate earning its place. They are globbed rather than
+    listed so tomorrow's run does not have to be added by hand.
+
+    Only the pages that mention this engagement are kept. The ALL bundle carries
+    seventeen projects and sixteen of them are not Beta, so ingesting it whole
+    would fill a database about Beta with everything that is not.
+    """
+    if not STATUS_REPORTS.exists():
+        return
+    for path in sorted(STATUS_REPORTS.glob("*/*.pdf")):
+        digest = sha256_bytes(path.read_bytes())
+        text = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", str(path), "-"],
+                              capture_output=True).stdout.decode("utf-8", "replace")
+        dated = path.parent.name
+        kept = 0
+        for n, page in enumerate(text.split("\f"), start=1):
+            if not page.strip() or not TIGHT_BETA.search(page):
+                continue
+            kept += 1
+            add(unit_id=f"STATUS:{dated}/{path.name}#p{n}", kind="status_report",
+                source_key="DOC", artifact_title=path.name, artifact_path=str(path),
+                artifact_sha256=digest, artifact_type="pdf", authority_rank=6,
+                locator=f"page {n}", title=f"{path.stem}, {dated}", text=page.strip(),
+                lang="en", occurred_at=dated, verdict="generated status report",
+                grounded=True, grounding_method="verbatim_span",
+                grounding_detail=f"page {n} of the status report run of {dated}")
+        if kept == 0:
+            continue
+
+
 def add_attachments() -> None:
     """Mail attachments that are about this engagement, and only those.
 
@@ -654,6 +691,7 @@ def build() -> pa.Table:
     add_data_files()
     add_communications()
     add_attachments()
+    add_status_reports()
     add_conflicts()
 
     schema = pa.schema([
