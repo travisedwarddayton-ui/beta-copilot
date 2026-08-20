@@ -1,0 +1,35 @@
+{
+  "swept_at": "2026-08-20",
+  "account": "travisedwarddayton@gmail.com",
+  "why_this_file_exists": "The file sweep reads this machine and the lakehouse. Google Drive is neither, and the V9 FINAL proposal was found there and nowhere else, so a completeness check that stops at the disk is not complete. The Drive API is reachable from an interactive session and not from a script, so this record is written by hand after running the queries below, and tools/artifact_inventory.py reads it as evidence with a date on it rather than pretending the sweep is automatic.",
+  "queries_run": [
+    "fullText contains 'Beta France' or fullText contains 'ProClient' or title contains 'Beta'",
+    "fullText contains 'ProClient' or fullText contains 'Gruppo Beta' or fullText contains 'Haudebert' or fullText contains 'COFAQ' or fullText contains 'Utensili'",
+    "fullText contains 'Beta' and createdTime > '2026-06-01T00:00:00Z'",
+    "sharedWithMe = true",
+    "createdTime > '2026-07-01T00:00:00Z'"
+  ],
+  "beta_files": [
+    {
+      "file_id": "11VFDknWTnxsprxO2P_d-sGhMFIH7waXJ",
+      "title": "Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal_FINAL.pdf",
+      "bytes": 1564627,
+      "created_time": "2026-08-08T11:02:13.584Z",
+      "modified_time": "2026-08-08T11:02:13.584Z",
+      "beta": true,
+      "in_table_as": "P9F",
+      "corpus_file": "beta_deck_v9_final.txt",
+      "note": "Dated 7 August 2026 on its face, PROP BETA 2026 001 V9, valid thirty days from issue. Issuer line reads Bartholdi Labs | New Now."
+    }
+  ],
+  "checked_and_not_beta": {
+    "shared_with_me": "Nothing from the engagement. The shared set is schools, restaurants, course material and unrelated vendors, none of which matched any engagement term on content.",
+    "recent_own_files": "Files created since 1 July 2026 include Google Meet recordings and Gemini notes under folder 1h10JVaXc5lKT_M6x472pcA62t8VxawoC, drawio diagrams for Planet Fitness, a Turkey rent contract and personal audio. None matched Beta France, ProClient, Gruppo Beta, Haudebert, COFAQ or Utensili on content, and the engagement began on 30 July while those calls predate it.",
+    "broad_beta_term": "A deliberately loose search for the word Beta on anything created since 1 June 2026 returned the same single file, so nothing is hiding behind a vaguer phrasing."
+  },
+  "known_limits": [
+    "Drive full text search does not index every format, notably scanned PDFs without a text layer and the contents of video and audio files. A Beta document that exists only as an unsearchable scan would not appear here.",
+    "This covers one account. A Bartholdi or Letztec Workspace account, if one exists, is a different Drive and is not swept.",
+    "The V9 FINAL was read through the Drive API, which returns a rendering rather than the PDF bytes, so its corpus entry carries a Drive file id instead of a sha256 of bytes held locally."
+  ]
+}

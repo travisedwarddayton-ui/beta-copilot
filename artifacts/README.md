@@ -29,6 +29,19 @@ whose content has moved. `corpus/DECK_V2_TO_V9.json` holds the slide by slide
 mapping onto both V9 revisions, with a similarity score that separates a slide
 that moved from a slide that was rewritten.
 
+## Off this machine
+
+Google Drive is not the disk and not the lakehouse, and the V9 FINAL proposal was
+found there and nowhere else, so a completeness check that stops at the disk is
+not complete. The Drive API is reachable from an interactive session and not from
+a script, so `corpus/DRIVE_SWEEP.json` records the queries run, the date they
+were run, and what they returned. `tools/artifact_inventory.py` reads it, fails
+if a Drive file marked Beta is not in the table, and reports the record as stale
+after fourteen days. The known limits are written into the record rather than
+left to be discovered: Drive does not index scanned PDFs without a text layer or
+the contents of video and audio, and this is one account rather than a Workspace
+estate.
+
 ## The working sessions
 
 `tools/session_probe.py` answers a scoping question rather than ingesting

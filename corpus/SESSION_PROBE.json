@@ -1,6 +1,6 @@
 {
-  "chunks_examined": 879,
-  "session_mechanics": 377,
+  "chunks_examined": 929,
+  "session_mechanics": 401,
   "unmatched": [
     {
       "id": "ef38a3fa-37e6-439a-9b29-41be21839961:5480adfd-3f22-4ef9-b598-81113e17b370:1",
@@ -2209,6 +2209,110 @@
       "shingles": 26,
       "hits": 0,
       "excerpt": "[tool_use:Bash] {\"command\": \"OUT=/tmp/claude-1000/-home-deathstar/8a2676dd-0641-415c-a80d-f816171b7c14/scratchpad/ocr; grep -lEi \\\"beta[ _-]?(france|tools?|proposal|copilot)|proclient|cofaq|gruppo beta|haudebert|la ciotat|utensili|zamora|cabanac\\\" \\\"$OUT\\\"/*.txt | while read f; do echo \\\"=== $(basename $f)\\\"; grep -oEi \\\".{0,60}(beta|proclient|cofaq|zamora|cabanac).{0,60}\\\" \\\"$f\\\" | head -3; done\""
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:cde87f0e-3c12-4493-af0a-b8c2a30e8ff9:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 20,
+      "hits": 0,
+      "excerpt": "[tool_use:Bash] {\"command\": \"timeout 600 /mnt/projects/Deathstar-Lakehouse/.venv/bin/python - <<'PY' 2>&1 | tail -40\\nimport lancedb, pyarrow as pa\\ndb = lancedb.connect(\\\"/mnt/projects/Deathstar-Lakehouse/lance/Hivemind\\\")\\ntb = db.open_table(\\\"chat_messages\\\")\\nprint([f.name for f in tb.schema][:20])\\nterms = [\\\"beta france\\\",\\\"proclient\\\",\\\"cofaq\\\",\\\"beta tools\\\",\\\"beta utensili\\\",\\\"gruppo beta"
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:eaf88ed2-014a-4df7-a3c9-b7cacbf30219:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 20,
+      "hits": 0,
+      "excerpt": "[tool_use:Bash] {\"command\": \"/home/deathstar/.venvs/beta/bin/python - <<'PY'\\nimport lancedb, re\\nTIGHT = re.compile(r\\\"beta\\\\s*(france|utensili|tools?|proposal|copilot)|proclient|cofaq|gruppo\\\\s*beta|haudebert|la\\\\s*ciotat\\\", re.I)\\ndb = lancedb.connect(\\\"/mnt/projects/Deathstar-Lakehouse/lance/Bartholdi\\\")\\nfor tn, idc, cols in ((\\\"documents\\\",\\\"doc_id\\\",(\\\"title\\\",\\\"text\\\",\\\"notes\\\")),\\n (\\\"pro"
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:abe9b08c-f99a-4601-aedf-6de24ace75cf:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 20,
+      "hits": 0,
+      "excerpt": "[tool_use:Bash] {\"command\": \"timeout 900 /mnt/projects/Deathstar-Lakehouse/.venv/bin/python - <<'PY' 2>&1 | tail -25\\nimport lancedb\\nTARGETS = [(\\\"Apostles\\\",\\\"canon_patristic\\\"),(\\\"Cigar\\\",\\\"graph_cigar_edges\\\"),\\n (\\\"Cigar\\\",\\\"graph_cigar_knowledge_edges\\\"),(\\\"Hivemind\\\",\\\"chat_messages\\\")]\\nterms = [\\\"beta france\\\",\\\"proclient\\\",\\\"cofaq\\\",\\\"beta tools\\\",\\\"beta utensili\\\",\\\"gruppo beta\\\"]\\nfor "
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:6e1e536c-c8cc-4023-ae22-9df82529e2d3:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 20,
+      "hits": 0,
+      "excerpt": "[tool_use:Write] {\"file_path\": \"/home/deathstar/clients/beta-copilot/tools/session_probe.py\", \"content\": \"#!/usr/bin/env python3\\n\\\"\\\"\\\"Ask whether the working sessions hold Beta source material nothing else does.\\n\\nHivemind is cross session memory: every Claude session on this machine, user and\\nassistant turns, chunked. 879 of those chunks mention this engagement. They are\\nnot Beta's artifacts"
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:ee338fd5-6360-451d-8c9e-0b1b8ac8920e:1",
+      "role": "user",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 20,
+      "hits": 1,
+      "excerpt": "</td><td>In the locked ProClient field order shown on page four, 605 user chunk 0fab721d-eee9-4cfc-8a47-abd0996b61e3:299 1/27 shingles found [tool_result] Traceback (most recent call last): File \"<stdin>\", line 18, in <module> AssertionError: ('in the locked ProClient field order shown on page four', 0) /home/deathstar/clients/bartholdi-cto/Beta_Engineering_S user chunk 0fab721d-eee9-4cfc-8a47-abd"
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:79563029-1b47-472e-af53-3ee62583c015:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 21,
+      "hits": 0,
+      "excerpt": "[tool_use:Bash] {\"command\": \"/home/deathstar/.venvs/beta/bin/pip install -q duckdb 2>&1|tail -1; timeout 900 /home/deathstar/.venvs/beta/bin/python - <<'PY' 2>&1 | tail -30\\nimport lancedb, duckdb, re\\nTARGETS = [(\\\"Apostles\\\",\\\"canon_patristic\\\"),(\\\"Cigar\\\",\\\"graph_cigar_edges\\\"),\\n (\\\"Cigar\\\",\\\"graph_cigar_knowledge_edges\\\"),(\\\"Hivemind\\\",\\\"chat_messages\\\")]\\npat = \\\"%beta france%\\\"\\nfor tenant,"
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:783eb262-2f17-4124-8eb5-ec209d4b87a3:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 19,
+      "hits": 0,
+      "excerpt": "[tool_use:mcp__claude_ai_Google_Drive__search_files] {\"query\": \"fullText contains 'Beta France' or fullText contains 'ProClient' or title contains 'Beta'\", \"pageSize\": 20, \"excludeContentSnippets\": true}"
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:499f084d-18d9-4d51-99c3-a56938c7bd31:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 23,
+      "hits": 0,
+      "excerpt": "[tool_use:Bash] {\"command\": \"for phrase in \\\"Recorded workarounds\\\" \\\"ProClient write back maturity\\\" \\\"Leroy Merlin\\\" \\\"Black & Decker\\\" \\\"webhook token\\\" \\\"Francois Hoehl\\\" \\\"whitespace detection\\\"; do printf \\\"%-32s \\\" \\\"$phrase\\\"; c=$(grep -ric \\\"$phrase\\\" corpus/*.txt 2>/dev/null | awk -F: '{s+=$2} END{print s}'); echo \\\"corpus hits=$c\\\"; done\", \"description\": \"Check whether probe misses are "
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:fda4f34a-7e21-4304-9331-722173c9c65d:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 21,
+      "hits": 0,
+      "excerpt": "[tool_use:Bash] {\"command\": \"python3 - <<'PY'\\nimport pathlib\\np = pathlib.Path(\\\"tools/corpus_build.py\\\"); t = p.read_text()\\n\\nt = t.replace('''# Sources that live in the lakehouse rather than on a path.''',\\n'''# Sources that are not on this machine as bytes.\\n#\\n# The V9 FINAL proposal lives in the user's Google Drive and nowhere here. Its\\n# text was read through the Drive API, which returns "
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:fda4f34a-7e21-4304-9331-722173c9c65d:1",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 20,
+      "hits": 0,
+      "excerpt": "n(text.encode(\\\"utf-8\\\")),\\n \\\"extracted_by\\\": \\\"google drive read_file_content\\\",\\n \\\"text_sha256\\\": text_sha256(text),\\n \\\"text_chars\\\": len(text),\\n \\\"title\\\": spec[\\\"title\\\"],\\n \\\"authority\\\": spec[\\\"authority\\\"],\\n \\\"occurred_at\\\": spec[\\\"occurred_at\\\"],\\n \\\"note\\\": spec[\\\"note\\\"],\\n }\\n\\n manifest[\\\"missing\\\"] = missing''')\\np.write_text(t); print(\\\"P9F wired into the corpus\\\")\\n\\nq = pathli"
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:2dba4dcf-043e-4a38-bfb3-d107d185bf83:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 21,
+      "hits": 0,
+      "excerpt": "[tool_use:Bash] {\"command\": \"/home/deathstar/.venvs/beta/bin/python - <<'PY'\\nimport re, json, pyarrow.parquet as pq, difflib\\nrows = {r[\\\"unit_id\\\"]: r[\\\"text\\\"] or \\\"\\\" for r in pq.read_table(\\\"artifacts/beta_artifacts.parquet\\\", columns=[\\\"unit_id\\\",\\\"text\\\"]).to_pylist()}\\ndef norm(t): return re.sub(r\\\"\\\\s+\\\",\\\" \\\",t).strip()\\ndef body(t): # drop the confidential footer and the trailing page n"
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:f48e8867-b05c-4a81-93c5-f0cb49f28f10:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 21,
+      "hits": 0,
+      "excerpt": "[tool_use:Bash] {\"command\": \"timeout 900 /home/deathstar/.venvs/beta/bin/python - <<'PY' 2>&1 | tail -40\\nimport lancedb, pathlib, re\\nBETA = re.compile(r\\\"beta\\\\s*(france|utensili|tools?|proposal|copilot)|proclient|cofaq|gruppo\\\\s*beta|haudebert|la\\\\s*ciotat\\\", re.I)\\nroot = pathlib.Path(\\\"/mnt/projects/Deathstar-Lakehouse/lance\\\")\\nfor tenant_dir in sorted(root.iterdir()):\\n if not tenant_dir.is"
+    },
+    {
+      "id": "8a2676dd-0641-415c-a80d-f816171b7c14:c28252a9-4f02-49fd-8c84-d5eccdb2a6eb:0",
+      "role": "assistant",
+      "session_id": "8a2676dd-0641-415c-a80d-f816171b7c14",
+      "shingles": 22,
+      "hits": 0,
+      "excerpt": "[tool_use:Bash] {\"command\": \"timeout 600 bash -c 'find /mnt/projects -type f \\\\( -iname \\\"*beta*\\\" \\\\) \\\\( -iname \\\"*.pdf\\\" -o -iname \\\"*.docx\\\" -o -iname \\\"*.pptx\\\" -o -iname \\\"*.md\\\" -o -iname \\\"*.txt\\\" -o -iname \\\"*.json\\\" \\\\) 2>/dev/null | grep -v node_modules | grep -vi \\\"cache\\\\|\\\\.git/\\\" | head -20; echo \\\"--- grep content ---\\\"; grep -rli --include=\\\"*.md\\\" --include=\\\"*.txt\\\" \\\"beta franc"
     }
   ],
   "note": "Unmatched user turns are the ones worth reading: an assistant turn that matches nothing is our own prose, which is expected and is not a source. A user turn that matches nothing may be pasted material that exists nowhere else on this machine."

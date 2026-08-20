@@ -162,6 +162,33 @@ def main() -> int:
     print(f"media swept          {len(media)} images and recordings, "
           f"{len(media_beta)} Beta bearing")
 
+    # Google Drive is off this machine and the Drive API is not reachable from a
+    # script, so the sweep is run by hand in a session and recorded with a date.
+    # Treat the record as evidence that expires: a stale sweep is reported, not
+    # silently trusted, because the one Beta artifact found there so far was
+    # found nowhere else.
+    drive_record = REPO / "corpus" / "DRIVE_SWEEP.json"
+    drive_missing = []
+    if drive_record.exists():
+        drive = json.loads(drive_record.read_text("utf-8"))
+        swept = drive.get("swept_at", "")
+        beta_files = [f for f in drive.get("beta_files", []) if f.get("beta")]
+        held = {r["unit_id"].split("#")[0] for r in table}
+        for f in beta_files:
+            if f.get("in_table_as") not in held:
+                drive_missing.append(f)
+        age = ""
+        try:
+            from datetime import date
+            days = (date.today() - date.fromisoformat(swept)).days
+            age = f", {days} days old" + (" (STALE, re-run the queries)" if days > 14 else "")
+        except ValueError:
+            age = ", date unreadable"
+        print(f"drive sweep          {len(beta_files)} Beta files on record, swept {swept}{age}")
+    else:
+        print("drive sweep          NO RECORD. Google Drive has not been swept.")
+        drive_missing = [{"title": "the whole of Google Drive", "in_table_as": None}]
+
     found = candidates() + lakehouse_candidates() + media_beta
     missing = []
     aliases = []
@@ -201,7 +228,11 @@ def main() -> int:
         for c in sorted(missing, key=lambda c: (not c["by_content"], c["path"])):
             how = "content" if c["by_content"] else "name only"
             print(f"  [{how:10}] {c['path']}")
-    return 1 if strong_missing else 0
+    if drive_missing:
+        print("\nDRIVE FILES NOT IN THE PARQUET")
+        for f in drive_missing:
+            print(f"  {f.get('title')} -> expected as {f.get('in_table_as')}")
+    return 1 if strong_missing or drive_missing else 0
 
 
 if __name__ == "__main__":
