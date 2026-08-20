@@ -5,6 +5,14 @@ below was checked to be present verbatim in the row it cites, in
 `artifacts/beta_artifacts.parquet`. If a source changes and a quote stops
 matching, the tool fails rather than printing a stale finding.
 
+**One caveat governs every V9 entry.** The two V9 decks are on this machine,
+in Downloads, and nothing on this machine records them being sent to Beta:
+the mailbox holds no covering message and no attachment of either file. So
+"V9 governs" is a ruling about which revision is later, not a finding that
+the client has seen it. If V9 was never issued, D1 through D7 are internal
+drift rather than client facing commitments, which is a materially different
+problem and an easier one.
+
 **11 conflicts, 7 of them high severity.**
 
 ## D1. The framing fee moved
