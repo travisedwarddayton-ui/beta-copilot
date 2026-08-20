@@ -11,9 +11,37 @@ of every document we issued, the mailbox, and the attachments.
     python tools/media_sweep.py         # screenshots and voice memos, read once
     python tools/artifacts_parquet.py   # corpus + graph     -> this parquet
     python tools/deltas.py              # where two sources disagree -> DELTAS.md
+    python tools/citation_anchors.py    # pin each citation to the text it cites
     python tools/artifact_inventory.py  # the other direction: what is missing
+    python tools/session_probe.py       # does anything live only in a session?
 
-Run them in that order. The first three are idempotent, the last two are gates.
+Run them in that order. The extracts are idempotent; the last three are gates.
+
+## Citations are anchored to text, not to position
+
+`P6` means slide six, and a deck revision that inserts a slide makes it mean
+something else without breaking anything. That is not hypothetical: all sixteen
+cited slides carry different content at their own number in V9, and the offset
+runs from zero to seven, so no single correction repoints them.
+`tools/citation_anchors.py` records the sha256 of the text each of the 93 cited
+units resolved to, covering 676 citations, and `--check` reports any citation
+whose content has moved. `corpus/DECK_V2_TO_V9.json` holds the slide by slide
+mapping onto both V9 revisions, with a similarity score that separates a slide
+that moved from a slide that was rewritten.
+
+## The working sessions
+
+`tools/session_probe.py` answers a scoping question rather than ingesting
+anything. Hivemind holds every Claude session on this machine and 879 chunks of
+it mention this engagement, but those are our conversation about the artifacts
+rather than the artifacts, and a database of sources should not become a
+transcript of the people reading them. The probe checks that decision is safe:
+every Beta bearing chunk is shingled against the parquet, and anything matching
+nothing is printed. On the current run, 377 chunks are session mechanics, the
+rest resolve to material the table already holds or to our own earlier drafts,
+and 27 user turns needed reading by hand. None was client material. The one
+thing that would change this verdict is a pasted message that exists nowhere
+else, which is exactly how the W thread nearly went missing.
 
 ## Why it exists
 

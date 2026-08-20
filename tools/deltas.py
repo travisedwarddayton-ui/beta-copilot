@@ -107,9 +107,15 @@ CONFLICTS: list[dict] = [
         "right": ("P9I#slide6", "02. SCOPE"),
         "ruling": "Neither is wrong. The evidence key is a slide number, and V9 inserts slides "
                   "ahead of the ones the tree cites.",
-        "consequence": "123 nodes carry P keys resolved against V2. Against V9 the same content "
-                       "is one to six slides further down, so a citation checked by number "
-                       "silently points at the wrong slide the moment the deck is updated.",
+        "consequence": "Measured rather than asserted: all 16 cited slides carry different "
+                       "content at their own number in V9, so every P citation in the tree "
+                       "would resolve to the wrong slide. The offset is not constant, +0 to +7 "
+                       "in the internal revision and +0 to +5 in the New Now one, so no single "
+                       "correction repoints them. Six of the sixteen were rewritten rather than "
+                       "moved, the TERMS slide most of all at 0.14 similarity. "
+                       "corpus/DECK_V2_TO_V9.json holds the slide by slide mapping and "
+                       "corpus/CITATION_ANCHORS.json pins each citation to the text it was made "
+                       "against, so the next move breaks loudly.",
         "severity": "high",
     },
     {

@@ -1,0 +1,199 @@
+{
+  "note": "How each citation the requirement tree makes against the V2 deck lands in the two V9 revisions. shift is how many slides it moved. same_body means the slide text is identical once the confidential footer and the page number are removed, so only the position changed. Anything below a similarity of about 0.95 was rewritten, not moved.",
+  "V9_internal": {
+    "P1": {
+      "slide": 1,
+      "similarity": 0.897,
+      "shift": 0,
+      "same_body": false
+    },
+    "P2": {
+      "slide": 2,
+      "similarity": 1.0,
+      "shift": 0,
+      "same_body": false
+    },
+    "P3": {
+      "slide": 4,
+      "similarity": 1.0,
+      "shift": 1,
+      "same_body": false
+    },
+    "P4": {
+      "slide": 5,
+      "similarity": 1.0,
+      "shift": 1,
+      "same_body": false
+    },
+    "P5": {
+      "slide": 6,
+      "similarity": 0.997,
+      "shift": 1,
+      "same_body": false
+    },
+    "P6": {
+      "slide": 7,
+      "similarity": 0.923,
+      "shift": 1,
+      "same_body": false
+    },
+    "P7": {
+      "slide": 8,
+      "similarity": 1.0,
+      "shift": 1,
+      "same_body": true
+    },
+    "P8": {
+      "slide": 9,
+      "similarity": 1.0,
+      "shift": 1,
+      "same_body": true
+    },
+    "P9": {
+      "slide": 10,
+      "similarity": 1.0,
+      "shift": 1,
+      "same_body": true
+    },
+    "P10": {
+      "slide": 12,
+      "similarity": 0.833,
+      "shift": 2,
+      "same_body": false
+    },
+    "P11": {
+      "slide": 13,
+      "similarity": 1.0,
+      "shift": 2,
+      "same_body": true
+    },
+    "P12": {
+      "slide": 15,
+      "similarity": 0.998,
+      "shift": 3,
+      "same_body": false
+    },
+    "P13": {
+      "slide": 19,
+      "similarity": 0.982,
+      "shift": 6,
+      "same_body": false
+    },
+    "P14": {
+      "slide": 20,
+      "similarity": 0.668,
+      "shift": 6,
+      "same_body": false
+    },
+    "P15": {
+      "slide": 21,
+      "similarity": 0.142,
+      "shift": 6,
+      "same_body": false
+    },
+    "P16": {
+      "slide": 23,
+      "similarity": 0.854,
+      "shift": 7,
+      "same_body": false
+    }
+  },
+  "V9_newnow": {
+    "P1": {
+      "slide": 1,
+      "similarity": 0.916,
+      "shift": 0,
+      "same_body": false
+    },
+    "P2": {
+      "slide": 2,
+      "similarity": 1.0,
+      "shift": 0,
+      "same_body": true
+    },
+    "P3": {
+      "slide": 3,
+      "similarity": 1.0,
+      "shift": 0,
+      "same_body": false
+    },
+    "P4": {
+      "slide": 6,
+      "similarity": 1.0,
+      "shift": 2,
+      "same_body": false
+    },
+    "P5": {
+      "slide": 7,
+      "similarity": 1.0,
+      "shift": 2,
+      "same_body": true
+    },
+    "P6": {
+      "slide": 8,
+      "similarity": 0.922,
+      "shift": 2,
+      "same_body": false
+    },
+    "P7": {
+      "slide": 9,
+      "similarity": 1.0,
+      "shift": 2,
+      "same_body": true
+    },
+    "P8": {
+      "slide": 10,
+      "similarity": 1.0,
+      "shift": 2,
+      "same_body": true
+    },
+    "P9": {
+      "slide": 11,
+      "similarity": 0.383,
+      "shift": 2,
+      "same_body": false
+    },
+    "P10": {
+      "slide": 12,
+      "similarity": 1.0,
+      "shift": 2,
+      "same_body": true
+    },
+    "P11": {
+      "slide": 13,
+      "similarity": 1.0,
+      "shift": 2,
+      "same_body": false
+    },
+    "P12": {
+      "slide": 14,
+      "similarity": 1.0,
+      "shift": 2,
+      "same_body": true
+    },
+    "P13": {
+      "slide": 17,
+      "similarity": 0.983,
+      "shift": 4,
+      "same_body": false
+    },
+    "P14": {
+      "slide": 18,
+      "similarity": 0.952,
+      "shift": 4,
+      "same_body": false
+    },
+    "P15": {
+      "slide": 19,
+      "similarity": 0.142,
+      "shift": 4,
+      "same_body": false
+    },
+    "P16": {
+      "slide": 21,
+      "similarity": 0.675,
+      "shift": 5,
+      "same_body": false
+    }
+  }
+}

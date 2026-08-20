@@ -1,0 +1,839 @@
+{
+  "C20260817-163549:25": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260817-163549/transcript.txt",
+    "artifact_sha256": "b7629f20261ba2446fe2bd6913dd65d615c22a2eac62cf52ba77ebf569252870",
+    "chars": 65,
+    "cited_by": 1,
+    "locator": "line 25",
+    "opening": "that we will present with the leadership of Beta early September.",
+    "text_sha256": "b1811c0134b70c1e9edcfadde493f737ea6cb46880a0d29d20df5ceae818d581"
+  },
+  "C20260817-170739:111": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260817-170739/transcript.txt",
+    "artifact_sha256": "7e19a63576c9865bee209af651c55dc2db444afe76840b5b0610cfb173b3dafc",
+    "chars": 149,
+    "cited_by": 1,
+    "locator": "line 111",
+    "opening": "So it's a hell of a job when we receive, let's say, a tender with the references, FACOM or equivalent, to put it, let's ",
+    "text_sha256": "db451858a92bc834dd2f9c0375a77429534ffcfd9c260e975cc56405e2782c2e"
+  },
+  "C20260817-170739:73": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260817-170739/transcript.txt",
+    "artifact_sha256": "7e19a63576c9865bee209af651c55dc2db444afe76840b5b0610cfb173b3dafc",
+    "chars": 69,
+    "cited_by": 1,
+    "locator": "line 73",
+    "opening": "for us regarding how we could measure potential for a given reseller.",
+    "text_sha256": "8503d5b72285c732d311a603fb5529fd9f69a1ac9a29e7a17f459e9c41154a1d"
+  },
+  "CLAIM:1,090": {
+    "artifact_path": "/home/deathstar/clients/beta-copilot/documents/claims.py",
+    "artifact_sha256": "570622ea209bf1c79aea1edeaab0616f630c7a5cb4b794dfe095c6f91dd36c89",
+    "chars": 41,
+    "cited_by": 1,
+    "locator": "claims register",
+    "opening": "computed, annual model spend at ten users",
+    "text_sha256": "5cb3c5233803eac14c6c4e7fb701d5122effe5799b90479ff2d2c910996cf10f"
+  },
+  "CLAIM:163 to 240": {
+    "artifact_path": "/home/deathstar/clients/beta-copilot/documents/claims.py",
+    "artifact_sha256": "570622ea209bf1c79aea1edeaab0616f630c7a5cb4b794dfe095c6f91dd36c89",
+    "chars": 41,
+    "cited_by": 2,
+    "locator": "claims register",
+    "opening": "computed, every version one package added",
+    "text_sha256": "e35b2e36238c65eb9d99cd5e9531631436be6fd33b016600318f4d51a6ea1708"
+  },
+  "CLAIM:60,500": {
+    "artifact_path": "/home/deathstar/clients/beta-copilot/documents/claims.py",
+    "artifact_sha256": "570622ea209bf1c79aea1edeaab0616f630c7a5cb4b794dfe095c6f91dd36c89",
+    "chars": 32,
+    "cited_by": 1,
+    "locator": "claims register",
+    "opening": "computed, 121 person days at 500",
+    "text_sha256": "5d79e418aa194814707aa2020dc9dd3c89a16e92dc7d1b85545a4a0b3101904d"
+  },
+  "E0": {
+    "artifact_path": "lakehouse Bartholdi.conversations conversation_id=email:a319150b04ce1d66d758d868",
+    "artifact_sha256": "8a7b993276977c2a5d2550dc5e32d2a5503f9db8ab000c7fce6964366524f32d",
+    "chars": 388,
+    "cited_by": 1,
+    "locator": "header and preamble",
+    "opening": "FROM: rafael@bartholdi-advisory.com TO: travis.dayton@realtimedata.ai CC: thomas@qytos.eu, yves@bartholdi-advisory.com D",
+    "text_sha256": "5dc49f4b17994f019c9650f4aed9a8347f21400bdf8827a4c12fe0a483f7c516"
+  },
+  "E1": {
+    "artifact_path": "lakehouse Bartholdi.conversations conversation_id=email:a319150b04ce1d66d758d868",
+    "artifact_sha256": "8a7b993276977c2a5d2550dc5e32d2a5503f9db8ab000c7fce6964366524f32d",
+    "chars": 477,
+    "cited_by": 28,
+    "locator": "numbered item 1",
+    "opening": "Scope of the deliverable (first version, the one for Friday's proposal) - Sales rep companion app (planning + route): vi",
+    "text_sha256": "564829672871bc756aff7c41fedbfe833d99252e8231ab39abd40c1b440a23fd"
+  },
+  "E2": {
+    "artifact_path": "lakehouse Bartholdi.conversations conversation_id=email:a319150b04ce1d66d758d868",
+    "artifact_sha256": "8a7b993276977c2a5d2550dc5e32d2a5503f9db8ab000c7fce6964366524f32d",
+    "chars": 244,
+    "cited_by": 1,
+    "locator": "numbered item 2",
+    "opening": "Features considered but excluded from this first version - Product catalogue (lookup/search by reference) - Manager cock",
+    "text_sha256": "6426b70adf41ae2b2a3d6ccae163700901e8db42f0b6aea182605d9fe74a6280"
+  },
+  "E3": {
+    "artifact_path": "lakehouse Bartholdi.conversations conversation_id=email:a319150b04ce1d66d758d868",
+    "artifact_sha256": "8a7b993276977c2a5d2550dc5e32d2a5503f9db8ab000c7fce6964366524f32d",
+    "chars": 136,
+    "cited_by": 10,
+    "locator": "numbered item 3",
+    "opening": "Beta's current infrastructure - SAP (with ProClient as the CRM/Order Management module) - Azure - Microsoft 365 (calenda",
+    "text_sha256": "8388f4830b43ec66b29cf03e7df752b296558cd81950bde65c1312040057c1bf"
+  },
+  "E4": {
+    "artifact_path": "lakehouse Bartholdi.conversations conversation_id=email:a319150b04ce1d66d758d868",
+    "artifact_sha256": "8a7b993276977c2a5d2550dc5e32d2a5503f9db8ab000c7fce6964366524f32d",
+    "chars": 333,
+    "cited_by": 1,
+    "locator": "numbered item 4",
+    "opening": "What we need from you a) Cost and ressources estimates: - Build (V1 implementation) - Run (hosting, tokens, maintenance)",
+    "text_sha256": "1a527b7624c9cf4ed877305816c25b31f4a11b808341af325f85b22f92b1f861"
+  },
+  "P1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 371,
+    "cited_by": 5,
+    "locator": "slide 1",
+    "opening": "Bartholdi Labs T E C H N I C A L A N D B U D G E T P R O P O S A L Beta Field Sales Copilot AI Sales Centre of Excellenc",
+    "text_sha256": "12923db653c5871888f64511e72a66f39c2ce4c2a5b40662ed345d2b2fa13dbb"
+  },
+  "P10": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 740,
+    "cited_by": 8,
+    "locator": "slide 10",
+    "opening": "07. FOR THE BETA IT MEETING What we will instruct together with group IT No production access is required before the sec",
+    "text_sha256": "40652f79fbf3f49177ed410be9bab66dc7cbc22ab126982653d5963d81cfe8ba"
+  },
+  "P11": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 1044,
+    "cited_by": 15,
+    "locator": "slide 11",
+    "opening": "08. APPROACH AND TIMELINE Framing, decisive workstream, 90 day pilot, scale PHASE 1 Framing and access 2 to 3 weeks Spec",
+    "text_sha256": "a7cfa6dfb7d90348b50c18b78ed73da6f50e6032ee12faaa90961c3fa8471d36"
+  },
+  "P12": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 887,
+    "cited_by": 18,
+    "locator": "slide 12",
+    "opening": "09. MEASUREMENT A basket of indicators, baselined before the pilot Every indicator is measured before the pilot starts, ",
+    "text_sha256": "5fc41eacef601254fc659801c45afa1fa26ade046ae9db2a4a0595f38e60e5d8"
+  },
+  "P13": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 1109,
+    "cited_by": 6,
+    "locator": "slide 13",
+    "opening": "10. INVESTMENT Build stream: construction and production release Framing and access security Specifications, DPO session",
+    "text_sha256": "a4c442137492c37b550e50793248eb8d0f2968e0a13f4b5a38771c8126f22535"
+  },
+  "P14": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 1105,
+    "cited_by": 27,
+    "locator": "slide 14",
+    "opening": "11. INVESTMENT Run stream: annual recurring operations, plus options Sovereign hosting EU infrastructure, dedicated envi",
+    "text_sha256": "1e7577d469f4ef19dcbd0a53073416ea09a60443199c0eb8622d606322de7f4b"
+  },
+  "P15": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 1195,
+    "cited_by": 23,
+    "locator": "slide 15",
+    "opening": "12. TERMS Commitments, and no lock in by design Payment Framing 30 percent at signature. Build 30, 40 and 30 percent at ",
+    "text_sha256": "d421800f22c61ba503f7804b9ddacb60618514e33839fc65eb8b025a33fbb596"
+  },
+  "P16": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 575,
+    "cited_by": 5,
+    "locator": "slide 16",
+    "opening": "13. NEXT STEPS From agreement to Sprint 1 1 NDA and proposal validation Beta France, upon agreement 2 Technical meeting ",
+    "text_sha256": "5a77f47ee230b9693ed087b6e72f7c2a224eb4cec2a850e3b45997c2c1b1c35a"
+  },
+  "P2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 1146,
+    "cited_by": 4,
+    "locator": "slide 2",
+    "opening": "B 2 Who are we ? Bartholdi Labs operates within the Letztec group, holding based in Luxembourg. One contract gives acces",
+    "text_sha256": "04a81526b79e07f40c44c66951e2d483255ea43826821d92b241ffa3eaacc3bc"
+  },
+  "P3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 1270,
+    "cited_by": 1,
+    "locator": "slide 3",
+    "opening": "HOW WE COVER THE MARKET Four owners, four geographies, six verticals Bartholdi Labs runs a cross-functional model. Each ",
+    "text_sha256": "be62413ebb5f16a7ee33b3d641854aedb0b816d72a95fcd7daeb51c7cc8eea2c"
+  },
+  "P4": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 1255,
+    "cited_by": 8,
+    "locator": "slide 4",
+    "opening": "01. CONTEXT AND PURPOSE Purpose of this proposal Beta France serves around 250 distributors and tens of thousands of end",
+    "text_sha256": "82829500e48a48a24230d9418c13ab91468e4bc00644f835245728e92a8e885a"
+  },
+  "P5": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 900,
+    "cited_by": 5,
+    "locator": "slide 5",
+    "opening": "02. SCOPE A complete end to end solution, one accountable partner Mobile field app A web app installable on any phone, b",
+    "text_sha256": "8806b0cc6ed8207041dd54b608114cff402c533922b801a129e526aaf9a04d80"
+  },
+  "P6": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 986,
+    "cited_by": 12,
+    "locator": "slide 6",
+    "opening": "03. THE FIELD APPLICATION Four spaces that structure the rep’s day Plan Day and week views, optimised route, visit caden",
+    "text_sha256": "bb7abc6479cf35f8e6cdbaba721fad5f5e054afd3032caaf9dde609ffdb16222"
+  },
+  "P7": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 912,
+    "cited_by": 29,
+    "locator": "slide 7",
+    "opening": "04. THE AI SALES ASSISTANT A commercial copilot that works while the rep drives Pre visit brief Probable customer challe",
+    "text_sha256": "b7760efdf3d6faadd864a7202a1e5bff4e33f5c802b76f8f82568218a670bf57"
+  },
+  "P8": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 898,
+    "cited_by": 28,
+    "locator": "slide 8",
+    "opening": "05. INTEGRATIONS Wired into the Beta information system ProClient Read access to accounts, contacts and history, then a ",
+    "text_sha256": "19e7b04df1e03de13a2dea04ed13b460566c1140f858c11317c525b6d68de1d5"
+  },
+  "P9": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
+    "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
+    "chars": 1022,
+    "cited_by": 24,
+    "locator": "slide 9",
+    "opening": "06. SECURITY AND COMPLIANCE Beta HQ requirements, engineered in from day one Sovereignty Data and processing hosted in t",
+    "text_sha256": "fc263d979d887b1dac0ac4c184e1be00477065a4e06855aab36726c84d63924d"
+  },
+  "P9I#slide19": {
+    "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal.pptx",
+    "artifact_sha256": "57d61510b1402d8b36bfbd89d7c3c8e066087e29ed494f512713fa7dabac32d8",
+    "chars": 1269,
+    "cited_by": 2,
+    "locator": "slide 19",
+    "opening": "14. INVESTMENT Build stream: construction and production release Framing and access security Specifications, DPO session",
+    "text_sha256": "106e8fa49514e1ad3db532158348d684fa7fa6fb29149f05aea6992c7845f193"
+  },
+  "P9I#slide20": {
+    "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal.pptx",
+    "artifact_sha256": "57d61510b1402d8b36bfbd89d7c3c8e066087e29ed494f512713fa7dabac32d8",
+    "chars": 1274,
+    "cited_by": 2,
+    "locator": "slide 20",
+    "opening": "15. INVESTMENT Run stream: recurring operations, plus options Sovereign hosting EU infrastructure, dedicated environment",
+    "text_sha256": "bd85d1386fa72a8f0b2fa7f1e96093d6d0213e32a95d1cdbe865873a2b87c910"
+  },
+  "P9I#slide21": {
+    "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal.pptx",
+    "artifact_sha256": "57d61510b1402d8b36bfbd89d7c3c8e066087e29ed494f512713fa7dabac32d8",
+    "chars": 1276,
+    "cited_by": 1,
+    "locator": "slide 21",
+    "opening": "16. TERMS Commitments, and no lock in by design Payment The payment schedule and the firm quote are established at the e",
+    "text_sha256": "8b2670c55a861c1239b2408b6b04a9bc83d993b40a459be7efe7f831b21f52e0"
+  },
+  "P9I#slide6": {
+    "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal.pptx",
+    "artifact_sha256": "57d61510b1402d8b36bfbd89d7c3c8e066087e29ed494f512713fa7dabac32d8",
+    "chars": 900,
+    "cited_by": 1,
+    "locator": "slide 6",
+    "opening": "02. SCOPE A complete end to end solution, one accountable partner Mobile field app A web app installable on any phone, b",
+    "text_sha256": "6133e9cec6630d272f0421a55abfe36b2adf8314e6c77f25e583a95f067ae627"
+  },
+  "P9N#slide5": {
+    "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_NEWNOW.pptx",
+    "artifact_sha256": "c9983cb93f2c8c0357131f7b513d2fa759c9611ed916e49f8b894245032c52d9",
+    "chars": 1096,
+    "cited_by": 1,
+    "locator": "slide 5",
+    "opening": "Two partners, one accountable system NewNow builds the AI sales assistant, Bartholdi secures, delivers and scales it — o",
+    "text_sha256": "2cb30dacbdcb11fa698d99a853fc4db92e1c01abf29f0b57bbe99bac3e2e0da6"
+  },
+  "S1.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 1266,
+    "cited_by": 1,
+    "locator": "section 1.2",
+    "opening": "Version 2 is a re engineering, not an increment. It follows a full re reading of the two working sessions with Mathias H",
+    "text_sha256": "e75c9b4401c63cc30226985091f4ed572b75075d0e0451c650ee71504680f933"
+  },
+  "S1.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 227,
+    "cited_by": 1,
+    "locator": "section 1.3",
+    "opening": "The working language of the engagement is English. All field artifacts generated by the system are in formal professiona",
+    "text_sha256": "d918f82787bf5e0ca326f7db69a472675c1db7a9e2c3d70c4fb08fbbe57c5db2"
+  },
+  "S10.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 663,
+    "cited_by": 6,
+    "locator": "section 10.2",
+    "opening": "Behaviour, unchanged from version 1 and restated as the contract. Conditional forwarding on no answer and busy to a dedi",
+    "text_sha256": "4c356278adbd038aa72da0ab6cf221eb3a4302aa43cf97eb32c7829f25a7ead3"
+  },
+  "S11.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 209,
+    "cited_by": 12,
+    "locator": "section 11.1",
+    "opening": "Language and tone. The interface is French. Generated French prose follows the project tone and contains no hyphen or da",
+    "text_sha256": "aa17cb561ea964cdf11b96c0f3ac699f2776d5201221bdc819c6acef6d3128b8"
+  },
+  "S11.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 288,
+    "cited_by": 5,
+    "locator": "section 11.3",
+    "opening": "Mobility first. The representative works on a phone, on the road, often with one hand and background noise. Voice is the",
+    "text_sha256": "5dcf5dfa6525e836e30832d26bdf5dfd6fd59c70ae81964358ff4a4227d1cb59"
+  },
+  "S11.4": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 297,
+    "cited_by": 4,
+    "locator": "section 11.4",
+    "opening": "Offline tolerance. Plans and briefs for the day are cached on device at morning sync so a coverage hole does not strand ",
+    "text_sha256": "f525b00b8e090c916747d8b7e3452d3d8f88267b5e871141756a3f015a585aa8"
+  },
+  "S11.5": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 317,
+    "cited_by": 15,
+    "locator": "section 11.5",
+    "opening": "Demonstrability. Every data source is reached through an adapter shipping sample data plus a real wiring stub, so the ap",
+    "text_sha256": "4a3d513e4266d50e5b1943476fe2adc949372f950084dac548e92517989fad6d"
+  },
+  "S11.6": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 458,
+    "cited_by": 30,
+    "locator": "section 11.6",
+    "opening": "Product safety principles. The human approval gate is absolute: no path sends an email, submits an order or notifies a c",
+    "text_sha256": "1b571ee78038b039f50011889ff14848ce74615bd86d98346a1ef0b78a22ac6c"
+  },
+  "S12.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 1161,
+    "cited_by": 3,
+    "locator": "section 12.2",
+    "opening": "The sovereignty gate, elevated to an architecture driver. The Beta IT director's condition is explicit: guarantees on en",
+    "text_sha256": "f2a266a2232951abc5dbdec25ab5326bbeb393ae37fbb9b8bc87ca3741657449"
+  },
+  "S12.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 843,
+    "cited_by": 1,
+    "locator": "section 12.3",
+    "opening": "Systems of record, corrected. SAP is the group ERP and the actual system of record; ProClient is the reseller facing por",
+    "text_sha256": "ef3429cacade63e14a994e69a307eb2b2c0e222ac39d79f29cd4cd5e92c88144"
+  },
+  "S12.4": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 372,
+    "cited_by": 6,
+    "locator": "section 12.4",
+    "opening": "Integration phasing. Phase one is read only: ProClient and BI extracts, SharePoint for notes, Microsoft Graph for calend",
+    "text_sha256": "b2723da75ce1d12ae1a7734cbc93822021485741bd9a7b064949a47aa7fb1c7c"
+  },
+  "S12.6": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 285,
+    "cited_by": 3,
+    "locator": "section 12.6",
+    "opening": "Recorded workarounds. The webhook token is stored in node because the current shared n8n plan lacks environment variable",
+    "text_sha256": "0eecce0c1d64859fd13484e70584cffade39472f1cc3627c201037b9d607466f"
+  },
+  "S13.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 185,
+    "cited_by": 3,
+    "locator": "section 13.1",
+    "opening": "Principle. Every adapter ships with sample data and a real wiring stub. New canonical objects are recorded in a data con",
+    "text_sha256": "6097aced4b54a22267c3e40dc1c7eebb329b185a29912ca918c12aa76ae4e7ad"
+  },
+  "S13.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 703,
+    "cited_by": 4,
+    "locator": "section 13.2",
+    "opening": "Canonical objects. Client, from the class book: account number, name, class, sector, responsible representative, net sal",
+    "text_sha256": "f18f49a81d5aefb2dc48979f3f0142a9b7275c94fb547b59398fd312dda82fb2"
+  },
+  "S14.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 718,
+    "cited_by": 36,
+    "locator": "section 14.1",
+    "opening": "IT engagement. The IT architecture meeting is the gate to data access, targeted for the window of 27 and 28 August along",
+    "text_sha256": "c5eeadda3c9da49ec52dc10891ed5c80a4fd3a8718334736896911750e908a94"
+  },
+  "S14.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 357,
+    "cited_by": 10,
+    "locator": "section 14.2",
+    "opening": "Credential hygiene. Credentials live server side only, never in the public browser build. The exposed token is rotated b",
+    "text_sha256": "fd10488bf6c351b861427ba1ed5ac1302fc8dbc642b9f1bbef661a2013317da5"
+  },
+  "S14.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 436,
+    "cited_by": 8,
+    "locator": "section 14.3",
+    "opening": "GDPR posture. Data minimisation; disclosure to the caller in the first sentence for inbound capture; no audio recording;",
+    "text_sha256": "b55787a5491891854bf03de29e158ab4c44964291e97ed4904f7b46ae54bbdf3"
+  },
+  "S15.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 129,
+    "cited_by": 1,
+    "locator": "section 15.1",
+    "opening": "Approval gate tests. Every send and submit path is covered by a test proving no external action occurs without explicit ",
+    "text_sha256": "aa06606083318369e2ae7b5d380ec74f894c794bb04aed79caf9066ac1a04ea3"
+  },
+  "S15.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 195,
+    "cited_by": 5,
+    "locator": "section 15.2",
+    "opening": "Recipient lock tests. A payload resolving to a real recipient still reaches only the locked demonstration address, prove",
+    "text_sha256": "c572212e25fd6e90ba3ac77f9914294914bdf65e83ea8ee8a3242084d8689a75"
+  },
+  "S16.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 491,
+    "cited_by": 4,
+    "locator": "section 16.1",
+    "opening": "Phase zero, now, before data access. What runs without ProClient or BI access: the voice capture loop on the representat",
+    "text_sha256": "7a0758a110fcc6b7483c4d85ee02315d051c105663a24fbdbf4db2d930f187a8"
+  },
+  "S16.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 402,
+    "cited_by": 2,
+    "locator": "section 16.3",
+    "opening": "Phase one, the ninety day pilot after access. Read only ProClient and BI, SharePoint holding pattern for notes, Graph em",
+    "text_sha256": "c3c26befe8ca46697b71d3f8da3b24291728b42cf1ed3501d4a240e555631f06"
+  },
+  "S16.4": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 278,
+    "cited_by": 2,
+    "locator": "section 16.4",
+    "opening": "The decisive spike. The ProClient write back connector, estimated two to three weeks, is scoped and timeboxed against th",
+    "text_sha256": "d7a34236da51d95b20ddca9ede056067022edd622f9dccde94e982e4cade927d"
+  },
+  "S16.5": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 423,
+    "cited_by": 2,
+    "locator": "section 16.5",
+    "opening": "Phase two, industrialisation. Dedicated European orchestration host, the write back connector in production, sovereign v",
+    "text_sha256": "3be4b1031169b5e0c3a773cd9dde76850e4ea4d1339a728a11aeb3981612e548"
+  },
+  "S18.5": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 280,
+    "cited_by": 5,
+    "locator": "section 18.5",
+    "opening": "Sovereignty execution risk. European hosted voice and inference components must match the latency budget of the voice co",
+    "text_sha256": "168abc087727886fee06ee8b7a1ad5983dda950a49c6ef3a82b56bcbd16d7dd6"
+  },
+  "S18.6": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 663,
+    "cited_by": 1,
+    "locator": "section 18.6",
+    "opening": "Open questions. The signed definition of qualified appointment and qualified contact, including the two hundred fourteen",
+    "text_sha256": "ffdfcfd97d114764b963e5e1be34bf44edd14f742995db1d0d60e30d3056c10a"
+  },
+  "S19.5": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 182,
+    "cited_by": 4,
+    "locator": "section 19.5",
+    "opening": "Prepare the end of August wider test with the commercial team: onboarding one pager per representative, carrier forwardi",
+    "text_sha256": "636fecd63ee63ebf27dec74a4987ca01186209840837a6727530e8a7893b26f7"
+  },
+  "S2.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 923,
+    "cited_by": 9,
+    "locator": "section 2.1",
+    "opening": "The client. Beta France, based in La Ciotat, is the French subsidiary of Beta Utensili, the Italian premium professional",
+    "text_sha256": "4b8dde8cdb8c959cd872416ab2fb8bf5c828a5529e297a3177925b3849545d71"
+  },
+  "S2.4": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 1031,
+    "cited_by": 2,
+    "locator": "section 2.4",
+    "opening": "The pressure. Three forces squeeze the model at once. Asian no name competition arrives daily at a fraction of the price",
+    "text_sha256": "d1c8ace36070ffb597a934dfacff96e426a517e467ce663807b0fdc406d4df8b"
+  },
+  "S3.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 1078,
+    "cited_by": 7,
+    "locator": "section 3.3",
+    "opening": "Decomposition of the two hours. The following levers are instrumented separately during the pilot so the result can be a",
+    "text_sha256": "a62e11da3bd3ea7265ea3d80b97b2a560f93b3ab6f2c76cefcd7a86587b1da59"
+  },
+  "S3.4": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 1208,
+    "cited_by": 19,
+    "locator": "section 3.4",
+    "opening": "The cadence model, from the sponsor's own data. Client classification: class A eleven visits minimum per year, class B f",
+    "text_sha256": "e4b7cf2dfa5d5a8a65754bcf279e86e57d0bcb2cdb89c71b2f2362513873c73f"
+  },
+  "S3.5": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 588,
+    "cited_by": 1,
+    "locator": "section 3.5",
+    "opening": "Definition to lock before measurement. The definition of a qualified appointment, and of a qualified contact, must be ag",
+    "text_sha256": "ff8b398f5f577fd63b6ce936791d739083f4e232c2e1b143fb63edd6e7e3dc24"
+  },
+  "S3.6": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 575,
+    "cited_by": 4,
+    "locator": "section 3.6",
+    "opening": "Pilot KPIs. Three KPIs, with a baseline captured before the pilot as agreed with Mathias and Rafael Zamora Riesco. K1, a",
+    "text_sha256": "8ac99c670a089dbda74758f049a66c305d332b0dd654c4080db94ab8d32bf255"
+  },
+  "S4.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 723,
+    "cited_by": 7,
+    "locator": "section 4.1",
+    "opening": "Pilot perimeter. Rhone Alpes and Sud Est, automotive and industry sectors. Pilot representatives: Sebastien Guine, indus",
+    "text_sha256": "f567a6d9b47aa5a934121f99d4983ec466a9742b12a548234a09e5debe1de23b"
+  },
+  "S4.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 938,
+    "cited_by": 7,
+    "locator": "section 4.2",
+    "opening": "Actors and stakeholders. Mathias Haudebert, Country Manager Beta France, engagement sponsor and product owner counterpar",
+    "text_sha256": "85485698bc501a535f6a215b701188017e29e353a00c9d2f3d0e12577e19900e"
+  },
+  "S4.4": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 495,
+    "cited_by": 3,
+    "locator": "section 4.4",
+    "opening": "Out of scope for the pilot. Automated outbound calling of any kind. Any price, stock, availability or delivery commitmen",
+    "text_sha256": "77608b08d2b2532a0a3effd27ad6f7dccc9d4003c110ba98c37efe196934eee0"
+  },
+  "S5.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 509,
+    "cited_by": 1,
+    "locator": "section 5.3",
+    "opening": "Product line two, the Sales Management Cockpit. The manager layer requested by the sponsor on 30 July. It turns the sale",
+    "text_sha256": "f24b03dddd59b599e1c114b2dbf54c7747f5a48d06df498311a32d5025733d03"
+  },
+  "S6.1.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 298,
+    "cited_by": 15,
+    "locator": "section 6.1.1",
+    "opening": "The plan. A daily and weekly calendar of visits built from the client book, the cadence rules and geography, with an opt",
+    "text_sha256": "64e13313777bcc94b44bf90bc796ee3ad12cc5047720790f46ac5ed1343906f8"
+  },
+  "S6.1.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 376,
+    "cited_by": 8,
+    "locator": "section 6.1.2",
+    "opening": "Microsoft 365 synchronisation. Once the Microsoft connection is live, accepted plans write to the representative's Outlo",
+    "text_sha256": "ec1959d0cdeda25f89ac7ddcd4d92ea8df41e8c2081c97d5c5472ae85fda5fff"
+  },
+  "S6.1.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 365,
+    "cited_by": 8,
+    "locator": "section 6.1.3",
+    "opening": "Cadence engine. The plan is generated against the class A, B, C cadence and flags late accounts first. The engine report",
+    "text_sha256": "962438b33725908c224537135a19e4b831b7e617bdccd662ea08e280e107fcec"
+  },
+  "S6.1.4": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 353,
+    "cited_by": 12,
+    "locator": "section 6.1.4",
+    "opening": "On route prospect injection. Prospects come from the prospection data engine of section 9, filtered by segment priority ",
+    "text_sha256": "0afed5b15034e73230b0c226f326b83212d048cb1b247f940794b145f2a41ac9"
+  },
+  "S6.1.5": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 352,
+    "cited_by": 1,
+    "locator": "section 6.1.5",
+    "opening": "The evening and morning ritual. The design validated by the sponsor: during the day the representative delegates by voic",
+    "text_sha256": "207556872239c11fd9472474ac066261ea2da05c29e0730d3f4daf3f1da3ab56"
+  },
+  "S6.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 41,
+    "cited_by": 1,
+    "locator": "section 6.2",
+    "opening": "Visite tab: capture in the selling moment",
+    "text_sha256": "0bba073f34d2cd3d20cdd9cd663854a08ff122622916b41ac7d95e9b82397087"
+  },
+  "S6.2.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 633,
+    "cited_by": 30,
+    "locator": "section 6.2.1",
+    "opening": "The representative selects a client or a prospect, records the debrief after the visit, or during it with the counterpar",
+    "text_sha256": "58034299ee740c7d138f6882332e1af9c376b7e0c6ca1eae1a009ac6776441a2"
+  },
+  "S6.2.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 296,
+    "cited_by": 13,
+    "locator": "section 6.2.2",
+    "opening": "Reference resolution. The full catalogue in short and long designations is available to the reasoning layer so spoken re",
+    "text_sha256": "cf28bc6102c368c89b29a41f8eb8a0acabd1d080f1cebb89a18211ef168482b6"
+  },
+  "S6.2.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 201,
+    "cited_by": 6,
+    "locator": "section 6.2.3",
+    "opening": "Until the ProClient write back connector concludes, the note is delivered for manual paste, with a SharePoint holding pa",
+    "text_sha256": "cba229ec623d5d92b11250e52fce5a8a31410d843ee2154c3a4074eaf874b8a7"
+  },
+  "S6.3.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 407,
+    "cited_by": 2,
+    "locator": "section 6.3.2",
+    "opening": "The selling moment. Competitor equivalence against Facom, Wurth, Hazet, KS Tools, Sam Outillage, Stanley and others is t",
+    "text_sha256": "efb25ded96a65cbee578099086b3d9c6b54632c0a9e7c539b7fffb38bac39336"
+  },
+  "S6.4.1": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 454,
+    "cited_by": 31,
+    "locator": "section 6.4.1",
+    "opening": "Guided voice actions with the hardened voice loop: order status from the representative's portfolio with delivery state;",
+    "text_sha256": "e85392320699085090a3b307d6615fac360778b1392e738b09cae80348e324c6"
+  },
+  "S6.4.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 449,
+    "cited_by": 20,
+    "locator": "section 6.4.2",
+    "opening": "Voice interaction contract. Tap to talk, no wake word, barge in supported. The strict five state turn machine, idle, spe",
+    "text_sha256": "d5e53dfa34784639f873a37504122ee8ec21dc9f9a24a692ead59861a78729f6"
+  },
+  "S7.5": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 526,
+    "cited_by": 1,
+    "locator": "section 7.5",
+    "opening": "Group scalability by design. The cockpit reads data and produces briefs and alerts; it does not require employed represe",
+    "text_sha256": "a33fc046a7575c7ed53b60da19cd5503cd1121eade24021acfe855039983138e"
+  },
+  "S9.2": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 809,
+    "cited_by": 4,
+    "locator": "section 9.2",
+    "opening": "Sources. The COFAQ reseller list of roughly eight hundred thirty points of sale with addresses and networks, provided by",
+    "text_sha256": "99a2adde1b34ec354f3e5eecf4d456a1dad3c7e830ec070989140020e46e9cd1"
+  },
+  "S9.3": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",
+    "artifact_sha256": "75d29af00604fbdd325a77b24918e7779b056cc6e661a47b96417ae24d9af8c9",
+    "chars": 459,
+    "cited_by": 5,
+    "locator": "section 9.3",
+    "opening": "Behaviour. Each prospect carries segment, distance to the active route, known network affiliation, and any known relatio",
+    "text_sha256": "b41f6e23665809083f779ed0aa2fc1bc769e3622328ee153d04ab906029e7de2"
+  },
+  "T:15": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260805-131640/transcript.txt",
+    "artifact_sha256": "d416681b9fbad64c01f2383eeaf3cb84556854aa83217618990a19254068b10b",
+    "chars": 125,
+    "cited_by": 1,
+    "locator": "line 15",
+    "opening": "format that's a proposal that we are sending on Friday. If asked for a quote for the development of such a tool from New",
+    "text_sha256": "537f09d96f11fb3273e0268c5799d6ecc2fb99d4fd96d5fecea6900f68421806"
+  },
+  "T:59": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260805-131640/transcript.txt",
+    "artifact_sha256": "d416681b9fbad64c01f2383eeaf3cb84556854aa83217618990a19254068b10b",
+    "chars": 128,
+    "cited_by": 1,
+    "locator": "line 59",
+    "opening": "I or we like we can all do that. I think it'll take us like a day or two just to stand up something proving functionalit",
+    "text_sha256": "e56872a9ff0093bd3b5e5b912c8770df68114c9b3b959f2de2528a50e497f1c3"
+  },
+  "T:61": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260805-131640/transcript.txt",
+    "artifact_sha256": "d416681b9fbad64c01f2383eeaf3cb84556854aa83217618990a19254068b10b",
+    "chars": 13,
+    "cited_by": 2,
+    "locator": "line 61",
+    "opening": "Two days like",
+    "text_sha256": "3f3f3a042c2c87cc9674cc9985e24a52ef58f4ac6f48d767b1f3aaee5c296082"
+  },
+  "W7": {
+    "artifact_path": "/home/deathstar/taildrop-inbox/2026-08-05 23.24.19.png",
+    "artifact_sha256": "0aa62a4ecfc2592b44e5e8dbb216154b2ee4b62809e4a5a72746da292b734d4d",
+    "chars": 74,
+    "cited_by": 1,
+    "locator": "message 7",
+    "opening": "We asked new now for a quote also to benchmark and had two calls with them",
+    "text_sha256": "707ec733ba6b169832c51c0a2ed1de21c1c3df81f638eee1c04a65992ccbc4dd"
+  },
+  "WK:214": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260731-123114/transcript.txt",
+    "artifact_sha256": "118ce202a955b6a352b1e5e6ec80dc26a1de44e9bd6a432d2d8b198f854a060d",
+    "chars": 132,
+    "cited_by": 1,
+    "locator": "line 214",
+    "opening": "It depends. It can be from 30 minutes to sometimes two hours if it's far away. That's why optimizing their route is supe",
+    "text_sha256": "f4ac55d3fb97b28e1460b0e80b6f60b0d35350644f93a185cd0d67ff3cfae46b"
+  },
+  "WK:217": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260731-123114/transcript.txt",
+    "artifact_sha256": "118ce202a955b6a352b1e5e6ec80dc26a1de44e9bd6a432d2d8b198f854a060d",
+    "chars": 148,
+    "cited_by": 2,
+    "locator": "line 217",
+    "opening": "Okay, two reasons for that. One, was the customer free? By the way, did he accept a meeting? Second, the guy has to come",
+    "text_sha256": "d0df28ed55adb14f7f0cf51adc24d89a64e68bfbf465fa9b13e37c639b56e2ce"
+  },
+  "WK:254": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260731-123114/transcript.txt",
+    "artifact_sha256": "118ce202a955b6a352b1e5e6ec80dc26a1de44e9bd6a432d2d8b198f854a060d",
+    "chars": 96,
+    "cited_by": 1,
+    "locator": "line 254",
+    "opening": "But I tell you roughly, we can evaluate. Sales guys like this cost you, what, 100k a year. Okay?",
+    "text_sha256": "7c0e0d1ff614d06b81f0cd150268c9fec248f8fba7b51bfbbca9b549d16c9284"
+  },
+  "WK:258": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260731-123114/transcript.txt",
+    "artifact_sha256": "118ce202a955b6a352b1e5e6ec80dc26a1de44e9bd6a432d2d8b198f854a060d",
+    "chars": 53,
+    "cited_by": 1,
+    "locator": "line 258",
+    "opening": "To ramp up a new sales wrap, it takes you six months.",
+    "text_sha256": "1f2830d3ba88ea8a7da4ea22d38b6d7b7b50d3f0f3175c3246819985fcc0f2c5"
+  },
+  "WK:272": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260731-123114/transcript.txt",
+    "artifact_sha256": "118ce202a955b6a352b1e5e6ec80dc26a1de44e9bd6a432d2d8b198f854a060d",
+    "chars": 83,
+    "cited_by": 1,
+    "locator": "line 272",
+    "opening": "Those two hours of productivity to gain benefits in a 5 to 10% increase on revenue.",
+    "text_sha256": "98fa6fcb7b1985654f037c496a777310414c3cb16ea22f163a7d887f69830230"
+  },
+  "WK:286": {
+    "artifact_path": "/home/deathstar/live-transcribe/sessions/20260731-123114/transcript.txt",
+    "artifact_sha256": "118ce202a955b6a352b1e5e6ec80dc26a1de44e9bd6a432d2d8b198f854a060d",
+    "chars": 56,
+    "cited_by": 1,
+    "locator": "line 286",
+    "opening": "to be able to visit two to three new prospect of a week.",
+    "text_sha256": "754edbb8fd57936186550945bf1b682484555b7265e35f07ad24865e4e7c88f1"
+  }
+}
