@@ -8,10 +8,12 @@ gate assertions, the module map and its exports, the claims register, the pages
 of every document we issued, the mailbox, and the attachments.
 
     python tools/corpus_build.py        # primary artifacts  -> corpus/
+    python tools/media_sweep.py         # screenshots and voice memos, read once
     python tools/artifacts_parquet.py   # corpus + graph     -> this parquet
+    python tools/deltas.py              # where two sources disagree -> DELTAS.md
     python tools/artifact_inventory.py  # the other direction: what is missing
 
-Run them in that order. The first two are idempotent, the third is the gate.
+Run them in that order. The first three are idempotent, the last two are gates.
 
 ## Why it exists
 
@@ -50,6 +52,30 @@ copy of a file already held is not a gap, but the tool proves that by sha256
 rather than assuming it from the file name, which matters here: three documents
 exist twice under the same name with different bytes, the 5 August builds that
 went to the client and the later rebuilds.
+
+## The pictures and the recordings
+
+`tools/media_sweep.py` reads every screenshot and voice memo in the search roots
+by OCR or by local transcription, once, and records the verdict per file keyed by
+sha256 in `corpus/MEDIA_SWEEP.json`. This is not optional thoroughness: the
+WhatsApp thread the architecture document cites as W exists on this machine only
+as a screenshot, so a completeness check that cannot open a picture has its blind
+spot exactly where this engagement already put a primary source. Images are read
+in two OCR modes before being called illegible, because a photograph is not a
+page of text and the default mode assumes it is.
+
+Current record: 78 files, 73 images and 5 recordings, one of which carries Beta
+content and is in the table.
+
+## Where the sources disagree
+
+`tools/deltas.py` holds a register of the places two sources say different
+things, each side pinned to a unit id and quoted. The register is written by
+hand, because noticing that a framing fee moved is reading rather than string
+matching, but the checking is mechanical: the tool fails if a unit id is missing
+from the table or a quote is not present verbatim in the row it claims. Entries
+become rows of kind `conflict`, so the disagreement sits in the same table as the
+things disagreeing, and `DELTAS.md` is generated from it.
 
 ## The columns worth knowing
 

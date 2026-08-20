@@ -144,7 +144,20 @@ def main() -> int:
         if p.exists() and p.is_file():
             covered_digests[hashlib.sha256(p.read_bytes()).hexdigest()] = path
 
-    found = candidates() + lakehouse_candidates()
+    # Images and voice memos are read by tools/media_sweep.py, which records a
+    # verdict per file keyed by sha256. Anything it judged Beta bearing has to be
+    # in the table, and the record is also the proof that the negatives were read
+    # rather than assumed.
+    media_record = REPO / "corpus" / "MEDIA_SWEEP.json"
+    media = json.loads(media_record.read_text("utf-8")) if media_record.exists() else {}
+    if not media:
+        print("no media sweep on record, run tools/media_sweep.py first")
+    media_beta = [{"path": e["path"], "by_content": True, "by_name": False,
+                   "chars": e["chars"]} for e in media.values() if e["beta"]]
+    print(f"media swept          {len(media)} images and recordings, "
+          f"{len(media_beta)} Beta bearing")
+
+    found = candidates() + lakehouse_candidates() + media_beta
     missing = []
     aliases = []
     for c in found:

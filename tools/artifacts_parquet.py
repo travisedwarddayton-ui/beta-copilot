@@ -544,6 +544,45 @@ def add_communications() -> None:
             grounding_detail="ingested from the mailbox into the lakehouse")
 
 
+# ---------------------------------------------------------------- conflicts
+def add_conflicts() -> None:
+    """Where two sources disagree, as rows in the table they disagree inside.
+
+    The register lives in tools/deltas.py and is checked against the table by
+    that module. Here it is only ingested, and a conflict whose quote is no
+    longer in the row it cites is ingested ungrounded rather than dropped, so it
+    shows up in the report instead of disappearing.
+    """
+    sys.path.insert(0, str(REPO / "tools"))
+    from deltas import CONFLICTS  # noqa: E402
+
+    by_id = {r["unit_id"]: r for r in rows}
+    meta = {
+        "source_key": "DELTA",
+        "artifact_title": "Conflict register",
+        "artifact_path": str(REPO / "tools" / "deltas.py"),
+        "artifact_sha256": sha256_bytes((REPO / "tools" / "deltas.py").read_bytes()),
+        "artifact_type": "code",
+        "authority_rank": 6,
+    }
+    for c in CONFLICTS:
+        (left_id, left_q), (right_id, right_q) = c["left"], c["right"]
+        ok = all(uid in by_id and quote in by_id[uid]["text"]
+                 for uid, quote in (c["left"], c["right"]))
+        add(unit_id=f"DELTA:{c['id']}", kind="conflict", locator=f"{left_id} against {right_id}",
+            title=c["topic"],
+            text=(f"{left_id}: {left_q}\n{right_id}: {right_q}\n\n"
+                  f"Ruling: {c['ruling']}\n\nConsequence: {c['consequence']}"),
+            lang="en", evidence_keys=[left_id, right_id],
+            evidence_unit_ids=[u for u in (left_id, right_id) if u in by_id],
+            unresolved_evidence=[u for u in (left_id, right_id) if u not in by_id],
+            verdict=c["severity"], grounded=ok,
+            grounding_method="resolved_citation" if ok else "",
+            grounding_detail=(f"both quotes present verbatim in {left_id} and {right_id}"
+                              if ok else "a quote is no longer in the row it cites"),
+            **meta)
+
+
 # ------------------------------------------------------------------- assembly
 def build() -> pa.Table:
     ARTIFACTS.mkdir(exist_ok=True)
@@ -569,6 +608,7 @@ def build() -> pa.Table:
     add_data_files()
     add_communications()
     add_attachments()
+    add_conflicts()
 
     schema = pa.schema([
         ("unit_id", pa.string()), ("kind", pa.string()), ("source_key", pa.string()),
