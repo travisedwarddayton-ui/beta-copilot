@@ -28,6 +28,21 @@ const eq = (actual: unknown, expected: unknown, what: string) => {
   if (a !== e) throw new Error(`${what}: expected ${e}, got ${a}`);
 };
 const ok = (cond: boolean, what: string) => { if (!cond) throw new Error(what); };
+/**
+ * Index into an array inside a gate, and say so when the element is not there.
+ *
+ * noUncheckedIndexedAccess is on deliberately, so `stops[0]` is `Stop |
+ * undefined` and reading a field off it does not compile. The tempting fix is
+ * `!`, which silences the compiler and keeps the bad failure: an empty plan
+ * would report "expected 45, got undefined" rather than "there is no first
+ * stop". This reports the real thing, which is the whole argument for having
+ * assertions name their clause in the first place.
+ */
+const at = <T>(xs: readonly T[], i: number, what: string): T => {
+  const v = xs[i];
+  if (v === undefined) throw new Error(`${what}: no element ${i}, length is ${xs.length}`);
+  return v;
+};
 const throws = (fn: () => unknown, what: string) => {
   try { fn(); } catch { return; }
   throw new Error(`${what}: expected a throw, got a return`);
@@ -374,7 +389,7 @@ export const GATES: Record<string, Assertion[]> = {
         return a;
       });
       const cluster = I.clusterDayCandidates(near as never, 3);
-      eq(cluster.accounts[0].id, "p", "the day was not anchored on the most overdue account");
+      eq(at(cluster.accounts, 0, "the day's accounts").id, "p", "the day was not anchored on the most overdue account");
     }},
     { name: "a sparse territory says so rather than reaching across it", clause: "S3.4", run: () => {
       const lonely = ["one", "two"].map((id, i) => {
@@ -398,7 +413,7 @@ export const GATES: Record<string, Assertion[]> = {
     }},
     { name: "the day is a clock, and it starts where the representative is", clause: "S6.1.1", run: () => {
       const stops = [stop("a", 45.76, 4.84, 45), stop("b", 45.70, 4.90, 45), stop("c", 45.80, 4.78, 45)];
-      const m = I.durationMatrix(stops.map((s: { geo: unknown }) => s.geo));
+      const m = I.durationMatrix(stops.map((s) => s.geo));
       const order = I.heldKarpOrder(m);
       const origin = { lat: 45.77, lon: 4.89 };
       const withPos = I.scheduleDay(order, stops, m, { origin, startMinutes: 480 });
@@ -407,33 +422,33 @@ export const GATES: Record<string, Assertion[]> = {
       eq(withPos.stops.map((s: { seq: number }) => s.seq), [1, 2, 3], "in tour order");
       // The morning drive is part of the day. Without a position it was counted
       // as zero, which put the rep at the first customer's door at eight.
-      ok(withPos.stops[0].legMinutes > 0, "the drive out from the rep's position was not counted");
-      ok(withPos.stops[0].arriveMinutes > 480, "the first arrival ignored the drive to it");
+      ok(at(withPos.stops, 0, "the scheduled day").legMinutes > 0, "the drive out from the rep's position was not counted");
+      ok(at(withPos.stops, 0, "the scheduled day").arriveMinutes > 480, "the first arrival ignored the drive to it");
       ok(withPos.returnMinutes > 0, "the drive home was not counted, R36.2");
 
       // Arrivals follow departures: no stop begins before the previous ended
       // plus the drive between them.
       for (let i = 1; i < withPos.stops.length; i++) {
-        eq(withPos.stops[i].arriveMinutes,
-          withPos.stops[i - 1].departMinutes + withPos.stops[i].legMinutes,
+        eq(at(withPos.stops, i, "the scheduled day").arriveMinutes,
+          at(withPos.stops, i - 1, "the scheduled day").departMinutes + at(withPos.stops, i, "the scheduled day").legMinutes,
           `arrival at stop ${i + 1} does not follow the one before it`);
       }
-      eq(withPos.stops[0].departMinutes - withPos.stops[0].arriveMinutes, 45, "dwell is held");
+      eq(at(withPos.stops, 0, "the scheduled day").departMinutes - at(withPos.stops, 0, "the scheduled day").arriveMinutes, 45, "dwell is held");
     }},
     { name: "without a position the day still plans, and says less", clause: "S6.1.1", run: () => {
       const stops = [stop("a", 45.76, 4.84, 45), stop("b", 45.70, 4.90, 45)];
-      const m = I.durationMatrix(stops.map((s: { geo: unknown }) => s.geo));
+      const m = I.durationMatrix(stops.map((s) => s.geo));
       const order = I.heldKarpOrder(m);
       const blind = I.scheduleDay(order, stops, m, { startMinutes: 480 });
       // A refused permission is an ordinary outcome, not a failure: the plan
       // holds, it just cannot cost a drive it was never told about.
-      eq(blind.stops[0].legMinutes, 0, "a drive was invented from nowhere");
-      eq(blind.stops[0].arriveMinutes, 480, "the day did not start on time");
+      eq(at(blind.stops, 0, "the scheduled day").legMinutes, 0, "a drive was invented from nowhere");
+      eq(at(blind.stops, 0, "the scheduled day").arriveMinutes, 480, "the day did not start on time");
       eq(blind.stops.length, 2, "the plan collapsed without a position");
     }},
     { name: "an overrun is reported rather than absorbed", clause: "R2.3", run: () => {
       const many = Array.from({ length: 6 }, (_, i) => stop(`s${i}`, 45.6 + i * 0.09, 4.7 + i * 0.11, 90));
-      const m = I.durationMatrix(many.map((s: { geo: unknown }) => s.geo));
+      const m = I.durationMatrix(many.map((s) => s.geo));
       const sched = I.scheduleDay(I.heldKarpOrder(m), many, m, { startMinutes: 480, workdayMinutes: 480 });
       ok(sched.overrunMinutes > 0, "a day that cannot fit reported no overrun");
       eq(sched.overrunMinutes, Math.max(0, sched.endMinutes - 960), "the overrun is not the arithmetic");
@@ -896,27 +911,27 @@ export const GATES: Record<string, Assertion[]> = {
           designationLong: "Gamme cliquets et douilles" },
       ];
       const byRef = I.resolveReferences(["freinage"], cat);
-      eq(byRef[0].code, "BE.FRE.001", "the reference did not resolve");
-      eq(byRef[0].matchedOn, "exact", "match kind");
+      eq(at(byRef, 0, "the resolved references").code, "BE.FRE.001", "the reference did not resolve");
+      eq(at(byRef, 0, "the resolved references").matchedOn, "exact", "match kind");
 
       // What a representative actually says. The old lookup was an exact
       // lowercase key match, so every one of these resolved to nothing.
-      eq(I.resolveReferences(["la gamme freinage"], cat)[0].code, "BE.FRE.001", "spoken with article");
-      eq(I.resolveReferences(["Freinage"], cat)[0].code, "BE.FRE.001", "spoken capitalised");
-      eq(I.resolveReferences(["freins"], cat)[0].code, "BE.FRE.001", "spoken as the short designation");
-      eq(I.resolveReferences(["Gamme freinage vehicule leger"], cat)[0].code, "BE.FRE.001",
+      eq(at(I.resolveReferences(["la gamme freinage"], cat), 0, "the resolved references").code, "BE.FRE.001", "spoken with article");
+      eq(at(I.resolveReferences(["Freinage"], cat), 0, "the resolved references").code, "BE.FRE.001", "spoken capitalised");
+      eq(at(I.resolveReferences(["freins"], cat), 0, "the resolved references").code, "BE.FRE.001", "spoken as the short designation");
+      eq(at(I.resolveReferences(["Gamme freinage vehicule leger"], cat), 0, "the resolved references").code, "BE.FRE.001",
         "spoken as the long designation");
-      eq(I.resolveReferences(["cliquets"], cat)[0].code, "BE.CLI.002", "short form of a longer ref");
+      eq(at(I.resolveReferences(["cliquets"], cat), 0, "the resolved references").code, "BE.CLI.002", "short form of a longer ref");
     }},
     { name: "what does not resolve is returned unresolved, never guessed", clause: "S6.2.2, S11.6", run: () => {
       const cat = [{ ref: "freinage", code: "BE.FRE.001", designationShort: "freins" }];
       const out = I.resolveReferences(["inventee"], cat);
-      eq(out[0].code, null, "an unknown reference was given a code");
-      eq(out[0].ref, null, "an unknown reference was matched to a range");
-      eq(out[0].matchedOn, null, "an unknown reference reported a match");
+      eq(at(out, 0, "the resolved references").code, null, "an unknown reference was given a code");
+      eq(at(out, 0, "the resolved references").ref, null, "an unknown reference was matched to a range");
+      eq(at(out, 0, "the resolved references").matchedOn, null, "an unknown reference reported a match");
       // A wrong product code on an order is worse than a missing one, so a
       // partial word must not resolve.
-      eq(I.resolveReferences(["frei"], cat)[0].code, null, "a fragment resolved to a code");
+      eq(at(I.resolveReferences(["frei"], cat), 0, "the resolved references").code, null, "a fragment resolved to a code");
     }},
     { name: "normalising is about how people speak, not how files are written", clause: "S6.2.2", run: () => {
       eq(I.normaliseRef("La Gamme Freinage"), "freinage", "article and case");
