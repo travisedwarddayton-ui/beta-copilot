@@ -144,6 +144,29 @@ ORIGINS: dict[str, dict] = {
     },
 }
 
+# Sources that are not on this machine as bytes.
+#
+# The V9 FINAL proposal lives in the user's Google Drive and nowhere here. Its
+# text was read through the Drive API, which returns a rendering rather than a
+# byte level extraction, so the corpus file is what Drive returned and the
+# provenance is the Drive file id, its size and its creation time. This is
+# weaker evidence than a sha256 of bytes we hold, and the manifest says so
+# rather than dressing it up as an extraction.
+PROVIDED: dict[str, dict] = {
+    "P9F": {
+        "out": "beta_deck_v9_final.txt",
+        "title": "Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026",
+        "authority": 1,
+        "occurred_at": "2026-08-07",
+        "origin": "gdrive://11VFDknWTnxsprxO2P_d-sGhMFIH7waXJ/"
+                  "Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal_FINAL.pdf",
+        "note": "Read through the Google Drive API, not extracted from bytes held here. "
+                "1,564,627 bytes, created 2026-08-08T11:02:13Z, owner "
+                "travisedwarddayton@gmail.com. Issuer line reads Bartholdi Labs | New Now "
+                "and the confidentiality line names New Now as a party.",
+    },
+}
+
 # Sources that live in the lakehouse rather than on a path.
 LAKEHOUSE_ORIGINS = {
     "W": {
@@ -305,15 +328,20 @@ BETA_WORDS = ("beta", "proclient", "cofaq", "new now", "newnow", "utensili",
 # is therefore not transcribed: half a sentence is not a source. Numbering
 # starts at the first fully visible message, which is what makes the New Now
 # quote W7, the number the document already cites.
+# Corroborated after the fact. Bartholdi.documents in the lakehouse holds a
+# transcription of the same screenshot made on the day, keyed on the image's own
+# sha256, and it agrees with this one message for message and in order. It also
+# carries the participants' full names, which the screenshot abbreviates, so
+# those are taken from it.
 W_IMAGE = pathlib.Path("/home/deathstar/taildrop-inbox/2026-08-05 23.24.19.png")
 W_MESSAGES = [
     ("17:03", "Yves Cabanac",
      "Travis and all, let's work on the number and fine tune of the proposal. "
      "Target architecture (conceptual, etc...)"),
     ("17:03", "Yves Cabanac", "and pricing"),
-    ("17:30", "~Francois", "Sure, i'll have a look"),
+    ("17:30", "Francois Hoehlinger", "Sure, i'll have a look"),
     ("19:33", "Travis Dayton", "I'll be reading this and have something ready by the AM"),
-    ("19:57", "~Francois", "We can discuss pricing all together"),
+    ("19:57", "Francois Hoehlinger", "We can discuss pricing all together"),
     ("20:02", "Yves Cabanac", "We need P&L and pricing from Barthholdi Tech with Travis"),
     ("20:03", "Yves Cabanac",
      "We asked new now for a quote also to benchmark and had two calls with them"),
@@ -326,8 +354,8 @@ W_MESSAGES = [
 def build_group_thread() -> tuple[str, dict]:
     if not W_IMAGE.exists():
         raise FileNotFoundError(f"the group thread screenshot is gone: {W_IMAGE}")
-    head = ("Beta Proposal group thread, WhatsApp. Members: Rafael, Yves Cabanac, "
-            "~Francois, ~Thomas and others.\n"
+    head = ("Beta Proposal group thread, WhatsApp. Members: Rafael Zamora, "
+            "Yves Cabanac, Francois Hoehlinger, Thomas, Travis Dayton.\n"
             "Transcribed from the screenshot of 5 August 2026, captured 23:24 CEST.\n"
             "One earlier message is cut off at the top of the capture and is not "
             "transcribed.\n\n")
@@ -412,6 +440,26 @@ def main() -> int:
             "authority": spec["authority"],
             "occurred_at": spec["occurred_at"],
             "note": spec["note"] + " " + json.dumps({k: v for k, v in prov.items() if k != "origin"}),
+        }
+
+    for key, spec in PROVIDED.items():
+        dest = CORPUS / spec["out"]
+        if not dest.exists():
+            missing.append(f"{key}: {dest} was never written")
+            continue
+        text = dest.read_text("utf-8")
+        manifest["sources"][key] = {
+            "corpus_file": spec["out"],
+            "origin_path": spec["origin"],
+            "origin_sha256": "",
+            "origin_bytes": len(text.encode("utf-8")),
+            "extracted_by": "google drive read_file_content",
+            "text_sha256": text_sha256(text),
+            "text_chars": len(text),
+            "title": spec["title"],
+            "authority": spec["authority"],
+            "occurred_at": spec["occurred_at"],
+            "note": spec["note"],
         }
 
     manifest["missing"] = missing

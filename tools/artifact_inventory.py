@@ -107,9 +107,14 @@ def lakehouse_candidates() -> list[dict]:
         return []
     db = lancedb.connect("/mnt/projects/Deathstar-Lakehouse/lance/Bartholdi")
     out = []
+    # documents and project_documents were outside this sweep until the staging
+    # files under the lakehouse turned up a Beta document set nobody had checked.
+    # The warehouse is a place an artifact can live, so it is a place to look.
     for table_name, id_col, text_cols in (
         ("conversations", "conversation_id", ("subject", "body_clean")),
         ("mail_attachments", "attachment_id", ("subject", "filename", "text")),
+        ("documents", "doc_id", ("title", "text", "notes")),
+        ("project_documents", "chunk_id", ("title", "text", "url")),
     ):
         try:
             rows = db.open_table(table_name).to_arrow().to_pylist()
@@ -169,6 +174,17 @@ def main() -> int:
             if digest in covered_digests:
                 aliases.append((c["path"], covered_digests[digest]))
                 continue
+        # A warehouse row keyed on the digest of the file it was made from is
+        # the same artifact in another store, and the key says so.
+        keyed = re.search(r"/(?:doc|att):([0-9a-f]{16,64})", c["path"])
+        if keyed:
+            for digest, held in covered_digests.items():
+                if digest.startswith(keyed.group(1)):
+                    aliases.append((c["path"], held))
+                    break
+            else:
+                missing.append(c)
+            continue
         missing.append(c)
     strong_missing = [c for c in missing if c["by_content"]]
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-20T12:55:06+00:00",
+  "generated_at": "2026-08-20T14:05:20+00:00",
   "generator": "tools/corpus_build.py",
   "sources": {
     "P": {
@@ -175,10 +175,10 @@
       "corpus_file": "whatsapp_beta_proposal.txt",
       "origin_path": "/home/deathstar/taildrop-inbox/2026-08-05 23.24.19.png",
       "origin_sha256": "0aa62a4ecfc2592b44e5e8dbb216154b2ee4b62809e4a5a72746da292b734d4d",
-      "origin_bytes": 971,
+      "origin_bytes": 1011,
       "extracted_by": "lakehouse",
-      "text_sha256": "3189428a3f3a7c180f67d6910897f622d496020bfe67ab2d7572c0d89e9b9e86",
-      "text_chars": 971,
+      "text_sha256": "fed4cb5ebc7e351dcddea4e2143d07a83c9b1453e558884c7f9140829ac7ed30",
+      "text_chars": 1011,
       "title": "Beta Proposal group thread, WhatsApp, 5 August 2026",
       "authority": 4,
       "occurred_at": "2026-08-05T23:24:19",
@@ -196,6 +196,19 @@
       "authority": 4,
       "occurred_at": null,
       "note": "The live capture held in the lakehouse. This is NOT the Beta Proposal group thread cited as W. {\"messages\": 57, \"numbering\": \"chronological, 1 based, whole thread, nothing filtered\"}"
+    },
+    "P9F": {
+      "corpus_file": "beta_deck_v9_final.txt",
+      "origin_path": "gdrive://11VFDknWTnxsprxO2P_d-sGhMFIH7waXJ/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal_FINAL.pdf",
+      "origin_sha256": "",
+      "origin_bytes": 25063,
+      "extracted_by": "google drive read_file_content",
+      "text_sha256": "32f1040ee3c16e60ea07fdc3321d034de4ec242c24587687f0dcff9a3efe69d6",
+      "text_chars": 25045,
+      "title": "Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026",
+      "authority": 1,
+      "occurred_at": "2026-08-07",
+      "note": "Read through the Google Drive API, not extracted from bytes held here. 1,564,627 bytes, created 2026-08-08T11:02:13Z, owner travisedwarddayton@gmail.com. Issuer line reads Bartholdi Labs | New Now and the confidentiality line names New Now as a party."
     }
   },
   "missing": []

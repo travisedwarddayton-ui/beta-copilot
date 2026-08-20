@@ -1,8 +1,8 @@
 # Beta artifact database, grounding report
 
-Generated 2026-08-20T14:00:09+00:00 by `tools/artifacts_parquet.py` version 1.0.0.
+Generated 2026-08-20T14:06:16+00:00 by `tools/artifacts_parquet.py` version 1.0.0.
 
-**3101 of 3101 rows grounded, 100.0 percent.**
+**3121 of 3121 rows grounded, 100.0 percent.**
 Duplicate unit ids: 0.
 
 | kind | rows | grounded |
@@ -11,16 +11,17 @@ Duplicate unit ids: 0.
 | attachment | 4 | 4 |
 | claim | 210 | 210 |
 | communication | 19 | 19 |
-| conflict | 11 | 11 |
+| conflict | 12 | 12 |
 | dataset | 1 | 1 |
 | deliverable | 155 | 155 |
 | deliverable_source | 10 | 10 |
 | excluded_scope | 3 | 3 |
 | export | 123 | 123 |
+| gate_state | 1 | 1 |
 | module | 41 | 41 |
 | note | 10 | 10 |
 | requirement | 202 | 202 |
-| source_segment | 1991 | 1991 |
+| source_segment | 2009 | 2009 |
 
 ## Sources
 
@@ -41,5 +42,6 @@ Duplicate unit ids: 0.
 | E | Scope email, Rafael Zamora Riesco, 5 August 2026 16:13 CEST | `8a7b99327697` | 5 |
 | W | Beta Proposal group thread, WhatsApp, 5 August 2026 | `0aa62a4ecfc2` | 8 |
 | WA | WhatsApp one to one thread with Yves Cabanac | `` | 57 |
+| P9F | Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026 | `` | 18 |
 
 Every row traces to an artifact that exists, at a locator that resolves.

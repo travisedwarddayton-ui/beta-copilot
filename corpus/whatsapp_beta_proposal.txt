@@ -1,12 +1,12 @@
-Beta Proposal group thread, WhatsApp. Members: Rafael, Yves Cabanac, ~Francois, ~Thomas and others.
+Beta Proposal group thread, WhatsApp. Members: Rafael Zamora, Yves Cabanac, Francois Hoehlinger, Thomas, Travis Dayton.
 Transcribed from the screenshot of 5 August 2026, captured 23:24 CEST.
 One earlier message is cut off at the top of the capture and is not transcribed.
 
 1) [17:03] Yves Cabanac: Travis and all, let's work on the number and fine tune of the proposal. Target architecture (conceptual, etc...)
 2) [17:03] Yves Cabanac: and pricing
-3) [17:30] ~Francois: Sure, i'll have a look
+3) [17:30] Francois Hoehlinger: Sure, i'll have a look
 4) [19:33] Travis Dayton: I'll be reading this and have something ready by the AM
-5) [19:57] ~Francois: We can discuss pricing all together
+5) [19:57] Francois Hoehlinger: We can discuss pricing all together
 6) [20:02] Yves Cabanac: We need P&L and pricing from Barthholdi Tech with Travis
 7) [20:03] Yves Cabanac: We asked new now for a quote also to benchmark and had two calls with them
 8) [20:47] Rafael Zamora: We can as well counter check this 2 price tags with an estimation of the value created (main driver would be the 2 hours saved per sales rep per day)

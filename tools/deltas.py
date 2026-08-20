@@ -27,13 +27,14 @@ import pyarrow.parquet as pq
 REPO = pathlib.Path(__file__).resolve().parent.parent
 PARQUET = REPO / "artifacts" / "beta_artifacts.parquet"
 
-# One caveat governs every V9 entry below. The two V9 decks are on this machine,
-# in Downloads, and nothing on this machine records them being sent to Beta: the
-# mailbox holds no covering message and no attachment of either file. So "V9
-# governs" is a ruling about which revision is later, not a finding that the
-# client has seen it. If V9 was never issued, D1 through D7 are internal drift
-# rather than client facing commitments, which is a materially different problem
-# and an easier one. Confirming issuance is a question for Yves, not a query.
+# One caveat governs every V9 entry below, and it is now weaker than it was.
+# A file named V9_Internal_FINAL.pdf sits in the user's Google Drive, dated
+# 7 August 2026 on its face, exported on 8 August, carrying the reference
+# PROP BETA 2026 001 V9 and a validity of thirty days from issue. That is an
+# issued artefact in every respect except a covering message, which the mailbox
+# on this machine does not hold. So the V9 sides below cite the FINAL rather
+# than the working pptx, and the open question is narrower: not whether V9
+# exists but whether it reached Beta. That is a question for Yves.
 
 # left  = the source the requirement tree is grounded in, or our own model
 # right = the source that disagrees with it
@@ -43,7 +44,7 @@ CONFLICTS: list[dict] = [
         "id": "D1",
         "topic": "The framing fee moved",
         "left": ("P13", "8 000 €"),
-        "right": ("P9I#slide19", "7 000 EUR fixed"),
+        "right": ("P9F#page18", "7 000 EUR fixed"),
         "ruling": "The V9 deck is the later revision of the same client facing document, "
                   "so it governs the figure. The requirement tree, the claims register and "
                   "every document built from them still carry 8 000.",
@@ -55,7 +56,7 @@ CONFLICTS: list[dict] = [
         "id": "D2",
         "topic": "The Build package now carries a number, and it is below our own effort model",
         "left": ("CLAIM:163 to 240", "computed, every version one package added"),
-        "right": ("P9I#slide19", "Indicative envelope of 28 000 to 34 000 EUR"),
+        "right": ("P9F#page18", "Indicative envelope of 28 000 to 34 000 EUR"),
         "ruling": "V2 priced the Build package as X, deliberately, pending framing. V9 commits "
                   "an indicative envelope in front of the client.",
         "consequence": "The package table in the architecture document totals version one at 163 "
@@ -70,7 +71,7 @@ CONFLICTS: list[dict] = [
         "id": "D3",
         "topic": "Run maintenance is priced below its own sizing",
         "left": ("P14", "Maintenance and support"),
-        "right": ("P9I#slide20", "Indicative 7500 EUR per year for the pilot perimeter"),
+        "right": ("P9F#page19", "Indicative 7500 EUR per year for the pilot perimeter"),
         "ruling": "V9 is the later revision and puts a figure where V2 had a placeholder.",
         "consequence": "The Run stream was sized at 22 to 44 person days a year against the "
                        "24 business hour response commitment. At 500 EUR per day that is 11 000 "
@@ -81,7 +82,7 @@ CONFLICTS: list[dict] = [
         "id": "D4",
         "topic": "Inference is capped at a figure the model cost analysis does not need",
         "left": ("CLAIM:1,090", "computed, annual model spend at ten users"),
-        "right": ("P9I#slide20", "500 EUR per month"),
+        "right": ("P9F#page19", "500 EUR per month"),
         "ruling": "Both are ours. The deck figure is what the client will hold us to.",
         "consequence": "6 000 EUR a year against a computed 1 090 dollars of model spend at ten "
                        "users. The gap is margin or it is a misread of the cap, and the deck "
@@ -93,8 +94,8 @@ CONFLICTS: list[dict] = [
         "id": "D5",
         "topic": "The payment schedule was withdrawn",
         "left": ("P15", "Framing 30 percent at signature"),
-        "right": ("P9I#slide21", "The payment schedule and the firm quote are established at the "
-                                 "end of framing"),
+        "right": ("P9F#page21", "The payment schedule and the firm quote are established at the "
+                                "end of framing"),
         "ruling": "V9 governs. The staged 30, 40, 30 schedule is no longer offered.",
         "consequence": "Any cash flow model built on the V2 schedule is modelling terms that are "
                        "no longer on the table.",
@@ -122,7 +123,7 @@ CONFLICTS: list[dict] = [
         "id": "D7",
         "topic": "A second partner appears in the client deck",
         "left": ("P5", "A complete end to end solution, one accountable partner"),
-        "right": ("P9N#slide5", "Two partners, one accountable system"),
+        "right": ("P9F#page5", "Bartholdi Labs | New Now"),
         "ruling": "The New Now variant of V9 puts the partner in front of the client. In V2, "
                   "New Now appears only as a benchmark quote in the group thread at W7.",
         "consequence": "The delivery model in the tree assumes one accountable party. A two "
@@ -181,6 +182,22 @@ CONFLICTS: list[dict] = [
                        "a recompute cannot catch. None of those figures appears in the prose of "
                        "either document any more, so the grid is a stranded artifact.",
         "severity": "high",
+    },
+    {
+        "id": "D12",
+        "topic": "The proposal tells the client a number about our own gate that is no longer true",
+        "left": ("GATE:verdict", "assertions 321"),
+        "right": ("P9F#page16", "132 requirement nodes and 140 assertions, failing closed on every commit"),
+        "ruling": "The gate is the fact. The deck is the claim, and the claim is stale: the tree "
+                  "reached 202 nodes and 321 assertions on 6 August, the day before the deck is "
+                  "dated.",
+        "consequence": "This is the one conflict where the client facing document understates us "
+                       "rather than overstating, which makes it tempting to leave. It should not "
+                       "be left. A figure quoted to a client about our own build has to be the "
+                       "figure the build reports, or the next one nobody checks will be the one "
+                       "that flatters. requirements-graph/README.md carries the same stale 132 "
+                       "and 140.",
+        "severity": "medium",
     },
 ]
 

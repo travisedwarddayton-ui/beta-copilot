@@ -107,6 +107,35 @@ def add_slides(key: str, id_prefix: str, artifact_type: str = "pptx") -> None:
             **meta)
 
 
+FOOTER = re.compile(r"Bartholdi Labs \| Beta France \| Confidential\s+(\d+)")
+
+
+def add_footer_pages(key: str, id_prefix: str) -> None:
+    """The Drive rendering carries no slide markers, so the deck's own printed
+    footer is the locator. Everything before the first numbered footer is the
+    front matter, which is where the issuer and the confidentiality line are and
+    is worth a row of its own."""
+    text = corpus_text(key)
+    meta = source_meta(key)
+    marks = list(FOOTER.finditer(text))
+    start = 0
+    for m in marks:
+        page = m.group(1)
+        body = text[start:m.end()].strip()
+        start = m.end()
+        add(unit_id=f"{id_prefix}{page}", kind="source_segment", locator=f"page {page}",
+            title=body.splitlines()[0] if body else "", text=body, lang="en",
+            artifact_type="pdf", grounded=bool(body), grounding_method="verbatim_span",
+            grounding_detail=f"page {page} of the V9 FINAL as rendered by Google Drive",
+            **meta)
+    tail = text[start:].strip()
+    if tail:
+        add(unit_id=f"{id_prefix}end", kind="source_segment", locator="after the last footer",
+            title=tail.splitlines()[0], text=tail, lang="en", artifact_type="pdf",
+            grounded=True, grounding_method="verbatim_span",
+            grounding_detail="the closing pages, which carry no numbered footer", **meta)
+
+
 # ---------------------------------------------------------- the specification
 def add_sections() -> None:
     """Sliced by the numbering the specification already carries, so S12.4 is
@@ -590,6 +619,7 @@ def build() -> pa.Table:
     add_slides("P", "P")
     add_slides("P9I", "P9I#slide")
     add_slides("P9N", "P9N#slide")
+    add_footer_pages("P9F", "P9F#page")
     add_sections()
     add_email()
     for key in ("T", "WK", "BD", "C20260731-152042", "C20260817-134803",
@@ -598,6 +628,22 @@ def build() -> pa.Table:
     add_thread("W", "W")
     add_thread("WA", "WA:")
     add_pdf_source("SP")
+
+    # The gate's own verdict, as a row. The proposal makes a claim about this
+    # number in front of the client, so the number needs to be quotable.
+    cov_now = json.loads(COVERAGE.read_text("utf-8"))
+    add(unit_id="GATE:verdict", kind="gate_state", source_key="GRAPH",
+        artifact_title="Requirement gate verdict",
+        artifact_path=str(COVERAGE),
+        artifact_sha256=sha256_bytes(COVERAGE.read_bytes()),
+        artifact_type="json", authority_rank=6, locator="coverage.json verdict",
+        title="the gate as it last ran",
+        text=(f"{cov_now['verdict']}\n"
+              f"nodes {cov_now['nodes']}, leaves {cov_now['leaves']}, "
+              f"assertions {cov_now['assertions']}"),
+        lang="en", n_assertions=int(cov_now["assertions"]),
+        grounded=True, grounding_method="file_digest",
+        grounding_detail="written by the gate on every run")
 
     known = {r["unit_id"] for r in rows}
     dump = ensure_graph_dump()

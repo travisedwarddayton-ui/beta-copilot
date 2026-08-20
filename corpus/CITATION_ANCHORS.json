@@ -98,6 +98,15 @@
     "opening": "What we need from you a) Cost and ressources estimates: - Build (V1 implementation) - Run (hosting, tokens, maintenance)",
     "text_sha256": "1a527b7624c9cf4ed877305816c25b31f4a11b808341af325f85b22f92b1f861"
   },
+  "GATE:verdict": {
+    "artifact_path": "/home/deathstar/clients/beta-copilot/requirements-graph/coverage.json",
+    "artifact_sha256": "f0d40138eac96b32388a3156d4854d6ba84bb95d1b9dedce23837dca1a5e281e",
+    "chars": 158,
+    "cited_by": 1,
+    "locator": "coverage.json verdict",
+    "opening": "PASS, coherence 100.0 percent, assertions 321 of 321 at 100.0 percent, ADM node 100.0, phase 100.0, source 100.0 percent",
+    "text_sha256": "dfe610500bfbe777b4eb522e3bcaee21c957b139180ec6961e06b7943bde2ab8"
+  },
   "P1": {
     "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
     "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
@@ -242,32 +251,50 @@
     "opening": "06. SECURITY AND COMPLIANCE Beta HQ requirements, engineered in from day one Sovereignty Data and processing hosted in t",
     "text_sha256": "fc263d979d887b1dac0ac4c184e1be00477065a4e06855aab36726c84d63924d"
   },
-  "P9I#slide19": {
-    "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal.pptx",
-    "artifact_sha256": "57d61510b1402d8b36bfbd89d7c3c8e066087e29ed494f512713fa7dabac32d8",
+  "P9F#page16": {
+    "artifact_path": "gdrive://11VFDknWTnxsprxO2P_d-sGhMFIH7waXJ/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal_FINAL.pdf",
+    "artifact_sha256": "",
+    "chars": 958,
+    "cited_by": 1,
+    "locator": "page 16",
+    "opening": "12. ARCHITECTURE Engineered for trust: three refusals, hard gates It will not invent An unresolvable code, price or date",
+    "text_sha256": "f3a237d48c0ed1e5891e745e94f621d86a04358f475edd9f61bbb888e2f95ba7"
+  },
+  "P9F#page18": {
+    "artifact_path": "gdrive://11VFDknWTnxsprxO2P_d-sGhMFIH7waXJ/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal_FINAL.pdf",
+    "artifact_sha256": "",
     "chars": 1269,
     "cited_by": 2,
-    "locator": "slide 19",
+    "locator": "page 18",
     "opening": "14. INVESTMENT Build stream: construction and production release Framing and access security Specifications, DPO session",
-    "text_sha256": "106e8fa49514e1ad3db532158348d684fa7fa6fb29149f05aea6992c7845f193"
+    "text_sha256": "7c001e2ca466b73a9563a91f7310e50431572762ccdd7e9189fa3cfdcb80538a"
   },
-  "P9I#slide20": {
-    "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal.pptx",
-    "artifact_sha256": "57d61510b1402d8b36bfbd89d7c3c8e066087e29ed494f512713fa7dabac32d8",
-    "chars": 1274,
+  "P9F#page19": {
+    "artifact_path": "gdrive://11VFDknWTnxsprxO2P_d-sGhMFIH7waXJ/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal_FINAL.pdf",
+    "artifact_sha256": "",
+    "chars": 973,
     "cited_by": 2,
-    "locator": "slide 20",
+    "locator": "page 19",
     "opening": "15. INVESTMENT Run stream: recurring operations, plus options Sovereign hosting EU infrastructure, dedicated environment",
-    "text_sha256": "bd85d1386fa72a8f0b2fa7f1e96093d6d0213e32a95d1cdbe865873a2b87c910"
+    "text_sha256": "a5d46b13cfe72464f5a3cb397dd5acd1c6b89e7027880ab479f6779cd083f024"
   },
-  "P9I#slide21": {
-    "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal.pptx",
-    "artifact_sha256": "57d61510b1402d8b36bfbd89d7c3c8e066087e29ed494f512713fa7dabac32d8",
-    "chars": 1276,
+  "P9F#page21": {
+    "artifact_path": "gdrive://11VFDknWTnxsprxO2P_d-sGhMFIH7waXJ/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal_FINAL.pdf",
+    "artifact_sha256": "",
+    "chars": 947,
     "cited_by": 1,
-    "locator": "slide 21",
-    "opening": "16. TERMS Commitments, and no lock in by design Payment The payment schedule and the firm quote are established at the e",
-    "text_sha256": "8b2670c55a861c1239b2408b6b04a9bc83d993b40a459be7efe7f831b21f52e0"
+    "locator": "page 21",
+    "opening": "Payment The payment schedule and the firm quote are established at the end of framing, once scope and the security frame",
+    "text_sha256": "d51916f8b5160bb2cd996b2fcd3dbc78356399c93b7960175585da442e17e2a7"
+  },
+  "P9F#page5": {
+    "artifact_path": "gdrive://11VFDknWTnxsprxO2P_d-sGhMFIH7waXJ/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal_FINAL.pdf",
+    "artifact_sha256": "",
+    "chars": 7657,
+    "cited_by": 1,
+    "locator": "page 5",
+    "opening": "Bartholdi Labs T E C H N I C A L A N D A R C H I T E C T U R E P R O P O S A L Beta Field Sales Copilot AI Sales Centre ",
+    "text_sha256": "3dda8e837d03e21df0ee8ff66397d68a426b3b077f34472e6f028e5a4cf83cbf"
   },
   "P9I#slide6": {
     "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal.pptx",
@@ -277,15 +304,6 @@
     "locator": "slide 6",
     "opening": "02. SCOPE A complete end to end solution, one accountable partner Mobile field app A web app installable on any phone, b",
     "text_sha256": "6133e9cec6630d272f0421a55abfe36b2adf8314e6c77f25e583a95f067ae627"
-  },
-  "P9N#slide5": {
-    "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_NEWNOW.pptx",
-    "artifact_sha256": "c9983cb93f2c8c0357131f7b513d2fa759c9611ed916e49f8b894245032c52d9",
-    "chars": 1096,
-    "cited_by": 1,
-    "locator": "slide 5",
-    "opening": "Two partners, one accountable system NewNow builds the AI sales assistant, Bartholdi secures, delivers and scales it — o",
-    "text_sha256": "2cb30dacbdcb11fa698d99a853fc4db92e1c01abf29f0b57bbe99bac3e2e0da6"
   },
   "S1.2": {
     "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_Complete_Specification_EN_v2_20260803.docx",

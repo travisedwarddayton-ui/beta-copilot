@@ -13,14 +13,14 @@ the client has seen it. If V9 was never issued, D1 through D7 are internal
 drift rather than client facing commitments, which is a materially different
 problem and an easier one.
 
-**11 conflicts, 7 of them high severity.**
+**12 conflicts, 7 of them high severity.**
 
 ## D1. The framing fee moved
 
 *Severity: high*
 
 - `P13` (Bartholdi Labs, Beta France proposal, Build and Run, EN V2): "8 000 €"
-- `P9I#slide19` (Beta France proposal V9, internal): "7 000 EUR fixed"
+- `P9F#page18` (Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026): "7 000 EUR fixed"
 
 **Which governs.** The V9 deck is the later revision of the same client facing document, so it governs the figure. The requirement tree, the claims register and every document built from them still carry 8 000.
 
@@ -31,7 +31,7 @@ problem and an easier one.
 *Severity: high*
 
 - `CLAIM:163 to 240` (Claims register): "computed, every version one package added"
-- `P9I#slide19` (Beta France proposal V9, internal): "Indicative envelope of 28 000 to 34 000 EUR"
+- `P9F#page18` (Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026): "Indicative envelope of 28 000 to 34 000 EUR"
 
 **Which governs.** V2 priced the Build package as X, deliberately, pending framing. V9 commits an indicative envelope in front of the client.
 
@@ -42,7 +42,7 @@ problem and an easier one.
 *Severity: high*
 
 - `P14` (Bartholdi Labs, Beta France proposal, Build and Run, EN V2): "Maintenance and support"
-- `P9I#slide20` (Beta France proposal V9, internal): "Indicative 7500 EUR per year for the pilot perimeter"
+- `P9F#page19` (Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026): "Indicative 7500 EUR per year for the pilot perimeter"
 
 **Which governs.** V9 is the later revision and puts a figure where V2 had a placeholder.
 
@@ -53,7 +53,7 @@ problem and an easier one.
 *Severity: medium*
 
 - `CLAIM:1,090` (Claims register): "computed, annual model spend at ten users"
-- `P9I#slide20` (Beta France proposal V9, internal): "500 EUR per month"
+- `P9F#page19` (Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026): "500 EUR per month"
 
 **Which governs.** Both are ours. The deck figure is what the client will hold us to.
 
@@ -64,7 +64,7 @@ problem and an easier one.
 *Severity: medium*
 
 - `P15` (Bartholdi Labs, Beta France proposal, Build and Run, EN V2): "Framing 30 percent at signature"
-- `P9I#slide21` (Beta France proposal V9, internal): "The payment schedule and the firm quote are established at the end of framing"
+- `P9F#page21` (Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026): "The payment schedule and the firm quote are established at the end of framing"
 
 **Which governs.** V9 governs. The staged 30, 40, 30 schedule is no longer offered.
 
@@ -86,7 +86,7 @@ problem and an easier one.
 *Severity: high*
 
 - `P5` (Bartholdi Labs, Beta France proposal, Build and Run, EN V2): "A complete end to end solution, one accountable partner"
-- `P9N#slide5` (Beta France proposal V9, New Now): "Two partners, one accountable system"
+- `P9F#page5` (Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026): "Bartholdi Labs | New Now"
 
 **Which governs.** The New Now variant of V9 puts the partner in front of the client. In V2, New Now appears only as a benchmark quote in the group thread at W7.
 
@@ -135,3 +135,14 @@ problem and an easier one.
 **Which governs.** The package table is the one built from the work packages and printed in the document, so it governs. The grid is anchored to a 121 to 178 range that nothing in the current document produces.
 
 **What it costs.** Every figure in the pricing grid rests on 121 or 178 days: 60 500, 89 000, 72 600, 106 800, 84 700, 124 600, 96 800, 142 400. The claim verifier passes all of them because the arithmetic is self consistent, and self consistent arithmetic on the wrong input is exactly the defect a recompute cannot catch. None of those figures appears in the prose of either document any more, so the grid is a stranded artifact.
+
+## D12. The proposal tells the client a number about our own gate that is no longer true
+
+*Severity: medium*
+
+- `GATE:verdict` (Requirement gate verdict): "assertions 321"
+- `P9F#page16` (Beta France proposal V9 FINAL, PROP BETA 2026 001 V9, 7 August 2026): "132 requirement nodes and 140 assertions, failing closed on every commit"
+
+**Which governs.** The gate is the fact. The deck is the claim, and the claim is stale: the tree reached 202 nodes and 321 assertions on 6 August, the day before the deck is dated.
+
+**What it costs.** This is the one conflict where the client facing document understates us rather than overstating, which makes it tempting to leave. It should not be left. A figure quoted to a client about our own build has to be the figure the build reports, or the next one nobody checks will be the one that flatters. requirements-graph/README.md carries the same stale 132 and 140.
