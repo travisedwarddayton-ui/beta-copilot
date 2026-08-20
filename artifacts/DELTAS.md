@@ -5,7 +5,7 @@ below was checked to be present verbatim in the row it cites, in
 `artifacts/beta_artifacts.parquet`. If a source changes and a quote stops
 matching, the tool fails rather than printing a stale finding.
 
-**10 conflicts, 6 of them high severity.**
+**11 conflicts, 7 of them high severity.**
 
 ## D1. The framing fee moved
 
@@ -22,12 +22,12 @@ matching, the tool fails rather than printing a stale finding.
 
 *Severity: high*
 
-- `P13` (Bartholdi Labs, Beta France proposal, Build and Run, EN V2): "GLOBAL BUILD PACKAGE"
+- `CLAIM:163 to 240` (Claims register): "computed, every version one package added"
 - `P9I#slide19` (Beta France proposal V9, internal): "Indicative envelope of 28 000 to 34 000 EUR"
 
 **Which governs.** V2 priced the Build package as X, deliberately, pending framing. V9 commits an indicative envelope in front of the client.
 
-**What it costs.** Our own effort model puts version one at 121 to 178 person days. At the 500 EUR per day floor of the rate band that is 60 500 to 89 000 EUR, so the envelope shown to the client is under half the low end of the cost basis. Either the effort model, the rate band or the envelope is wrong, and the deck is the one the client has seen.
+**What it costs.** The package table in the architecture document totals version one at 163 to 240 person days. At the 500 EUR per day floor of the rate band swept in Phase E that is 81 500 to 120 000 EUR, so the envelope shown to the client is roughly a third of the low end of its own cost basis. Either the effort model, the rate band or the envelope is wrong, and the deck is the one the client has seen.
 
 ## D3. Run maintenance is priced below its own sizing
 
@@ -116,3 +116,14 @@ matching, the tool fails rather than printing a stale finding.
 **Which governs.** P7 sells competitor equivalence on core hand tools with the Wera gap named. The call asks for tender response across hundreds to thousands of references.
 
 **What it costs.** R13 covers equivalence lookup, not tender ingestion and response. The coverage claim of roughly eighty percent on core hand tools is a different promise from answering a tender, and the second one is what was asked for.
+
+## D11. The pricing grid and the package table disagree about how many days version one is
+
+*Severity: high*
+
+- `CLAIM:163 to 240` (Claims register): "computed, every version one package added"
+- `CLAIM:60,500` (Claims register): "computed, 121 person days at 500"
+
+**Which governs.** The package table is the one built from the work packages and printed in the document, so it governs. The grid is anchored to a 121 to 178 range that nothing in the current document produces.
+
+**What it costs.** Every figure in the pricing grid rests on 121 or 178 days: 60 500, 89 000, 72 600, 106 800, 84 700, 124 600, 96 800, 142 400. The claim verifier passes all of them because the arithmetic is self consistent, and self consistent arithmetic on the wrong input is exactly the defect a recompute cannot catch. None of those figures appears in the prose of either document any more, so the grid is a stranded artifact.
