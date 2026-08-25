@@ -421,6 +421,7 @@ NOTES = [
     REPO / "documents" / "QAW_20260825.md",
     REPO / "documents" / "ADD_round1_20260825.md",
     REPO / "documents" / "VB_package_20260825.md",
+    REPO / "documents" / "ATAM_20260825.md",
     REPO / "README.md",
     REPO / "requirements-graph" / "README.md",
     CTO / "email_yves_31jul2026.md",
