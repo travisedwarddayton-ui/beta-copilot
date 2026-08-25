@@ -68,9 +68,21 @@ absorb a language migration as well as a platform migration.
 Audio. S6.4.2 is the hardest platform requirement in this product: tap to talk,
 barge in, the microphone opening only on the audio ended event, echo
 cancellation, and end of speech shortening from 1.5 seconds to 0.8 on a complete
-phrase, with latency instrumented end to end. Audio is the weakest part of the
-React Native ecosystem, and acoustic echo cancellation in particular will need a
-native module rather than a package.
+phrase, with latency instrumented end to end.
+
+An earlier draft of this section called audio the weakest part of the React
+Native ecosystem. That is too pessimistic and the correction matters, because it
+was the one argument pointing away from this decision. Neither framework ships
+acoustic echo cancellation in a package: both reach it by binding to platform
+code. What React Native has is `react-native-webrtc`, a mature binding to
+libwebrtc, which carries AEC3, the same echo canceller the current browser
+implementation already gets through `getUserMedia({ echoCancellation: true })`.
+It also implements `getUserMedia` with the same constraint shape, so
+`recorder.ts` and `turnStore.ts` change their import rather than their logic.
+
+The residual risk is not that React Native cannot do this. It is that the
+adaptive end of speech and barge in behaviour have to be re-proved on real
+hardware against real cabin noise, which is true of any framework.
 
 So the first piece of work is the audio spike, not the last. Prove capture, echo
 cancellation, adaptive end of speech and measured latency on a real Android
