@@ -1,7 +1,12 @@
 # Decision: the product ships as native Android and iOS applications
 
-Status: **hard requirement**, recorded 25 August 2026. Set by Travis Dayton, group
-CTO, who owns the technology authority for this engagement.
+Status: **hard requirement, confirmed**. Recorded 25 August 2026 and restated the
+same day: "it will be a native installed app". Set by Travis Dayton, group CTO,
+who owns the technology authority for this engagement.
+
+The cost was put in front of him before he confirmed, so this is a decision taken
+with the audio risk and the deck contradiction both on the table, not an
+instruction given without them.
 
 ## The requirement
 
