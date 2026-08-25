@@ -109,12 +109,12 @@
   },
   "NOTE:documents/DECISION_native_mobile_apps.md": {
     "artifact_path": "/home/deathstar/clients/beta-copilot/documents/DECISION_native_mobile_apps.md",
-    "artifact_sha256": "ae6bdeab96a6f80e71d6ed31a10676166796262018f07994dace66f93b08283f",
-    "chars": 6813,
+    "artifact_sha256": "6cb6d74157f2bddd5c5d901eeb5f1377c5e177adefcfd801cdcadb2edc5222b1",
+    "chars": 7568,
     "cited_by": 1,
     "locator": "whole file",
     "opening": "# Decision: the product ships as native Android and iOS applications Status: **hard requirement, confirmed**. Recorded 2",
-    "text_sha256": "df575e7985bc43369ddc97b22bd37238cd94a18232a09597ec8006e0fe8438cc"
+    "text_sha256": "4b2cac8d4f6c3a8e07e7e996503397af1be17261b33bdc46ea7fdd210fe0e015"
   },
   "P1": {
     "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
