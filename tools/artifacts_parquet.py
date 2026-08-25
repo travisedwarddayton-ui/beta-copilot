@@ -417,6 +417,7 @@ NOTES = [
     REPO / "documents" / "AUDIT_visit_capture_flow.md",
     REPO / "documents" / "AUDIT_audio_flow.md",
     REPO / "documents" / "trace.txt",
+    REPO / "documents" / "DECISION_native_mobile_apps.md",
     REPO / "README.md",
     REPO / "requirements-graph" / "README.md",
     CTO / "email_yves_31jul2026.md",

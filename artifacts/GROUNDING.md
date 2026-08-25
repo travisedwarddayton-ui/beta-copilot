@@ -1,8 +1,8 @@
 # Beta artifact database, grounding report
 
-Generated 2026-08-20T14:40:44+00:00 by `tools/artifacts_parquet.py` version 1.0.0.
+Generated 2026-08-25T07:56:11+00:00 by `tools/artifacts_parquet.py` version 1.0.0.
 
-**3125 of 3125 rows grounded, 100.0 percent.**
+**3127 of 3127 rows grounded, 100.0 percent.**
 Duplicate unit ids: 0.
 
 | kind | rows | grounded |
@@ -11,7 +11,7 @@ Duplicate unit ids: 0.
 | attachment | 4 | 4 |
 | claim | 210 | 210 |
 | communication | 19 | 19 |
-| conflict | 12 | 12 |
+| conflict | 13 | 13 |
 | dataset | 1 | 1 |
 | deliverable | 155 | 155 |
 | deliverable_source | 10 | 10 |
@@ -19,7 +19,7 @@ Duplicate unit ids: 0.
 | export | 123 | 123 |
 | gate_state | 1 | 1 |
 | module | 41 | 41 |
-| note | 10 | 10 |
+| note | 11 | 11 |
 | requirement | 202 | 202 |
 | source_segment | 2009 | 2009 |
 | status_report | 4 | 4 |

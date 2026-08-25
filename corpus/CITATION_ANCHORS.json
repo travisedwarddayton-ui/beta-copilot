@@ -107,6 +107,15 @@
     "opening": "PASS, coherence 100.0 percent, assertions 321 of 321 at 100.0 percent, ADM node 100.0, phase 100.0, source 100.0 percent",
     "text_sha256": "dfe610500bfbe777b4eb522e3bcaee21c957b139180ec6961e06b7943bde2ab8"
   },
+  "NOTE:documents/DECISION_native_mobile_apps.md": {
+    "artifact_path": "/home/deathstar/clients/beta-copilot/documents/DECISION_native_mobile_apps.md",
+    "artifact_sha256": "d8a90b6954c6a73f66083d7f506489778908ffcb47a2b353f399e295a2d76080",
+    "chars": 6552,
+    "cited_by": 1,
+    "locator": "whole file",
+    "opening": "# Decision: the product ships as native Android and iOS applications Status: **hard requirement**, recorded 25 August 20",
+    "text_sha256": "47d6c1d1ea4830d179bdf40b2968a972fc85c689a480744bd6bcb71a7f844680"
+  },
   "P1": {
     "artifact_path": "/home/deathstar/taildrop-inbox/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V2.pptx",
     "artifact_sha256": "bc1360e1dcabe362e228fc56aa9f3dc14d2a4441efaa91c08dbaee3a944b8dc6",
@@ -295,6 +304,15 @@
     "locator": "page 5",
     "opening": "Bartholdi Labs T E C H N I C A L A N D A R C H I T E C T U R E P R O P O S A L Beta Field Sales Copilot AI Sales Centre ",
     "text_sha256": "3dda8e837d03e21df0ee8ff66397d68a426b3b077f34472e6f028e5a4cf83cbf"
+  },
+  "P9F#page6": {
+    "artifact_path": "gdrive://11VFDknWTnxsprxO2P_d-sGhMFIH7waXJ/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal_FINAL.pdf",
+    "artifact_sha256": "",
+    "chars": 512,
+    "cited_by": 1,
+    "locator": "page 6",
+    "opening": "02. SCOPE A complete end to end solution, one accountable partner Delivery Mobile field app and enablement A web app ins",
+    "text_sha256": "9f25e0b8d25d2c761afa994bfbb4f8f6c4f783b64f29eeca4d8ac807b3a9d464"
   },
   "P9I#slide6": {
     "artifact_path": "/home/deathstar/Downloads/Bartholdi_Labs_Beta_France_Proposal_Build_Run_EN_V9_Internal.pptx",

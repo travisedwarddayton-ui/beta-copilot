@@ -201,6 +201,25 @@ CONFLICTS: list[dict] = [
                        "half that remains is the deck, which is not ours to edit.",
         "severity": "medium",
     },
+    {
+        "id": "D13",
+        "topic": "The product must be native on both stores, and the deck sells a web app",
+        "left": ("P9F#page6", "A web app installable on any phone, built for reps on the road."),
+        "right": ("NOTE:documents/DECISION_native_mobile_apps.md",
+                  "Version one ships as a **native Android application and a native iOS\napplication**"),
+        "ruling": "The proposal is the client facing authority on what was sold. The technology "
+                  "decision is the CTO's, and it is recorded as a hard requirement on 25 August "
+                  "2026. Both are true at once, which is the definition of a conflict rather "
+                  "than a mistake: the deck now describes something we are not going to build.",
+        "consequence": "The scope slide needs one sentence changed before the deck is shown "
+                       "again, and the change is in Beta's favour, native applications in both "
+                       "stores rather than a page saved to a home screen. Underneath it, "
+                       "apps/mobile is a React 19 application built by Vite and served from the "
+                       "product image; the interface layer is rewritten and the BFF, reasoning "
+                       "service, adapters and ledger are untouched. X4 offline stops being a "
+                       "browser concession and becomes the real case, a van with no signal.",
+        "severity": "high",
+    },
 ]
 
 
