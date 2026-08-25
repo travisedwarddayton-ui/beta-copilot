@@ -1,6 +1,6 @@
 # Beta artifact database, grounding report
 
-Generated 2026-08-25T08:30:52+00:00 by `tools/artifacts_parquet.py` version 1.0.0.
+Generated 2026-08-25T08:36:33+00:00 by `tools/artifacts_parquet.py` version 1.0.0.
 
 **3128 of 3128 rows grounded, 100.0 percent.**
 Duplicate unit ids: 0.

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import subprocess
 import sys
 from datetime import date
@@ -165,7 +166,8 @@ SCENARIOS = [
       source="Representative", stimulus="Opens today's plan before the first visit",
       environment="Morning, in the van, no connectivity", artifact="Offline cache",
       response="The plan for today renders from the cache, marked as of its sync time",
-      measure="A full day plan available offline after the morning sync, with the sync time shown",
+      measure="The full day renders from cache in under 2 seconds with zero network calls, and the sync "
+              "time it was cached at is shown",
       evidence=[("P9F#page8", "optimised route")],
       gates_milestone=False, refined=True,
       risk="The representative drives the route on paper and the product is not in the day."),
@@ -226,7 +228,8 @@ SCENARIOS = [
       source="The delivery team", stimulus="Requests access to production data",
       environment="Before go live", artifact="Deployment gate",
       response="Refused until an external penetration test has passed",
-      measure="No production data access without a passing report on file",
+      measure="Zero grants of production data access without a dated passing report on file, "
+              "checked at the deployment gate rather than at review",
       evidence=[("P9F#page11", "external penetration test planned before production data access")],
       gates_milestone=True, refined=True,
       risk="Access is the project's critical path. Taking it early is the fastest way to lose it."),
@@ -258,7 +261,8 @@ SCENARIOS = [
       source="Beta group IT", stimulus="Decides to move from the provider hosted start to the Beta hosted target",
       environment="After pilot validation", artifact="Container image and its volume",
       response="A redeploy and a volume copy",
-      measure="The same image runs unchanged on both, with no source change and no managed database to procure",
+      measure="The identical image digest runs in both places, zero source changes between them, and zero "
+              "managed databases to procure",
       evidence=[("P9F#page15", "Runs on managed cloud, Kubernetes or a sovereign host"),
                 ("P9F#page17", "moving from one to the other is a redeploy and a volume copy, not a rebuild")],
       gates_milestone=False, refined=True,
@@ -367,8 +371,10 @@ SCENARIOS = [
       source="The group", stimulus="Rollout from ten pilot users toward the company wide field force",
       environment="After pilot validation", artifact="The deployed system",
       response="Capacity is added per subsidiary without a rebuild",
-      measure="The load harness is proven above the acceptance bar rather than at it",
+      measure="The load harness is proven at 100 concurrent users, ten times the ten user acceptance bar, "
+              "not at ten",
       evidence=[("E1", "Target: 10 users for this first version"),
+                ("CLAIM:one hundred", "ten times the ten user acceptance bar"),
                 ("P9F#page19", "priced per subsidiary, scaled to sales force size")],
       gates_milestone=False, refined=True,
       risk="Ten users is most of this organisation and none of the next one."),
@@ -437,9 +443,24 @@ PRIORITY_METHOD = (
 )
 
 
+# The method's own bar for a response measure: "must be quantifiable and
+# testable". Four of the first draft's measures did not clear it and read as
+# statements of intent, which is the failure mode a six part scenario exists to
+# prevent. A measure now has to carry a number or an absolute quantifier, and a
+# refined scenario whose measure does not is a defect rather than a style note.
+QUANTIFIED = re.compile(
+    r"\b(\d+(?:\.\d+)?|zero|one|two|three|four|five|six|seven|eight|nine|ten|hundred"
+    r"|every|each|all|none|never|no\b|identical)\b", re.I)
+
+
 def verify(rows: dict) -> list[str]:
-    """Every unit id in the table, every quote present verbatim in its row."""
+    """Every unit id in the table, every quote verbatim, every measure countable."""
     problems = []
+    for sc in SCENARIOS:
+        if sc["refined"] and not QUANTIFIED.search(sc["measure"]):
+            problems.append(
+                f"{sc['id']}: response measure is not quantifiable or testable, which is the "
+                f"one thing the method requires of it: {sc['measure']!r}")
     for sc in SCENARIOS:
         for uid, quote in sc["evidence"]:
             row = rows.get(uid)
